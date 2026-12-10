@@ -1,0 +1,27 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\newtheorem*{statementx}{Statement}
+\newenvironment{statement}[1][]{\begin{statementx}[#1]}{\end{statementx}}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\title{Value of information for targeted long reads:\\ derivations}
+\author{Md Taksir Hasan Majumder}
+\date{\today}
+\emergencystretch=4em
+\sloppy
+\begin{document}
+\maketitle
+\noindent These are the derivations behind the paper, not manuscript prose. Every statement carries a proof status: PROVED, REFUTED
+or OPEN. Prior work is summarised in \texttt{theory/00\_prior\_results.md}. Numbers quoted in proofs come from
+\texttt{results/theory\_checks/}, produced by \texttt{theory/checks/run\_checks.py} and
+\texttt{theory/checks/stopping\_checks.py} (stopping rule). The status table is in
+\texttt{theory/STATUS.md}.
+\input{01_model}
+\input{02_voi}
+\input{03_kvalue_link}
+\input{04_allocation}
+\input{05_stopping}
+\end{document}

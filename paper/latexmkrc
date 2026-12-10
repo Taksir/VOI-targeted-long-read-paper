@@ -1,0 +1,4 @@
+# Let LaTeX and BibTeX find the journal class and style in jbcb/ (used only by main_jbcb.tex).
+# Put ws-jbcb.cls and ws-jbcb.bst, from the journal's author page, into paper/jbcb/. main.tex does not need them.
+ensure_path('TEXINPUTS', './jbcb//');
+ensure_path('BSTINPUTS', './jbcb//');

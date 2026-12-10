@@ -1,0 +1,165 @@
+% Status: PROVED (S2.1, S2.2, S2.3, S2.4, S2.5, S2.7); OPEN (S2.6; S2.8 for B = I); REFUTED (S2.8 in general).
+\section{Result 1: value of one more long read}\label{sec:voi}
+
+\paragraph{Status.} S2.1--S2.5 and S2.7 are PROVED. S2.6 (asymptotic equality of the Bayes risk and the
+Fisher form) is OPEN. S2.8 (discrete convexity of the expected risk under observed updates) is REFUTED in general by a
+the counterexample of Section 5 and stays OPEN for full-length reads.
+
+\paragraph{What is exact and what is not.} Three quantities are in play.
+\begin{enumerate}[label=(\roman*)]
+\item The \emph{Fisher form} $R(n)=\operatorname{tr}\big(W(J_0+n\widetilde I_L)^{-1}\big)$. It is a deterministic function of the
+  design. It is exact for nothing by itself. It is the Cram\'er--Rao value when $J_0$ is the short-read information
+  (plus a prior precision).
+\item The \emph{Gaussian working model}: the posterior is $N(\hat\xi,J^{-1})$ and each long read adds its observed
+  information. In this model the one-read decrement is exact (S2.1).
+\item The \emph{Bayes risk} $\mathcal B(n)$: expected posterior variance under the true multinomial model and a
+  prior. S2.4 gives an exact lower bound by the Fisher form. S2.5 gives exact monotonicity. Asymptotic equality is
+  S2.6 (OPEN).
+\end{enumerate}
+
+\paragraph{Notation and assumptions.} Coordinates are the tangent coordinates $\xi$ of Section~\ref{sec:model}.
+$J\succ0$ is the current precision: the prior precision $\Lambda_0$ plus the short-read information
+$n_S\widetilde I_S$, both at the current estimate. $W\succeq0$ is the loss weight. $\widetilde I_L\succeq0$ is the
+one-read long-read information \eqref{eq:fisher}, with $g_c$, $p_c=p^L_c$, $h_c=g_c/p_c$. Assumptions (M1)--(M5).
+
+\begin{statement}[S2.1, exact one-read decrement in the Gaussian working model; PROVED]
+Let a new long read fall in class $c$ with probability $p_c$ and update $J\mapsto J+h_ch_c^{\top}$. The expected
+drop of the posterior risk $\operatorname{tr}(WJ^{-1})$ is
+\begin{equation}\label{eq:onestep}
+\Delta_1(J)=\sum_{c}p_c\,\frac{h_c^{\top}J^{-1}WJ^{-1}h_c}{1+h_c^{\top}J^{-1}h_c}
+=\sum_c\frac{g_c^{\top}J^{-1}WJ^{-1}g_c/p_c}{1+q_c},\qquad q_c=h_c^{\top}J^{-1}h_c .
+\end{equation}
+With $\Delta(J)=\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})$ (the derivative form),
+\[
+\frac{\Delta(J)}{1+\max_cq_c}\;\le\;\Delta_1(J)\;\le\;\Delta(J).
+\]
+\end{statement}
+\begin{proof}
+Sherman--Morrison: $(J+hh^{\top})^{-1}=J^{-1}-J^{-1}hh^{\top}J^{-1}/(1+h^{\top}J^{-1}h)$. Take $\operatorname{tr}(W\cdot)$ and the
+expectation over $c$. The bounds follow termwise because $h_c^{\top}J^{-1}WJ^{-1}h_c\ge0$ and
+$\sum_cp_ch_c^{\top}J^{-1}WJ^{-1}h_c=\Delta(J)$ by \eqref{eq:fisher}.
+\end{proof}
+\begin{remark}
+$q_c$ is the leverage of one read. When the gene already has many reads, $q_c\to0$ and $\Delta_1\to\Delta$. The
+update of $J$ by $h_ch_c^{\top}$ is the exact observed information because $p^L$ is linear in $\theta$ (S1.3). The
+Gaussian posterior is the approximation, not the algebra.
+\end{remark}
+
+\begin{statement}[S2.2, monotone and convex Fisher-form risk; PROVED]
+Let $J_0\succ0$, $W\succeq0$, $\widetilde I_L\succeq0$ and $R(n)=\operatorname{tr}(W(J_0+n\widetilde I_L)^{-1})$ for real $n\ge0$. Then
+(a) $R'(n)=-\Delta(n)\le0$ with $\Delta(n)=\operatorname{tr}(WJ_n^{-1}\widetilde I_LJ_n^{-1})$, $J_n=J_0+n\widetilde I_L$;
+(b) $R''(n)=2\operatorname{tr}(WJ_n^{-1}\widetilde I_LJ_n^{-1}\widetilde I_LJ_n^{-1})\ge0$, strictly if $W\succ0$ and $\widetilde I_L\neq0$;
+(c) $\Delta$ is nonincreasing, and $R(n)-R(n+1)$ is nonincreasing in integer $n$;
+(d) if $\widetilde I_L\succ0$ then $n^2\Delta(n)\to\operatorname{tr}(W\widetilde I_L^{-1})$ as $n\to\infty$.
+\end{statement}
+\begin{proof}
+$\frac{d}{dn}J_n^{-1}=-J_n^{-1}\widetilde I_LJ_n^{-1}$ gives (a) and (b). For signs, put $X=J_n^{-1/2}$,
+$P=X\widetilde I_LX\succeq0$ and $V=XWX\succeq0$. Then $\Delta=\operatorname{tr}(VP)\ge0$ and $R''=2\operatorname{tr}(VP^2)\ge0$, as traces
+of products of two PSD matrices. If $W\succ0$ then $V\succ0$; if also $\widetilde I_L\ne0$ then $P^2\ne0$ and
+$\operatorname{tr}(VP^2)>0$. (c) follows from (b): $R(n)-R(n+1)=\int_n^{n+1}\Delta$. (d):
+$nJ_n^{-1}=(J_0/n+\widetilde I_L)^{-1}\to\widetilde I_L^{-1}$, so $n^2\Delta(n)=\operatorname{tr}(W(nJ_n^{-1})\widetilde I_L(nJ_n^{-1}))\to\operatorname{tr}(W\widetilde I_L^{-1})$.
+\end{proof}
+
+\begin{statement}[S2.3, the Fisher form is optimistic for the working model; PROVED]
+Let $S_n=\sum_{i=1}^nh_{c_i}h_{c_i}^{\top}$ with $c_i$ i.i.d.\ from $p^L$. Then
+$\mathbb E\operatorname{tr}\big(W(J_0+S_n)^{-1}\big)\ge\operatorname{tr}\big(W(J_0+n\widetilde I_L)^{-1}\big)=R(n)$.
+\end{statement}
+\begin{proof}
+For $w\in\mathbb R^{d}$, $w^{\top}X^{-1}w=\max_u(2u^{\top}w-u^{\top}Xu)$ on $X\succ0$, a maximum of affine functions of $X$, so
+$X\mapsto w^{\top}X^{-1}w$ is convex. Write $W=\sum_kw_kw_k^{\top}$; then $X\mapsto\operatorname{tr}(WX^{-1})$ is convex. Jensen's
+inequality with $\mathbb ES_n=n\widetilde I_L$ gives the claim.
+\end{proof}
+
+\begin{statement}[S2.4, van Trees lower bound on the Bayes risk; PROVED]
+Assumptions: the prior density $\pi$ of $\xi$ is $C^1$ on the open simplex $\Xi$, extends continuously by $0$ to
+$\partial\Xi$, and has finite prior information $J_\pi=\mathbb E_\pi[\nabla\log\pi\,\nabla\log\pi^{\top}]$ (for example a
+Dirichlet prior with all $\alpha_t>2$); the likelihood of the data $X$ ($n_S$ short and $n$ long reads) is $C^1$ in
+$\xi$ up to $\partial\Xi$; differentiation under the integral sign is allowed; the prior-averaged one-read
+informations $\bar I_S=\mathbb E_\pi\widetilde I_S(\xi)$ and $\bar I_L=\mathbb E_\pi\widetilde I_L(\xi)$ are finite. (For a Dirichlet prior
+this holds when all $\alpha_t>1$, so in particular for $\alpha_t>2$: every class probability with a nonzero row is at
+least a positive multiple of some $\theta_t$, and $\mathbb E[1/\theta_t]=(\alpha_0-1)/(\alpha_t-1)$.) Then for every estimator $\hat\xi(X)$
+with finite second moment,
+\[
+\mathbb E\big[(\hat\xi-\xi)(\hat\xi-\xi)^{\top}\big]\succeq\big(n_S\bar I_S+n\bar I_L+J_\pi\big)^{-1},\qquad
+\bar I_x=\mathbb E_\pi\widetilde I_x(\xi).
+\]
+Hence the Bayes risk $\mathcal B(n)=\mathbb E\operatorname{tr}\big(W\operatorname{Cov}(\xi\mid X)\big)$ satisfies
+$\mathcal B(n)\ge R_{\mathrm{vT}}(n):=\operatorname{tr}\big(W(n_S\bar I_S+n\bar I_L+J_\pi)^{-1}\big)$, and $R_{\mathrm{vT}}$ is
+nonincreasing and convex in $n$ (S2.2).
+\end{statement}
+\begin{proof}
+Let $f(x\mid\xi)$ be the likelihood and $s=\nabla_\xi\log\big(f(X\mid\xi)\pi(\xi)\big)$. Since $\pi f$ vanishes on
+$\partial\Xi$, the divergence theorem gives $\int_\Xi\partial_j\big[(\hat\xi_i-\xi_i)f\pi\big]\,d\xi=0$, so
+$\mathbb E[(\hat\xi_i-\xi_i)s_j]=\delta_{ij}$. Also $\mathbb E[ss^{\top}]=\mathbb E_\pi I_X(\xi)+J_\pi$, because the cross term
+$\mathbb E[\nabla\log f\,\nabla\log\pi^{\top}]$ vanishes ($\mathbb E[\nabla\log f\mid\xi]=0$), and
+$I_X=n_S\widetilde I_S+n\widetilde I_L$ by S1.3. Let $e=\hat\xi-\xi$ and $\Sigma=\mathbb E[ss^{\top}]$. The matrix
+$\mathbb E\big[(e-\Sigma^{-1}s)(e-\Sigma^{-1}s)^{\top}\big]=\mathbb E[ee^{\top}]-\Sigma^{-1}\succeq0$. Take
+$\operatorname{tr}(W\cdot)$ and use that the posterior mean minimises $\mathbb E\|\hat\xi-\xi\|_W^2$, whose value is $\mathcal B(n)$.
+Background: Gill and Levit (1995), doi:10.2307/3318681.
+\end{proof}
+
+\begin{statement}[S2.5, exact monotonicity, and one exact convex case; PROVED]
+(a) $\mathcal B(n+1)\le\mathcal B(n)$ for every prior and every read model.
+(b) With no short reads, full-length long reads only ($B=I$), squared error ($W=I$) and a Dirichlet$(\alpha)$
+prior, $\alpha_0=\sum_t\alpha_t$:
+$\mathcal B(n)=\mathcal B(0)\,\alpha_0/(\alpha_0+n)$, with $\mathcal B(0)=\sum_t\alpha_t(\alpha_0-\alpha_t)/\big(\alpha_0^2(\alpha_0+1)\big)$.
+This is strictly convex and decreasing in $n$.
+\end{statement}
+\begin{proof}
+(a) An estimator from $n$ reads is also an estimator from $n+1$ reads that ignores the last read.
+(b) By the law of total variance, $\mathbb E[\operatorname{Var}(\theta_t\mid x)]=\operatorname{Var}(\theta_t)-\operatorname{Var}(\mathbb E[\theta_t\mid x])$.
+The posterior mean is $(\alpha_t+x_t)/(\alpha_0+n)$, so $\operatorname{Var}(\mathbb E[\theta_t\mid x])=\operatorname{Var}(x_t)/(\alpha_0+n)^2$.
+Under the Dirichlet-multinomial marginal,
+$\operatorname{Var}(x_t)=n\frac{\alpha_t}{\alpha_0}\big(1-\frac{\alpha_t}{\alpha_0}\big)\frac{\alpha_0+n}{\alpha_0+1}$, and
+$\operatorname{Var}(\theta_t)=\frac{\alpha_t(\alpha_0-\alpha_t)}{\alpha_0^2(\alpha_0+1)}$. Hence
+$\operatorname{Var}(\mathbb E[\theta_t\mid x])=\operatorname{Var}(\theta_t)\,\frac{n}{\alpha_0+n}$ and
+$\mathbb E[\operatorname{Var}(\theta_t\mid x)]=\operatorname{Var}(\theta_t)\,\frac{\alpha_0}{\alpha_0+n}$. Sum over $t$; with $W=I_T$ the
+squared error of usage is $\sum_t(\hat\theta_t-\theta_t)^2$. Convexity: $\frac{d^2}{dn^2}\frac{\alpha_0}{\alpha_0+n}=\frac{2\alpha_0}{(\alpha_0+n)^3}>0$.
+A Monte Carlo check with $\alpha=(3,2,4)$ and $n\in\{0,5,20\}$ agrees to within 1\% (\texttt{checks.tsv}, S2.5).
+\end{proof}
+
+\begin{statement}[S2.6, Fisher form is the large-sample Bayes risk; OPEN]
+Claim: with $n_S=\omega N$, $n=(1-\omega)N$, $\omega\in(0,1)$ fixed, an interior true parameter, $J\succ0$, and a
+prior that is continuous and positive at the truth, $N\cdot\mathcal B\to\operatorname{tr}\big(W(\omega\widetilde I_S+(1-\omega)\widetilde I_L)^{-1}\big)$
+when $\mathcal B$ is the expected posterior variance at a fixed truth.
+\end{statement}
+\paragraph{What is known and what fails.} The joint model is an i.i.d.\ model if each read's type is drawn with
+probability $\omega$, and it is a smooth, identifiable, finite-dimensional multinomial model. The Bernstein--von
+Mises theorem (van der Vaart 1998, Thm.~10.1, doi:10.1017/CBO9780511802256) then gives convergence of the rescaled
+posterior in total variation. Convergence of the posterior \emph{variance} needs, in addition, uniform
+integrability of $N\|\xi-\hat\xi\|^2$ under the posterior. We have not proved it. The lower half follows from S2.4:
+$\liminf N\mathcal B\ge$ the stated limit when $\mathcal B$ is averaged over the prior. The upper half is open.
+
+\begin{statement}[S2.7, no pathwise diminishing returns; PROVED (refutes a stronger claim)]
+The claim ``for every $J\succ0$ and PSD $H,K$, $\operatorname{tr}(WJ^{-1})-\operatorname{tr}(W(J+H)^{-1})\ge\operatorname{tr}(W(J+K)^{-1})-\operatorname{tr}(W(J+K+H)^{-1})$''
+is false. Counterexample in dimension 2 with $W=I$, rank-one $K=kk^{\top}$, $H=hh^{\top}$:
+\[
+J=\begin{pmatrix}0.95&1.444\\1.444&2.316\end{pmatrix},\qquad k=(1.002,\,0.347)^{\top},\qquad h=(-0.604,\,-0.939)^{\top}.
+\]
+The gain of $H$ is $0.121899$ at $J$ and $0.184966$ at $J+K$ (\texttt{theory/checks/counterexamples.py}, output
+\texttt{results/theory\_checks/counterexamples.tsv}; the numbers as printed reproduce the violation).
+\end{statement}
+\paragraph{Consequence.} Diminishing returns hold along the ray $J_0+n\widetilde I_L$ (S2.2), which is all that the
+allocation results need. They do not hold read by read along a realised path. So the trace criterion is not
+supermodular over arbitrary sets of reads.
+
+\begin{statement}[S2.8, discrete convexity under observed updates; REFUTED in general (S5 counterexample), OPEN for $B=I$]
+Claim: $n\mapsto\mathbb E\operatorname{tr}(W(J_0+S_n)^{-1})$ (S2.3) is discretely convex for every $J_0\succ0$.
+\end{statement}
+\paragraph{Evidence.} Exact enumeration for $T=3$, $n\le6$, 30 random instances, no violation. A later search
+(\texttt{theory/checks/stopping\_checks.py}): the claim is false at $n=0$, even for squared error ($W=I$). The second
+difference at $n=0$ is $f_0-2f_1+f_2$ with $f_k=\mathbb E\operatorname{tr}(W(J_0+S_k)^{-1})$; for a weak $J_0$ and a random
+column-stochastic class matrix it is negative in 8 of 20000 random instances. In the worst one ($T=4$, three classes),
+$f_0,f_1,f_2\approx112.55,\ 80.49,\ 39.44$ and the second difference is $\approx-9.00$ (relative $-0.080$). $J_0$ has
+condition number 132, so only these four significant digits are stable: with the inputs rounded to 6 decimals the
+values move in the fifth digit ($-8.9966$ with full-precision inputs, $-8.9957$ with rounded ones). Full-precision
+inputs are listed in \texttt{results/theory\_checks/stopping\_examples.tsv} (S2.8). The mechanism is the one of S2.7:
+a first read in a direction that the loss weights little can make a second read much more useful. No violation was
+found for full-length reads ($B=I$, $W=I$, 20000 instances) or for the five toy genes with annotation-derived class
+matrices; the restricted claim for $B=I$ stays OPEN. The allocation and stopping results use the Fisher form, which is
+convex by S2.2, so they do not depend on S2.8.
+
+\paragraph{Value of information used downstream.} For gene $g$ with $n_g$ long reads so far, the static value of
+the next long read is $\Delta_g(n_g)=\operatorname{tr}\big(W_gJ_{g}^{-1}\widetilde I_{L,g}J_{g}^{-1}\big)$,
+$J_g=\Lambda_{0,g}+n_{S,g}\widetilde I_{S,g}+n_g\widetilde I_{L,g}$. The one-read version $\Delta_{1,g}$ of S2.1 differs by at
+most the factor $1+\max_cq_c$.

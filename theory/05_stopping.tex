@@ -1,0 +1,452 @@
+% Status: PROVED (S5.1, S5.1c, S5.2, S5.3, S5.4, S5.5, S5.6, S5.7a,b,c, S5.8); REFUTED (S5.7d: one-step Bayes rule is optimal; S2.8 in general); OPEN (S5.7e). Open question without a statement: redesigns with a fixed cost (remark after S5.3).
+\section{Result 4: a cost-aware stopping rule}\label{sec:stop}
+
+\paragraph{Status.} S5.1--S5.6 (with the run-level corollary S5.1c) and S5.8 are PROVED. S5.7 is PROVED in parts (a)--(c); its part (d) refutes the
+claim that the one-step Bayes rule is optimal, by exact dynamic programming; its part (e) is OPEN. The cost of panel redesigns is an open question
+(remark after S5.3), not a statement. The work for this section also refutes S2.8 in its general form (Section~\ref{sec:voi}, S2.8).
+
+\paragraph{What is new and what is not.} The value of an observation compared with its cost is the classical
+value-of-information idea (Howard 1966, doi:10.1109/TSSC.1966.300074). The one-step-lookahead (``myopic'') rule is
+standard in sequential design; the knowledge-gradient policy (Frazier, Powell and Dayanik 2008,
+doi:10.1137/070693424) is one example. The monotone case of optimal stopping is classical (Chow and Robbins 1963,
+doi:10.1007/BF00535296); we prove the finite-horizon form we need in place. Maximising a rate by a threshold on a
+ratio is Dinkelbach's parametric method (1967, doi:10.1287/mnsc.13.7.492). For nanopore adaptive sampling, BOSS-RUNS
+(Weilguny et al.\ 2023, PMID 36593407, doi:10.1038/s41587-022-01580-z) chooses which reads to accept by maximising
+the expected benefit per unit of sequencing time, with a Bayesian genotype benefit per genome position. For these
+four papers only the Crossref record was opened; for BOSS-RUNS the main text and Methods were read. No source read
+here gives a stopping rule for isoform quantification, a regret bound for a plug-in stopping rule in the Fisher form,
+or a comparison of run-level and gene-level stopping under capture. The concavity of $1/R$ (S5.1) is, as far as we
+have read, not stated in these sources; it is elementary, and we prove it.
+
+\paragraph{Setting and assumptions.} The per-gene risk is the Fisher form of S2.2,
+$R(n)=\operatorname{tr}\big(W(J_0+n\widetilde I_L)^{-1}\big)$ with $J_0\succ0$ (prior precision $\Lambda_0$ plus short-read
+information), $\widetilde I_L\succeq0$, $W\succeq0$, and $\Delta=-R'$. Assumptions (M1)--(M5) hold for each gene; genes
+are independent (Section~\ref{sec:alloc}). Each long read costs $c>0$ (money, flow-cell time, or both; for capture,
+$c$ is the cost per on-target read, so off-target reads are included in it). The exchange rate $\lambda>0$ converts
+cost into units of risk: the experimenter is willing to pay one unit of cost for a risk decrease of $\lambda$ or
+more. The cost-aware objective of one gene is
+\[
+F(n)=R(n)+\lambda c\,n .
+\]
+``Sequencing continues while the expected marginal value per unit cost is at least the threshold'' means: continue
+while $\Delta(n)/c\ge\lambda$ (one read at a time) or $\big(R(n)-R(n+m)\big)/(cm)\ge\lambda$ (batches of $m$ reads).
+The \emph{oracle} knows the true usage $\theta$, so it knows $R$. The \emph{plug-in rule} does not: after each batch
+it replaces $\theta$ by the current estimate $\hat\theta$ (posterior mean or MAP from all reads so far) and uses
+$\hat R(n)=\operatorname{tr}\big(W(\hat J_0+n\hat I_L)^{-1}\big)$, the Fisher form at $\hat\theta$. Regret is
+$F(\hat n)-F(n^*)$ under the true $\theta$, where $\hat n$ is where the plug-in rule stops and $n^*$ is the oracle
+stopping point. All bounds below are about the Fisher-form objective. Whether that objective is the true Bayes risk
+is S2.6 (OPEN); Section~\ref{sec:stop-regime} treats the low-depth regime where it is not.
+
+\subsection{A shape lemma}
+
+\begin{statement}[S5.1, $1/R$ is concave; PROVED]
+Under the assumptions of S2.2, for all $n\ge0$,
+\[
+R(n)\,R''(n)\;\ge\;2\,R'(n)^2,\qquad\text{equivalently}\qquad \frac{d}{dn}\frac1{\Delta(n)}\ge\frac{2}{R(n)}\ \text{ where }\Delta(n)>0,
+\]
+so $n\mapsto1/R(n)$ is concave. Consequently (a) $R(n)\ge R(0)^2/\big(R(0)+n\Delta(0)\big)$ for all $n\ge0$; (b) for
+$0\le n_1\le n_2$ with $\Delta>0$ on $[n_1,n_2]$, $\;1/\Delta(n_2)-1/\Delta(n_1)\ge2(n_2-n_1)/R(n_1)$. In the scalar
+family $R(n)=v/(a+bn)$ the differential forms hold with equality ($RR''=2R'^2$, $(1/\Delta)'=2/R$) and (a) holds with
+equality; (b) is strict there for $n_2>n_1$ and $b>0$, because its proof also bounds $2/R(s)$ below by $2/R(n_1)$
+(example: $v=a=b=1$, $n_1=0$, $n_2=1$ gives $3$ on the left and $2$ on the right).
+\end{statement}
+\begin{proof}
+With $X=J_n^{-1/2}$, $V=XWX\succeq0$ and $P=X\widetilde I_LX\succeq0$ (proof of S2.2): $R=\operatorname{tr}V$,
+$\Delta=\operatorname{tr}(VP)$, $R''=2\operatorname{tr}(VP^2)$. By Cauchy--Schwarz for the Frobenius inner product,
+$\operatorname{tr}(VP)^2=\langle V^{1/2},V^{1/2}P\rangle_F^2\le\|V^{1/2}\|_F^2\,\|V^{1/2}P\|_F^2=\operatorname{tr}(V)\operatorname{tr}(PVP)=R\,R''/2$.
+Then $(1/R)''=(2R'^2-RR'')/R^3\le0$ and $(1/\Delta)'=R''/\Delta^2\ge2/R$. (a) A concave function lies below its
+tangent at $0$: $1/R(n)\le1/R(0)+n\Delta(0)/R(0)^2$. (b) Integrate $(1/\Delta)'\ge2/R(s)\ge2/R(n_1)$, since $R$ is
+nonincreasing. Scalar family: $1/R=(a+bn)/v$ is linear, so the first inequality and (a) are equalities; in (b),
+$1/\Delta(n_2)-1/\Delta(n_1)=\int_{n_1}^{n_2}2(a+bs)/v\,ds$, which exceeds $2(n_2-n_1)(a+bn_1)/v$ when $b>0$ and
+$n_2>n_1$. Numerical check on 4000 random $(J_0,\widetilde I_L,W)$:
+minimum of $RR''/(2R'^2)$ is $1$ to 12 digits (\texttt{stopping\_checks.tsv}, S5.1).
+\end{proof}
+\begin{statement}[S5.1c, the same shape at run level; PROVED]
+Let genes $g=1,\dots,G$ have Fisher-form risks $R_g$ as in S5.1 with $R_g>0$ (genes with $W_g=0$ have $R_g\equiv0$ and
+are left out), and fixed shares $s_g\ge0$. Let $R_S(N)=\sum_gR_g(Ns_g)$ and $\Delta_S=-R_S'=\sum_gs_g\Delta_g(Ns_g)$. Then
+$R_SR_S''\ge2R_S'^2$, so $1/R_S$ is concave, and S5.1(a) and S5.1(b) hold with $R_S,\Delta_S$ in place of $R,\Delta$.
+This covers a fixed capture panel ($s_g=w_g/W(S)$, S5.3(a)) and any fixed ray of a free allocation.
+\end{statement}
+\begin{proof}
+$R_S''=\sum_gs_g^2R_g''(Ns_g)\ge2\sum_g(s_gR_g')^2/R_g$ by S5.1 for each gene. By Cauchy--Schwarz,
+$(\sum_gs_gR_g')^2=\big(\sum_g\sqrt{R_g}\cdot s_gR_g'/\sqrt{R_g}\big)^2\le\sum_gR_g\cdot\sum_g(s_gR_g')^2/R_g$. Multiply the first
+inequality by $R_S=\sum_gR_g$ and use the second: $R_SR_S''\ge2R_S\sum_g(s_gR_g')^2/R_g\ge2R_S'^2$. Parts (a) and (b)
+follow from this inequality alone, as in the proof of S5.1. The proof was first given in the stopping replay
+(\texttt{results/stopping/summary.md}, section ``Observation on the theory''); we checked it and record it here.
+Check: \texttt{stopping\_checks.tsv}, S5.1c (2000 random panels, and the integrated form).
+\end{proof}
+\begin{remark}
+(a) says that the scalar family is the most optimistic extrapolation of the risk from its current level and slope.
+(b) is a lower bound on how fast the value of a read falls, set by the risk at the start of the interval. S5.5 and
+S5.6 use (b) only as an inequality; no later result uses equality in (b). By S5.1c, S5.2(a), S5.4 and S5.5 apply
+unchanged to a fixed-panel run with $R_S$ and $\Delta_S$ in place of $R$ and $\Delta$; S5.6 is stated for one gene.
+\end{remark}
+
+\subsection{The oracle stopping point}
+
+\begin{statement}[S5.2, oracle stopping point for known usage; PROVED]
+Assume $\widetilde I_L\neq0$.
+(a) $F$ is convex. If $\Delta(0)\le\lambda c$ the oracle takes no long reads. Otherwise every $n^*$ with
+$\Delta(n^*)=\lambda c$ minimises $F$; such $n^*$ exist and are finite, and $n^*$ is unique if $W\succ0$. The
+oracle stopping point is nonincreasing in $\lambda c$, and $\lambda c\,n^*\le R(0)-R(n^*)$.
+(b) Batches of $m$ reads: stopping at the first $k$ with $R(km)-R((k+1)m)<\lambda cm$ minimises $F$ over
+$\{0,m,2m,\dots\}$.
+(c) Scalar family $R(n)=v/(a+bn)$: $n^*=\max\big(0,(\sqrt{vb/(\lambda c)}-a)/b\big)$.
+(d) Several genes with free (steerable) allocation and per-read costs $c_g$: the oracle sequences gene $g$ to
+$n_g^*$ with $\Delta_g(n_g^*)=\lambda c_g$, or not at all if $\Delta_g(0)\le\lambda c_g$. This is the water-filling
+solution of S4.1 for the budget $\mathcal C(\lambda)=\sum_gc_gn_g^*$, and $\lambda$ is the multiplier of that budget.
+\end{statement}
+\begin{proof}
+(a) $R$ is convex (S2.2), so $F$ is convex with $F'=\lambda c-\Delta$, and $\Delta$ is continuous and nonincreasing.
+$\Delta(n)\le\|W\|\,\|J_0^{-1}\|\operatorname{tr}(J_n^{-1/2}\widetilde I_LJ_n^{-1/2})\le\|W\|\,\|J_0^{-1}\|\,d/n\to0$, because
+$J_n^{-1/2}(n\widetilde I_L)J_n^{-1/2}\preceq I$. So for $\Delta(0)>\lambda c$ a root exists by continuity; a stationary
+point of a convex function is a minimiser. Uniqueness: $R$ is strictly convex if $W\succ0$ (S2.2(b)). Monotonicity in
+$\lambda c$: the root of a nonincreasing function at a higher level is not larger. $F(n^*)\le F(0)$ gives the last
+claim. (b) $k\mapsto R(km)$ is convex, so its decrements are nonincreasing and the first $k$ where the decrement
+falls below $\lambda cm$ is a minimiser on the grid. (c) Solve $vb/(a+bn)^2=\lambda c$. (d) The objective
+$\sum_g(R_g(n_g)+\lambda c_gn_g)$ separates. The KKT conditions of S4.1 with multiplier $\lambda$ are the same
+conditions. Checks: \texttt{stopping\_checks.tsv}, S5.2 (300 random instances for (a), (b); 200 for (c)).
+\end{proof}
+
+\subsection{Stopping the whole run versus stopping a gene, under capture}
+
+\paragraph{Capture model.} As in Section~\ref{sec:alloc}: for a panel $S$ with weights $w_g=e_g\rho_g$ and
+$W(S)=\sum_{h\in S}w_h$, a run with $N$ on-target reads gives gene $g\in S$ the share $n_g=Nw_g/W(S)$. Reads cannot be
+steered gene by gene within a run. A \emph{redesign} replaces the panel between batches; we assume a redesign has no
+cost unless stated.
+
+\begin{statement}[S5.3, run-level and gene-level stopping under capture; PROVED]
+Let $R_g$ be Fisher-form risks, strictly convex, and $n_g^*$ the free oracle of S5.2(d) with common cost $c$.
+(a) For a fixed panel $S$, the run objective $F_S(N)=\sum_{g\in S}R_g(Nw_g/W(S))+\lambda cN$ is convex in $N$, and the
+run-level oracle stops at $N^*$ with
+\[
+\sum_{g\in S}\frac{w_g}{W(S)}\,\Delta_g\!\Big(\frac{N^*w_g}{W(S)}\Big)=\lambda c
+\]
+(or $N^*=0$ if the left side is at most $\lambda c$ at $N=0$). So the run stops when the \emph{share-weighted mean} of
+the genes' marginal values reaches the threshold.
+(b) $F_S(N^*)\ge\sum_{g\in S}F_g(n_g^*)$. The run-level stop and the gene-level stops agree, that is
+$N^*w_g/W(S)=n_g^*$ for all $g\in S$, if and only if $n_g^*/w_g$ is the same for all $g\in S$. In particular, a panel
+gene with $\Delta_g(0)\le\lambda c$ breaks agreement unless every panel gene has $n_g^*=0$ (then $N^*=0$ and the two
+agree). If they do not agree, at $N^*$ some panel genes have
+$\Delta_g>\lambda c$ (under-sequenced) and others have $\Delta_g<\lambda c$ (over-sequenced).
+(c) Price of capture, scalar family with $a_g=0$, $R_g(n)=v_g/(b_gn)$, $u_g=v_g/b_g$ (so $u_g=\operatorname{tr}(W_g\widetilde I_{L,g}^{-1})$, the
+limit of $n^2\Delta_g$ in S2.2(d)):
+\[
+\frac{\min_NF_S(N)}{\sum_g\min_nF_g(n)}=\frac{\sqrt{W(S)\sum_{g\in S}u_g/w_g}}{\sum_{g\in S}\sqrt{u_g}}\;\ge\;1,
+\]
+with equality if and only if $w_g\propto\sqrt{u_g}$.
+(d) Nested panels. Sort the genes with $n_g^*>0$ by $\tau_g=n_g^*/w_g$ and let $v_1<\dots<v_J$ be the distinct values.
+Run panel $S_j=\{g:n_g^*>0,\ \tau_g\ge v_j\}$ for $m_j=(v_j-v_{j-1})W(S_j)$ on-target reads ($v_0=0$). Then every gene
+ends with exactly $n_g^*$ reads, the total is $\sum_gn_g^*$, and the free oracle is attained. Gene $g$ leaves the panel
+exactly when $\Delta_g(n_g)$ reaches $\lambda c$, so ``stop gene $g$'' becomes ``drop gene $g$ from the next panel''.
+(e) Myopic redesign. With current counts $n_g$ and a next batch of $m$ on-target reads, the batch value of a panel
+$S'$ is $V(S')=\sum_{g\in S'}h_g(m/W(S'))$ with $h_g(\mu)=R_g(n_g)-R_g(n_g+\mu w_g)$, which is concave, nondecreasing
+and $0$ at $0$. Hence $\max_{S'}V(S')=\max_{C>0}\mathrm{KP}(C)$ as in S4.3, and the approximation scheme S4.6 applies.
+The batch rule is: run the best $S'$ if $\max V\ge\lambda cm$ (plus the redesign cost, if any), otherwise stop.
+\end{statement}
+\begin{proof}
+(a) Each term $N\mapsto R_g(Nw_g/W)$ is convex; differentiate. (b) $F_S(N)=\sum_gF_g(Nw_g/W)\ge\sum_gF_g(n_g^*)$ for
+every $N$, since $F_g(n)=R_g(n)+\lambda cn$ and $\sum_gNw_g/W=N$. If $n_g^*/w_g=\tau$ for all $g\in S$, then
+$N=\tau W(S)$ gives $n_g=n_g^*$ and attains the lower bound, so it is optimal. Conversely, if
+$F_S(N^*)=\sum_gF_g(n_g^*)$ then each $Nw_g/W$ minimises $F_g$, and $n_g^*$ is the unique minimiser. A gene with
+$\Delta_g(0)\le\lambda c$ has $n_g^*=0$ but receives $N^*w_g/W>0$ reads if $N^*>0$. If some panel gene has $n_g^*>0$, the
+common ratio would be positive, which a gene with $n_g^*=0$ cannot share, so agreement fails. If all panel genes have
+$n_g^*=0$, the common ratio is $0$, $N^*=0$ by (a), and the two stops agree. The last claim: the share-weighted
+mean of $\Delta_g-\lambda c$ is $0$ by (a), so unless all terms are $0$ some are positive and some negative.
+(c) $F_S(N)=W\sum_gu_g/(w_gN)+\lambda cN$ has minimum $2\sqrt{\lambda cW\sum_gu_g/w_g}$; each $F_g$ has minimum
+$2\sqrt{\lambda cu_g}$. The inequality is Cauchy--Schwarz,
+$(\sum_g\sqrt{u_g})^2=(\sum_g\sqrt{w_g}\sqrt{u_g/w_g})^2\le\sum_gw_g\sum_gu_g/w_g$, with equality iff
+$\sqrt{u_g/w_g}\propto\sqrt{w_g}$. (d) During phase $j$ gene $g\in S_j$ receives $m_jw_g/W(S_j)=(v_j-v_{j-1})w_g$ reads.
+Summing over the phases in which $g$ is in the panel gives $w_gv_{j(g)}=w_g\tau_g=n_g^*$. The total is
+$\sum_j(v_j-v_{j-1})W(S_j)=\sum_gw_g\tau_g$. Gene $g$ is dropped when $n_g=n_g^*$, that is when
+$\Delta_g(n_g)=\lambda c$. (e) $h_g$ inherits concavity and monotonicity from $R_g$ (S2.2). The proof of S4.3 uses only
+these properties. Checks: \texttt{stopping\_checks.tsv}, S5.3 (100 instances for (a), (b), (d); 200 for (c); 80
+brute-force instances for (e)).
+\end{proof}
+\paragraph{Consequences.} (i) Under capture, ``stop sequencing gene $g$'' has no meaning within one library; the only
+gene-level action is to drop a gene from the next panel. (ii) With a fixed panel the run should stop by the
+share-weighted rule (a), not when one gene or the average gene is done. (iii) The loss from a fixed panel is set by
+how well the capture weights $w_g$ (expression times capture efficiency) match $\sqrt{u_g}$, a quantity that the
+annotation-only K-value does not see. For ten genes with equal $u_g$ and weights spread evenly on a log scale over a
+factor of 10 or 100, the ratio in (c) is 1.292 or 2.482: a fixed panel then costs 29\% or 148\% more than gene-level
+stopping (\texttt{stopping\_examples.tsv}, S5.3). (iv) With free
+redesigns, capture loses nothing in the fluid limit (d), but it needs as many panels as there are distinct values of
+$n_g^*/w_g$. In practice each redesign is a new hybridisation, which has a cost.
+
+\begin{remark}[open question, not a statement]
+When each redesign has a fixed cost $c_P$, which schedule of at most $J$ nested panels, and which $J$, minimises
+$\sum_gR_g(n_g)+\lambda c\sum_gn_g+\lambda c_PJ$? We have no result on this question; (d) is its $c_P=0$ case.
+\end{remark}
+
+\subsection{Regret of the plug-in rule}
+
+\begin{statement}[S5.4, first-order regret bound; PROVED]
+(a) Class ratios. For a linear read model $p=Mx$ and an estimate $\hat x$ with $\hat p=M\hat x$, let
+$r_c=p_c/\hat p_c$ over classes with $p_c>0$. Then
+$\min_cr_c\,I(M,x)\preceq I(M,\hat x)\preceq\max_cr_c\,I(M,x)$. Moreover $\hat p_c/p_c$ lies between
+$\min_t\hat x_t/x_t$ and $\max_t\hat x_t/x_t$.
+(b) Let $\hat R$ be any plug-in risk with $a\,R(n)\le\hat R(n)\le b\,R(n)$ on the decision grid, $a\le1\le b$, and let
+$\hat F=\hat R+\lambda cn$. If $\hat n$ minimises $\hat F$ over any decision set that contains $n^*$, then
+\[
+F(\hat n)-F(n^*)\le(1-a)R(\hat n)+(b-1)R(n^*).
+\]
+The same holds, gene by gene and summed, for any multi-gene decision set (panels, capture runs, nested schedules)
+when each $\hat R_g$ satisfies the sandwich with its own $(a_g,b_g)$.
+(c) Sequential rule. Let the batch rule of S5.2(b) use the estimate $\hat\theta_k$ at decision $k$, and stop at
+$\hat n=km$. Here, and in (e), $n^*$ is the oracle \emph{on the decision grid} $\{0,m,2m,\dots\}$ (S5.2(b)), not the
+continuous oracle. Then (b) holds with $(a,b)$ of $\hat\theta_k$ if $\hat n\le n^*$, and of $\hat\theta_{k-1}$ if
+$\hat n>n^*$. The same holds for any increasing grid of decision points $n_0<n_1<\dots$ (for example batches that
+grow geometrically), with the rule ``stop at $n_k$ if $\hat R(n_k)-\hat R(n_{k+1})<\lambda c(n_{k+1}-n_k)$'' and $n^*$
+the oracle on that grid: the proof uses only convexity of $\hat F$ along the grid.
+(d) If $\hat J_0$ and $\hat I_L$ are within factors $[1/(1+\varepsilon),1/(1-\varepsilon)]$ of $J_0$ and $\widetilde I_L$ in
+Loewner order (for example, all class ratios $|\hat p_c/p_c-1|\le\varepsilon$ in a linear model, by (a)), then
+$a\ge1-\varepsilon$, $b\le1+\varepsilon$, and the relative regret is at most $2\varepsilon/(1-\varepsilon)$.
+(e) Depth. Assume each read type is linear in the coordinates in which the loss is measured: long reads always
+($p^L=B\theta$); short reads when all effective lengths $\tilde l_t$ are equal, so that $\phi=\theta$ and the Jacobian of
+S1.4 is the identity. With empirical class frequencies from $N$ reads of one type, and $\varepsilon=\sqrt{3\log(2C/\delta)/(Np_{\min})}\le1$
+($C$ classes, $p_{\min}$ the smallest class probability), $|\hat p_c/p_c-1|\le\varepsilon$ for all $c$ with probability at
+least $1-\delta$. With short reads ($n_S$, $C_S$ classes) and long reads ($n_k\ge m$ after the first batch, $C_L$
+classes), and at most $K$ decisions, the rule always takes a first (pilot) batch, so that long-read frequencies exist at every
+decision; the pilot adds at most $\lambda cm$ to the regret when $n^*=0$. Otherwise a union bound gives, with
+probability at least $1-\delta$ for the whole run, with $n^*$ the grid oracle and the batch rule of (c) using the
+information at the empirical class frequencies $\tilde p$ (that is, $\hat I=I$ evaluated with $\operatorname{diag}(\tilde p)^{-1}$),
+\[
+\frac{F(\hat n)-F(n^*)}{F(n^*)}\le\frac{2\varepsilon}{1-\varepsilon},\qquad
+\varepsilon=\max\Big(\sqrt{\tfrac{3\log(4C_SK/\delta)}{n_Sp^S_{\min}}},\ \sqrt{\tfrac{3\log(4C_LK/\delta)}{m\,p^L_{\min}}}\Big).
+\]
+\end{statement}
+\begin{remark}[unequal effective lengths, not a statement]
+For short reads with unequal $\tilde l_t$, the short-read information in $\theta$ coordinates depends on $\theta$ also
+through the Jacobian of S1.4, so the class ratios alone do not give the Loewner factors in (d). (e) does not cover
+this case; a bound would need the error of the estimated Jacobian as well.
+\end{remark}
+\begin{remark}[MAP plug-in, not a statement]
+The rule run in the simulation replay (\texttt{results/stopping/summary.md}) evaluates the information at the MAP
+estimate $\hat\theta$, not at empirical class frequencies, and uses short reads with unequal effective lengths. For that
+rule the following is proved and the following is not.
+Proved: (b), (c) and (d) hold for any plug-in, so for the MAP plug-in with the constants $a,b$ measured on its own
+risk curves (the replay measured them; the bound held in every case). By (a), every long-read class ratio of the MAP
+plug-in lies between $\min_t\hat\theta_t/\theta_t$ and $\max_t\hat\theta_t/\theta_t$, so for long reads
+$\varepsilon\le\max_t|\hat\theta_t/\theta_t-1|$.
+Not proved: a non-asymptotic bound on $\max_t|\hat\theta_t/\theta_t-1|$ for the MAP estimate, hence no rate in depth for
+the MAP rule, and no bound for the short-read part when effective lengths differ (remark above). The heuristic
+$\varepsilon\approx z\max_t\mathrm{sd}_t/\theta_t$ of the next remark rests on asymptotic normality of the MAP estimate, which
+we have not proved for this model.
+\end{remark}
+\begin{proof}
+(a) $I(M,\hat x)=(MU)^{\top}\operatorname{diag}(\hat p)^{-1}(MU)$ and $\operatorname{diag}(\hat p)^{-1}=\operatorname{diag}(r)\operatorname{diag}(p)^{-1}$ (zero
+rows of $M$ drop out). The second claim: $\hat p_c/p_c=\sum_tM_{ct}x_t(\hat x_t/x_t)/\sum_tM_{ct}x_t$ is a weighted
+mean of the ratios $\hat x_t/x_t$. (b) $F(\hat n)-F(n^*)=[R(\hat n)-\hat R(\hat n)]+[\hat F(\hat n)-\hat F(n^*)]+[\hat R(n^*)-R(n^*)]$;
+the middle term is $\le0$ and the outer terms are bounded by the sandwich. For several genes, apply the same split to
+$\sum_g$. (c) $\hat R_k$ is a Fisher form, so $\hat F_k$ is convex on the grid (S2.2). Stopping at $k$ means
+$\hat F_k((k+1)m)>\hat F_k(km)$, hence $\hat F_k(\hat n)\le\hat F_k(n)$ for all grid $n\ge\hat n$. Continuing at
+$k-1$ means $\hat F_{k-1}(km)\le\hat F_{k-1}((k-1)m)$, hence $\hat F_{k-1}(\hat n)\le\hat F_{k-1}(n)$ for all grid
+$n\le\hat n$. In each case $\hat n$ minimises the relevant $\hat F$ over a set that contains $n^*$; apply (b).
+(d) $\hat J_n=\hat J_0+n\hat I_L$ lies between $J_n/(1+\varepsilon)$ and $J_n/(1-\varepsilon)$, so
+$\hat R\in[(1-\varepsilon)R,(1+\varepsilon)R]$ ($\operatorname{tr}(WX^{-1})$ is order-reversing). If $\hat n\ge n^*$, then
+$R(\hat n)\le R(n^*)\le F(n^*)$ and the regret is at most $2\varepsilon F(n^*)$. If $\hat n<n^*$, then
+$R(\hat n)\le F(\hat n)=F(n^*)+\text{regret}$, which gives $2\varepsilon/(1-\varepsilon)$. A prior precision $\Lambda_0$ that does
+not depend on $\theta$ only helps: $\Lambda_0$ lies within the same factors of itself.
+(e) Multiplicative Chernoff bound for $X\sim\mathrm{Bin}(N,p)$, $\mu=Np$, $0<\varepsilon\le1$: for $t>0$,
+$\mathbb E e^{tX}\le e^{\mu(e^t-1)}$, and Markov's inequality at $t=\log(1+\varepsilon)$ gives
+$P(X\ge(1+\varepsilon)\mu)\le\exp(-\mu[(1+\varepsilon)\log(1+\varepsilon)-\varepsilon])\le e^{-\mu\varepsilon^2/3}$, using
+$(1+\varepsilon)\log(1+\varepsilon)-\varepsilon\ge\varepsilon^2/3$ on $[0,1]$ (the difference is $0$ at $0$ and its derivative
+$\log(1+\varepsilon)-2\varepsilon/3\ge0$ on $[0,1]$, since $\log(1+\varepsilon)$ is concave and $\log2>2/3$). The lower tail with
+$t=\log(1-\varepsilon)$ gives $e^{-\mu\varepsilon^2/2}$ in the same way. A union bound over classes, read types and decisions,
+and the fact that the long-read count at every decision after the first batch is at least $m$, give the
+probability. Then apply (a), (c) and (d).
+Checks: \texttt{stopping\_checks.tsv}, S5.4 (500 instances for (a); 400 random perturbations for (b); the
+sequential rule on five toy genes, 1200 runs, for (c)).
+\end{proof}
+\begin{remark}[what (e) says about depth and regime]
+For a model-based estimate $\hat\theta$, (a) bounds every long-read class ratio by the isoform ratios
+$\hat\theta_t/\theta_t$. In the Gaussian working model these have standard deviation $\mathrm{sd}_t/\theta_t$, the
+quantity whose maximum defines the regime of the numerical checks. So $\varepsilon\approx z\max_t\mathrm{sd}_t/\theta_t$ for a tail
+quantile $z$ (twice that for length-biased short-read classes, since $\phi_t/\theta_t$ also involves
+$\tilde l^{\top}\theta$). At the boundary $\max_t\mathrm{sd}_t/\theta_t=0.2$ the first-order bound is already of order
+one, so it gives no useful guarantee there. It decays as $\varepsilon=O\big(\sqrt{\log(CK/\delta)/(\text{depth}\cdot p_{\min})}\big)$.
+S5.5 shows that the true dependence is second order.
+\end{remark}
+
+\begin{statement}[S5.5, second-order regret at the planned stopping point; PROVED]
+Continuous $n$. Let $\hat\Delta$ be any plug-in value and $\hat n>0$ a point with $\hat\Delta(\hat n)=\lambda c$ (the
+stopping point planned from a frozen estimate), and $n^*$ the oracle point of S5.2. Let $e=|\lambda c-\Delta(\hat n)|$.
+Then
+\[
+F(\hat n)-F(n^*)\;\le\;\frac{R(\min(\hat n,n^*))\,e^2}{2\lambda c\,\Delta(\hat n)}\;\le\;\frac{\eta^2}{2}\,R(\min(\hat n,n^*)),
+\qquad \eta=\max\Big(\frac{\hat\Delta(\hat n)}{\Delta(\hat n)},\frac{\Delta(\hat n)}{\hat\Delta(\hat n)}\Big)-1 .
+\]
+So the relative regret is at most $\eta^2/(2-\eta^2)$ for $\eta<\sqrt2$. Only the relative error of the marginal value
+at the planned point enters. In the scalar family, if $\hat a/a$ and $\hat b/b$ lie in $[r_-,r_+]$ ($v$ fixed), then
+$\hat\Delta/\Delta\in[r_-/r_+^2,\,r_+/r_-^2]$ for every $n$, so $\eta\le(1+\varepsilon)/(1-\varepsilon)^2-1\approx3\varepsilon$ when
+$r_\pm=1\pm\varepsilon$.
+\end{statement}
+\begin{proof}
+Case $\hat n>n^*$ (so $\Delta(\hat n)\le\lambda c$ and $e=\lambda c-\Delta(\hat n)$). On $[n^*,\hat n]$,
+$\Delta(\hat n)\le\Delta\le\lambda c$, so $F(\hat n)-F(n^*)=\int_{n^*}^{\hat n}(\lambda c-\Delta)\le(\hat n-n^*)e$. By S5.1(b),
+$1/\Delta(\hat n)-1/\Delta(n^*)\ge2(\hat n-n^*)/R(n^*)$, and $1/\Delta(n^*)\ge1/\lambda c$ (equality unless $n^*=0$), so
+$\hat n-n^*\le R(n^*)e/(2\lambda c\Delta(\hat n))$. Multiply. Case $\hat n<n^*$ ($e=\Delta(\hat n)-\lambda c$): on
+$[\hat n,n^*]$, $\lambda c\le\Delta\le\Delta(\hat n)$, so the regret is at most $(n^*-\hat n)e$, and S5.1(b) gives
+$1/\lambda c-1/\Delta(\hat n)\ge2(n^*-\hat n)/R(\hat n)$, that is $n^*-\hat n\le R(\hat n)e/(2\lambda c\Delta(\hat n))$.
+For the $\eta$ form: if $\hat n>n^*$, $e/\Delta(\hat n)=\eta$ and $e/\lambda c\le\eta$; if $\hat n<n^*$, $e/\lambda c=\eta$ and
+$e/\Delta(\hat n)\le\eta$. Relative form: $R(\min)\le F(n^*)+\text{regret}$. Scalar family:
+$\hat\Delta/\Delta=(\hat b/b)\big((a+bn)/(\hat a+\hat bn)\big)^2$ and $(\hat a+\hat bn)/(a+bn)\in[r_-,r_+]$.
+Checks: \texttt{stopping\_checks.tsv}, S5.5 (random instances; the ratio regret/bound is listed).
+\end{proof}
+\begin{remark}[depth dependence]
+If $\theta\mapsto\log\Delta_\theta(n)$ has gradient bounded by $\kappa$ near the truth, then $\eta\lesssim\kappa\|\hat\theta-\theta\|$,
+and the expected relative regret is of order $\kappa^2\operatorname{tr}(\operatorname{Cov}\hat\theta)/2$, which is $O(1/\text{depth})$.
+Compare the first-order bound $O(1/\sqrt{\text{depth}})$ of S5.4. We do not have an explicit $\kappa$ for general
+matrix genes: $\Delta$ is not monotone in $J$ in Loewner order (it is $\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})$), so a
+Loewner sandwich alone does not bound $\eta$. The scalar bound above and the simulation (\texttt{stopping\_sim.tsv})
+are the evidence for genes.
+\end{remark}
+
+\subsection{The low-depth regime}\label{sec:stop-regime}
+
+The numerical checks found that the derivative form $\Delta$ is accurate only when $\max_t\mathrm{sd}_t/\theta_t<0.2$. Outside that
+regime the plug-in guarantees of S5.4 are void and the Fisher form itself misstates the risk. Two replacements are
+available: the exact one-read value $\Delta_1$ of S2.1 (Gaussian working model), and the Bayes value (expected decrease
+of the posterior risk).
+
+\begin{statement}[S5.6, the exact one-read value stops earlier, by a second-order amount; PROVED]
+Fix $\theta$ (or a frozen $\hat\theta$). Let $\Delta_1(n)=\Delta_1(J_n)$ be the one-read value of S2.1 at
+$J_n=J_0+n\widetilde I_L$, $n_1$ the first $n$ with $\Delta_1(n)\le\lambda c$, and $n^*$ the Fisher-form point. Let
+$q=\max_ch_c^{\top}J_{n_1}^{-1}h_c$. Then $n_1\le n^*$ and
+\[
+F(n_1)-F(n^*)\le\frac{q^2}{2}\,R(n_1).
+\]
+For full-length long reads ($B=I$), $q_t=(\mathrm{sd}_t/\theta_t)^2$ in the working model, so inside the regime of
+the numerical checks ($\max\mathrm{sd}/\theta<0.2$, $q<0.04$) the two rules differ in Fisher cost by less than $0.0008\,R(n_1)$, and
+$\Delta_1/\Delta\ge1/1.04$ (the numerical check measured a minimum of 0.962 inside the regime).
+\end{statement}
+\begin{proof}
+If $\Delta_1(0)\le\lambda c$ then $n_1=0\le n^*$ and the bound is the case $\hat n<n^*$ below with $e\le\Delta(0)q/(1+q)$.
+Otherwise $\Delta_1(n_1)=\lambda c$ by continuity. S2.1 gives $\Delta(n_1)\ge\Delta_1(n_1)=\lambda c$, so $n_1\le n^*$
+($\Delta$ is nonincreasing), and $\Delta(n_1)\le(1+q)\Delta_1(n_1)$, so $\eta=\Delta(n_1)/\lambda c-1\le q$ in S5.5 with
+$\hat\Delta=\Delta_1$. Full-length reads: $h_t=U_t/\theta_t$ (row $t$ of $U$), and
+$U_t^{\top}J^{-1}U_t=\operatorname{Var}(\theta_t)$ in the working model, since $\theta-\theta_0=U\xi$.
+Checks: \texttt{stopping\_checks.tsv}, S5.6 (toy genes with 30\% full-length reads; identity for $B=I$).
+\end{proof}
+
+\begin{statement}[S5.7, the Bayes one-step rule; (a)--(c) PROVED, (d) REFUTES optimality, (e) OPEN]
+Let $\rho_k=\mathbb E[\operatorname{tr}(W\operatorname{Cov}(\theta\mid\mathcal F_k))\mid\mathcal F_k]$ be the posterior risk after $k$ batches. The
+one-step (myopic) Bayes rule continues while $\rho_k-\mathbb E[\rho_{k+1}\mid\mathcal F_k]\ge\lambda cm$.
+(a) Full-length long reads, no short reads, $W=I$, Dirichlet prior: if the posterior is Dirichlet$(\alpha)$, then
+$\mathbb E[\rho_{k+1}\mid\mathcal F_k]=\rho(\alpha)\,\alpha_0/(\alpha_0+m)$ with $\rho(\alpha)$ as in S2.5(b). The rule is: continue
+while $\rho(\alpha)/(\alpha_0+m)\ge\lambda c$.
+(b) Monotone case (finite horizon). Let $Y_k=\rho_k+\lambda ckm$ and $A_k=\{Y_k\le\mathbb E[Y_{k+1}\mid\mathcal F_k]\}$. If
+$A_k\subseteq A_{k+1}$ almost surely for all $k$ (the stop set is closed), the one-step rule is optimal among all
+stopping rules with horizon $K$.
+(c) The stop set is not closed, in both models. Dirichlet: with $\alpha=(10,1)$ and $m=1$ the one-read value
+rises from $\rho(10,1)/12$ to $\rho(10,2)/13$ after a read of isoform 2, so for $\lambda c$ between the two values the
+rule stops at $(10,1)$ but would continue after one more read. Gaussian working model: $\Delta_1(J)$ can rise after
+an observed read (instance in \texttt{stopping\_checks.tsv}, S5.7, with $W=I$). So (b) does not apply.
+(d) The claim ``the one-step rule is Bayes-optimal'' is false: exact dynamic programming in case (a) gives a strictly
+smaller Bayes cost than the one-step rule for some $(\alpha,\lambda c)$ (\texttt{stopping\_examples.tsv}, S5.7). The
+loss is small in every case computed, and both sequential rules beat the best fixed number of reads.
+(e) OPEN: a bound on the loss of the one-step rule against the Bayes-optimal rule.
+\end{statement}
+\begin{proof}
+(a) The posterior after $k$ batches is the prior for the rest; apply S2.5(b) with $n=m$. (b) Backward induction.
+Let $V_K=Y_K$ and $V_k=\min(Y_k,\mathbb E[V_{k+1}\mid\mathcal F_k])$; the optimal rule stops at the first $k$ with
+$Y_k=V_k$. Claim: $V_k=Y_k$ on $A_k$. It holds at $k=K-1$. If it holds at $k+1$, then on $A_k\subseteq A_{k+1}$,
+$V_{k+1}=Y_{k+1}$, so $\mathbb E[V_{k+1}\mid\mathcal F_k]=\mathbb E[Y_{k+1}\mid\mathcal F_k]\ge Y_k$ on $A_k$ (as $A_k\in\mathcal F_k$),
+hence $V_k=Y_k$. Off $A_k$, $Y_k>\mathbb E[Y_{k+1}\mid\mathcal F_k]\ge\mathbb E[V_{k+1}\mid\mathcal F_k]$, so the optimal rule
+continues. So the optimal rule stops at the first entrance into $A_k$, which is the one-step rule. (c) Direct
+computation: the values are in \texttt{stopping\_examples.tsv}. (d) Exact backward induction over all count vectors
+up to the horizon, for the optimal rule and for the one-step rule, with the same horizon.
+\end{proof}
+\paragraph{What the rule does in the low-depth regime.} Inside the regime the Fisher-form plug-in, the $\Delta_1$
+rule and (by S2.6, if it holds) the Bayes rule agree to second order. Outside it we recommend the Bayes one-step
+value computed from the posterior: it is exact in case (a), it needs no regime condition, and in the computed cases
+it loses little against the optimal rule. Its guarantee is (b), which does not hold here, so its near-optimality is a
+numerical finding, not a theorem. The Fisher form overstates the one-read value at low depth ($\Delta\ge\Delta_1$,
+S2.1), so a Fisher plug-in rule sequences too long there.
+
+\subsection{Single reads: adaptive sampling with a rejection cost}
+
+\paragraph{Model.} A pore cycle (BOSS-RUNS notation, Methods) costs time $\tau_0$ (acquire, read a prefix, decide,
+reject if needed). The read comes from gene $g$ with probability $\pi_g$ (library share), is identified from the
+prefix, and if accepted costs extra time $t_g>0$ (expected remaining length) and brings value $v_g$ ($\Delta_g$,
+$\Delta_{1,g}$ or the Bayes value at the current state; the value of a rejected prefix is taken as $0$, since a
+prefix rarely resolves isoforms). A policy accepts the set $\{g:a_g=1\}$; its value rate is
+$r(a)=\sum_g\pi_ga_gv_g/(\tau_0+\sum_g\pi_ga_gt_g)$.
+
+\begin{statement}[S5.8, accept rule and run stop for adaptive sampling; PROVED]
+(a) Let $r^*=\max_ar(a)$. Then $r^*$ is the unique root of $\psi(r)=\sum_g\pi_g(v_g-rt_g)_+-r\tau_0$, and $a$ is optimal
+if and only if it accepts every gene with $v_g/t_g>r^*$ and no gene with $v_g/t_g<r^*$.
+(b) $r^*$ is nondecreasing in each $v_g$. If the values are Fisher-form values at a frozen estimate, they do not
+increase as reads accumulate (S2.2), so $r^*$ does not increase during the run.
+(c) Let $r^*(t)$ be nonincreasing on $[0,T_{\max}]$ and $\lambda'>0$ a price per unit of pore time. Then
+$G(T)=\int_0^T(r^*(t)-\lambda')\,dt$ is maximised over $[0,T_{\max}]$ by $T^*=\inf\{t:r^*(t)<\lambda'\}$ ($T^*=T_{\max}$
+if the set is empty).
+\end{statement}
+\begin{remark}[how (c) is used, not a statement]
+$G(T)$ is the net value of running to time $T$ only in a fluid limit (many pores, values that change slowly between
+updates of the strategy). With the frozen Fisher-form values of (b), $r^*$ is nonincreasing, so the run stops at the
+first time with $r^*<\lambda'$. With estimates that are updated during the run, $r^*$ need not be monotone (S5.7(c)),
+and (c) does not apply.
+\end{remark}
+\begin{proof}
+(a) For every $a$, $\sum\pi_ga_gv_g-r^*(\tau_0+\sum\pi_ga_gt_g)\le0$, with equality at an optimal $a$; and
+$\max_a[\sum\pi_ga_g(v_g-rt_g)]-r\tau_0=\psi(r)$. $\psi$ is continuous, strictly decreasing ($\tau_0>0$), positive at
+$0$ if some $v_g>0$ and negative for large $r$, so $\psi(r^*)=0$ has one root, and the maximisers of the bracket at
+$r^*$ are the stated threshold sets. (b) $\psi$ is nondecreasing in each $v_g$, so its root is too. (c) The
+integrand $r^*(t)-\lambda'$ is nonincreasing, so it is $\ge0$ before $T^*$ and $<0$ after it (up to the value at
+$T^*$, which does not change the integral); adding any interval after $T^*$ lowers $G$, and removing any interval
+before it does not raise $G$. Check against brute force over all accept sets:
+\texttt{stopping\_checks.tsv}, S5.8.
+\end{proof}
+\begin{remark}
+BOSS-RUNS maximises the same kind of rate. In its model every accepted read has the same expected extra time, so it
+ranks positions by benefit alone. With transcripts of different lengths, the ranking must be by value per unit of
+extra time, $v_g/t_g$. BOSS-RUNS, as read, has no stopping rule. Adaptive sampling enriches RNA targets only weakly
+(conjectured at the start; see the discussion above), so this part is secondary to the run and batch rules above.
+\end{remark}
+
+\subsection{What the replay on simulated data showed (remarks, not statements)}
+The stopping replay on the simulation (\texttt{results/stopping/summary.md}; fixed capture panels of 50, 200
+and 500 genes, 30 replicates, run-level objective) tested the rules above. Three findings bear on how the theory
+should be read. None of them changes a statement.
+\begin{remark}[S5.4(c) holds but does not inform]
+The first-order bound held in every case where it applies, but its median ratio of regret to bound was at most
+0.0025 (\texttt{results/stopping/bound\_check.tsv}). The sandwich constants $a,b$ are set by the worst class ratio over
+the decision set, which at low depth is far from 1. S5.4 is a guarantee of consistency, not a usable error bar; use
+S5.5 (median regret over bound 0.21 to 0.50 in the replay) for numbers.
+\end{remark}
+\begin{remark}[S5.6 stops earlier, but this did not help]
+The exact one-read rule stopped earlier than the Fisher rule, as S5.6 says, but it did not lower the realised loss
+(squared error of the estimate plus cost) and was worse than the Fisher rule where the oracle stop was small. S5.6
+compares two stopping points on the Fisher objective only. It says nothing about which point is better for the real
+error, and in the replay the realised optimum lay later than the Fisher stop, not earlier. So S5.6 should not be
+read as advice to use $\Delta_1$ at low depth. The recommendation at the end of Section~\ref{sec:stop-regime} is the Bayes
+one-step value; the replay did not test it.
+\end{remark}
+\begin{remark}[the pilot sets a floor]
+When the oracle stop lies below the pilot batch, every rule stops at the pilot, and the regret is the cost of the
+pilot (5\% to 47\% in the replay, by panel size). This is the term $\lambda cm$ of S5.4(e), not a failure of any rule. The
+pilot size is a design choice and should be set below the smallest stop of interest.
+\end{remark}
+
+\subsection{Open statements S2.6 and S2.8}
+
+S2.6 (Bayes risk equals the Fisher form at large depth) does not block any statement here: S5.1--S5.6 are about the
+Fisher-form objective, and S5.7 uses the exact Bayes risk. It blocks one interpretation: that the Fisher-form oracle
+is the Bayes oracle at high depth. S2.8 is refuted in its general form (Section~\ref{sec:voi}). It was not used:
+the oracle of S5.2 uses the Fisher form, which is convex by S2.2. Its failure means that, under observed updates
+with a weak $J_0$, the expected risk of a fixed number of reads need not be discretely convex, so a first-difference
+rule for that quantity is not automatically optimal.
+
+\subsection{Simulation of the sequential plug-in rule (own check)}
+\texttt{stopping\_sim.tsv} reports, for five toy genes (30\% full-length long reads), three short-read depths and two
+oracle targets (40 and 400 long reads), the mean and 90th percentile of the relative regret of the batch plug-in rule
+(MAP estimate after each batch of one tenth of the target), the median of $\max_t\mathrm{sd}_t/\theta_t$ at the stop,
+and the median first-order bound of S5.4(c) with the realised $(a,b)$ (40 runs per setting, 1200 runs in all). The
+bound held in every run. The mean relative regret was at most $7.5\times10^{-3}$ in every setting and the 90th
+percentile at most $1.9\times10^{-2}$. The mean regret was a median $0.028$ of the median first-order bound, as
+expected from the second-order result S5.5. In the five settings where most runs ended outside the regime
+($\max_t\mathrm{sd}_t/\theta_t\ge0.2$; the rank-deficient gene ``combo'' at 40 reads, and two genes at 300 short
+reads) the regret was not larger in this simulation, but there the Fisher-form objective itself is not the risk
+(Section~\ref{sec:stop-regime}), so a small regret against it says little. The rule is tested on
+simulated and SG-NEx data in \texttt{results/stopping/summary.md}.

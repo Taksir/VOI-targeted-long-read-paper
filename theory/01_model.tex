@@ -1,0 +1,126 @@
+% Status: PROVED (S1.1, S1.2, S1.3, S1.4, S1.5). Setup, not a novelty claim.
+\section{Read model (setup)}\label{sec:model}
+
+\paragraph{Status.} All statements in this file are PROVED. This file is setup. The joint likelihood and the
+per-read Fisher information are known (IQSeq, Eq.~2 and Eqs.~9--17; miniQuant Supplementary Note~1). The
+truncation-aware long-read class matrix is a modelling choice.
+
+\subsection{Objects and assumptions}
+
+One gene with $T\ge 2$ annotated isoforms. Assumptions used in every file unless a statement says otherwise:
+\begin{enumerate}[label=(M\arabic*)]
+\item \emph{Annotation is complete and correct.} Reads come only from the $T$ annotated isoforms.
+\item \emph{Short reads.} Single length $L$, start site uniform on the $\tilde l_t = l_t-L+1$ admissible
+  positions of isoform $t$ (miniQuant Note~1). Isoforms with $\tilde l_t\le 0$ are left out of the short-read model.
+\item \emph{Long reads.} A long read from isoform $t$ is $3'$-anchored. Its start position follows a truncation
+  law $q_t(\cdot)$ that does not depend on $\theta$. Long reads are not length-biased by default (miniQuant Remark~S4).
+\item \emph{Independence.} Given the parameter, reads are independent. The counts $n_S$ (short) and $n$ (long)
+  are fixed design quantities.
+\item \emph{Interior.} The true usage is in the open simplex.
+\end{enumerate}
+
+\paragraph{Parameters.} $\theta\in\Delta^{T-1}$ is the molecule usage. $\phi$ is the nucleotide (start-site)
+fraction used by miniQuant:
+\begin{equation}\label{eq:phi}
+\phi(\theta)=\frac{D\theta}{\tilde l^{\top}\theta},\qquad D=\operatorname{diag}(\tilde l_1,\dots,\tilde l_T).
+\end{equation}
+The map is a bijection of the open simplex with inverse $\theta(\phi)=D^{-1}\phi/(\mathbf 1^{\top}D^{-1}\phi)$.
+
+\paragraph{Classes.} A short-read class is either a miniQuant \emph{region} (start sites that cover the same
+combination of fragments) or a \emph{compatibility class} (start sites whose read is contained in the same set of
+isoforms). Write $A\in\mathbb R^{C_S\times T}$ ($C_S$ short-read classes) with $A_{st}=P(\text{class } s\mid \text{isoform } t)$. For regions this is
+miniQuant's $A_{st}=(\tilde r_s/\tilde l_t)\,\mathbf 1\{s\in t\}$. A long-read class is the set of isoforms that contain
+the read path. Write $B\in\mathbb R^{C\times T}$, $B_{ct}=P(\text{class } c\mid t)$, which depends on the truncation law.
+Class probabilities:
+\begin{equation}\label{eq:classprob}
+p^{S}=A\phi(\theta),\qquad p^{L}=B\theta .
+\end{equation}
+
+\paragraph{Tangent coordinates.} Let $U\in\mathbb R^{T\times(T-1)}$ have orthonormal columns that span
+$\mathbf 1^{\perp}=\{v:\mathbf 1^{\top}v=0\}$. Write $\theta=\theta_0+U\xi$. For $\theta,\theta'$ in the simplex,
+$\|\theta-\theta'\|_2=\|U^{\top}(\theta-\theta')\|_2$, so squared error of usage is $\|\xi-\xi'\|_2^2$ and its weight
+matrix is $\widetilde W=U^{\top}WU=I_{T-1}$ for $W=I_T$.
+
+\subsection{Statements}
+
+\begin{statement}[S1.1, column sums; PROVED]
+$\mathbf 1_{C_S}^{\top}A=\mathbf 1_T^{\top}$ and $\mathbf 1_C^{\top}B=\mathbf 1_T^{\top}$.
+\end{statement}
+\begin{proof}
+Each column of $A$ is the law of the class of one read from isoform $t$, over a partition of its $\tilde l_t$
+start sites, so it sums to 1. The same holds for $B$ over the support of $q_t$.
+\end{proof}
+
+\begin{statement}[S1.2, identifiability; PROVED]
+(a) $\ker A\subseteq\mathbf 1^{\perp}$. Hence $A$ has full column rank if and only if $AU$ has full column rank.
+(b) Under (M5), $\phi$ is locally identifiable from short reads if and only if $\operatorname{rank}A=T$.
+Because \eqref{eq:phi} is a diffeomorphism of the open simplex, the same holds for $\theta$.
+(c) With both read types, the total Fisher information $J=n_S\widetilde I_S+n\widetilde I_L$ (S1.3) is positive
+definite for some (then all) $n_S,n>0$ if and only if $\ker(AUM_{\phi\theta})\cap\ker(BU)=\{0\}$, where
+$M_{\phi\theta}$ is the tangent Jacobian of S1.4 (in $\xi$ coordinates). If $J\succ0$, $\theta$ is locally identifiable.
+If $J$ is singular, the Cram\'er--Rao bound is infinite in the directions of $\ker J$ (first-order
+non-identifiability). We do not claim the converse for the joint model.
+\end{statement}
+\begin{proof}
+(a) If $Av=0$ then $\mathbf 1^{\top}v=\mathbf 1^{\top}Av=0$ by S1.1. So $\ker A=\ker A\cap\mathbf 1^{\perp}$, and $AU$ has a
+nonzero kernel vector $x$ exactly when $Ux\in\ker A$ is nonzero.
+(b) The map $\xi\mapsto p^S$ is affine in $\phi$-tangent coordinates with linear part $AU$. It is injective near an
+interior point if and only if $AU$ is injective, which is (a).
+(c) The joint model is a product of two multinomials. By S1.3 and S1.4,
+$v^{\top}Jv=n_S\sum_s (AUM_{\phi\theta}v)_s^2/p^S_s+n\sum_c (BUv)_c^2/p^L_c$, with all $p>0$ under (M5). This is
+zero if and only if both sums vanish. If $J\succ0$, the derivative of $\xi\mapsto(p^S,p^L)$ is injective, and the
+inverse function theorem gives local injectivity, that is local identifiability.
+\end{proof}
+
+\begin{remark}
+Zhang et al.\ (2026), Proposition~1, states the short-read part of (b) for the MLE. Statement (a) shows that
+miniQuant's ``non-full-column-rank'' case (Theorem~S5) is the same as non-identifiability on the simplex. There is no
+rank-deficient case in which only the sum constraint is lost.
+\end{remark}
+
+\begin{statement}[S1.3, Fisher information per read; PROVED, known]
+For class probabilities $p(\xi)=Mx(\xi)$ with $M$ column-stochastic and $x$ affine in $\xi$ with linear part $U$,
+the expected information of one read is
+\begin{equation}\label{eq:fisher}
+\widetilde I(\xi)=(MU)^{\top}\operatorname{diag}(p)^{-1}(MU)=\sum_{c:\,p_c>0}\frac{g_cg_c^{\top}}{p_c},\qquad g_c=(MU)_{c,\cdot}^{\top}.
+\end{equation}
+The observed information of one read in class $c$ is exactly $h_ch_c^{\top}$ with $h_c=g_c/p_c$, because $p$ is
+linear in $\xi$. Information adds over independent reads and over read types (IQSeq Eq.~16).
+\end{statement}
+\begin{proof}
+$\log p_c(\xi)$ has gradient $g_c/p_c$ and Hessian $-g_cg_c^{\top}/p_c^2$, since $\nabla^2p_c=0$. The expectation of
+$h_ch_c^{\top}$ under $c\sim p$ gives \eqref{eq:fisher}. Additivity is the product rule for independent likelihoods.
+\end{proof}
+
+\begin{statement}[S1.4, change of coordinates; PROVED]
+The tangent Jacobian of \eqref{eq:phi} is $M_{\phi\theta}=U^{\top}\big(\tfrac{1}{\tilde l^{\top}\theta}(I-\phi\mathbf 1^{\top})D\big)U$.
+It is invertible, and $\widetilde I^{\theta}_S=M_{\phi\theta}^{\top}\,\widetilde I^{\phi}_S\,M_{\phi\theta}$ where
+$\widetilde I^{\phi}_S=(AU)^{\top}\operatorname{diag}(A\phi)^{-1}(AU)$. If all $\tilde l_t$ are equal, $M_{\phi\theta}=I_{T-1}$ and
+$\phi=\theta$.
+\end{statement}
+\begin{proof}
+Differentiate \eqref{eq:phi}: $d\phi=\big(D\,d\theta-\phi\,\tilde l^{\top}d\theta\big)/\tilde l^{\top}\theta$, which is the stated matrix
+applied to $d\theta$. It maps $\mathbf 1^{\perp}$ into $\mathbf 1^{\perp}$ because $\mathbf 1^{\top}(I-\phi\mathbf 1^{\top})=0$. It is
+invertible because the inverse map is smooth. Fisher information transforms as $J^{\top}IJ$ under a smooth
+reparametrisation. With $D=\tilde l I$, $d\phi=d\theta-\phi\,\mathbf 1^{\top}d\theta=d\theta$ on $\mathbf 1^{\perp}$.
+\end{proof}
+
+\begin{statement}[S1.5, class granularity; PROVED]
+If a class is split into classes whose rows of $M$ are proportional (fractions $a_1,\dots,a_k$, $\sum a_j=1$), the
+Fisher information \eqref{eq:fisher} does not change. The singular values of $M$, and so the K-value, change in
+general.
+\end{statement}
+\begin{proof}
+Rows $a_jm$ give gradients $a_jg$ and probabilities $a_jp$. Then $\sum_j (a_jg)(a_jg)^{\top}/(a_jp)=gg^{\top}/p$.
+For $K$: $M^{\top}M$ changes by $(\sum_ja_j^2-1)m^{\top}m\neq0$ for $k\ge2$. A numerical instance is in
+\texttt{results/theory\_checks/checks.tsv} (S1.5): $K$ changes from 2.5578 to 2.7691 under a split, and on the toy gene
+``three'' $K$ is 7.9223 on miniQuant regions and 7.6562 on compatibility classes.
+\end{proof}
+
+\begin{remark}
+Regions are a refinement of compatibility classes with proportional rows. So the Fisher information of the
+short reads is the same for both, as miniQuant Remark~S2 implies (counts in equivalence classes are sufficient),
+but $K$ is not. This matters for result~2: any exact link between $K$ and information must pass through a
+granularity-dependent factor. Our bounds in Section~\ref{sec:klink} hold for any granularity, with $A$ taken as
+the matrix that defines $K$.
+\end{remark}

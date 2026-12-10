@@ -1,0 +1,185 @@
+% Status: PROVED (S3.1, S3.2, S3.3, S3.4, S3.5, S3.6, S3.7, S3.8a); REFUTED (S3.8b, conjectured claims as ranking rules).
+\section{Result 2: link between the K-value and the value of information}\label{sec:klink}
+
+\paragraph{Status.} The two-sided bounds S3.1--S3.5, the pairwise conditions S3.6 and the three divergence
+families S3.7 are PROVED. The conjectured scalar rule (``the rankings part when expression varies more than $K^2$'') is
+PROVED in the scalar model (S3.8a) and REFUTED as an exact rule for matrices (S3.8b). The conjectured claim that the
+worst-direction variance lies between $p_{\min}K^2/\sigma_{\max}^2$ and $p_{\max}K^2/\sigma_{\max}^2$ per read is
+half right: the upper side holds as written; the lower side needs a factor $c_A^{-2}$ (S3.3).
+
+\paragraph{Setting and assumptions.} Short reads in $\phi$ coordinates, where the model is linear:
+$p=A\phi$ with $A\in\mathbb R^{C_S\times T}$ the matrix that defines $K$ (regions or classes, S1.5); $C_S$ is its number of rows. (Earlier versions wrote $S$ for this number; $S$ now names only a capture panel.) Tangent basis $U$. One-read short-read
+information $\widetilde I_S=(AU)^{\top}\operatorname{diag}(p)^{-1}(AU)$. Long-read information $\widetilde I_L\succeq0$ and the loss
+weight $W\succeq0$ are expressed in the same $\phi$-tangent coordinates (convert with S1.4; for usage error with equal
+effective lengths nothing changes). $p_{\min}=\min_sp_s$, $p_{\max}=\max_sp_s$ over classes with $A_{s\cdot}\ne0$;
+under (M5) $p_{\min}>0$. $\sigma_1\ge\dots\ge\sigma_T$ are the singular values of $A$, $\sigma_{\max}=\sigma_1$. When
+$A$ has full column rank, $K=\sigma_1/\sigma_T$. $G=U^{\top}A^{\top}AU$. $n_S$ is the number of short reads on the gene.
+Abundance enters through $p$: with row sums $r_s=\sum_tA_{st}$,
+\begin{equation}\label{eq:pbounds}
+\phi_{\min}\,\min_sr_s\;\le\;p_{\min}\;\le\;p_{\max}\;\le\;\phi_{\max}\,\max_sr_s ,
+\end{equation}
+because $p_s=\sum_tA_{st}\phi_t$. Depth enters through $n_S$, which is the gene's share of the short-read library
+times the library size, so it grows with expression and length.
+
+\begin{statement}[S3.1, Loewner sandwich; PROVED]
+$p_{\max}^{-1}G\preceq\widetilde I_S\preceq p_{\min}^{-1}G$. If $A$ has full column rank, then for every $W\succeq0$,
+\[
+p_{\min}\operatorname{tr}(WG^{-1})\le\operatorname{tr}(W\widetilde I_S^{-1})\le p_{\max}\operatorname{tr}(WG^{-1}).
+\]
+\end{statement}
+\begin{proof}
+$p_{\max}^{-1}I\preceq\operatorname{diag}(p)^{-1}\preceq p_{\min}^{-1}I$; congruence by $AU$ keeps the order. Inversion reverses the
+Loewner order on positive definite matrices, and $X\mapsto\operatorname{tr}(WX)$ is monotone for $W\succeq0$.
+\end{proof}
+\begin{remark}
+The exact object is the abundance-weighted matrix $\operatorname{diag}(p)^{-1/2}AU$: $\widetilde I_S$ is its Gram matrix. Its
+condition number, not $K$, is what the information sees. It is invariant under the region splits of S1.5; $K$ is
+not.
+\end{remark}
+
+\begin{statement}[S3.2, tangent restriction and $K$; PROVED]
+If $A$ has full column rank and $\sigma_T^2C_S<T$, then
+\[
+\sigma_T\;\le\;\sigma_{\min}(AU)\;\le\;\min\big(\sigma_{T-1},\;c_A\sigma_T\big),\qquad
+c_A=\frac{1+\sigma_1\sqrt{C_S/T}}{\sqrt{1-\sigma_T^2C_S/T}} .
+\]
+So $\sigma_{\min}(AU)$ equals $\sigma_1/K$ up to the factor $c_A$. Also $\sigma_1\le\sqrt{\max_sr_s}$.
+\end{statement}
+\begin{proof}
+Lower: $\|AUx\|\ge\sigma_T\|Ux\|=\sigma_T\|x\|$. Upper by $\sigma_{T-1}$: Courant--Fischer,
+$\sigma_{T-1}=\max_{\dim V=T-1}\min_{v\in V,\|v\|=1}\|Av\|\ge\min_{v\in\mathbf 1^{\perp},\|v\|=1}\|Av\|=\sigma_{\min}(AU)$.
+Upper by $c_A\sigma_T$: let $Av_T=\sigma_Tu_T$ with unit singular vectors. By S1.1,
+$\mathbf 1^{\top}v_T=\mathbf 1_{C_S}^{\top}Av_T=\sigma_T\mathbf 1_{C_S}^{\top}u_T$, so $|\mathbf 1^{\top}v_T|\le\sigma_T\sqrt{C_S}$. Write
+$v_T=\frac{\mathbf 1^{\top}v_T}{T}\mathbf 1+w$ with $w\in\mathbf 1^{\perp}$. Then $\|w\|^2=1-(\mathbf 1^{\top}v_T)^2/T\ge1-\sigma_T^2C_S/T>0$ and
+$\|Aw\|\le\sigma_T+\frac{|\mathbf 1^{\top}v_T|}{T}\|A\mathbf 1\|\le\sigma_T+\frac{\sigma_T\sqrt{C_S}}{T}\sigma_1\sqrt T$. Divide by $\|w\|$.
+Last claim: $\|A\|_2^2\le\|A\|_1\|A\|_\infty=1\cdot\max_sr_s$.
+\end{proof}
+
+\begin{statement}[S3.3, worst-direction variance with $K$, depth and abundance; PROVED]
+If $A$ has full column rank and $\sigma_T^2C_S<T$, the largest Cram\'er--Rao variance over unit tangent directions
+with $n_S$ short reads satisfies
+\[
+\frac{p_{\min}}{c_A^2}\cdot\frac{K^2}{\sigma_1^2\,n_S}\;\le\;\lambda_{\max}\big((n_S\widetilde I_S)^{-1}\big)\;\le\;p_{\max}\cdot\frac{K^2}{\sigma_1^2\,n_S},
+\]
+and \eqref{eq:pbounds} turns $p_{\min},p_{\max}$ into abundance terms $\phi_{\min},\phi_{\max}$. The variance is in
+$\phi$-tangent coordinates. In $\theta$-tangent coordinates (the coordinates of the usage loss) the information is
+$M^{\top}\widetilde I_SM$ with $M$ the tangent Jacobian of S1.4, and the same quantity lies between
+$\lambda_{\max}\big((n_S\widetilde I_S)^{-1}\big)/\|M\|_2^2$ and $\lambda_{\max}\big((n_S\widetilde I_S)^{-1}\big)\,\|M^{-1}\|_2^2$; with equal
+effective lengths $M=I$ and nothing changes.
+\end{statement}
+\begin{proof}
+From S3.1 with $x$ the bottom singular vector of $AU$: $\sigma_{\min}(AU)^2/p_{\max}\le\lambda_{\min}(\widetilde I_S)\le\sigma_{\min}(AU)^2/p_{\min}$.
+Invert, divide by $n_S$ and apply S3.2 with $\sigma_T=\sigma_1/K$. Coordinates: $M$ is invertible on the tangent
+space because \eqref{eq:phi} is a diffeomorphism, so $(M^{\top}XM)^{-1}=M^{-1}X^{-1}M^{-\top}$, whose largest eigenvalue is at
+most $\|M^{-1}\|_2^2\lambda_{\max}(X^{-1})$ and at least $\lambda_{\max}(X^{-1})/\|M\|_2^2$.
+\end{proof}
+
+\begin{statement}[S3.4, rank-deficient $A$: $K$ ignores unidentifiable directions; PROVED]
+Let $\operatorname{rank}A<T$, prior precision $\Lambda_0=\lambda_0I$, $J=\Lambda_0+n_S\widetilde I_S$. Then $K$ (smallest
+\emph{positive} singular value) is finite, while for every unit $v\in\ker(AU)$ (nonempty by S1.2) and every
+$n_S$,
+\[
+\lambda_{\max}(J^{-1})=\lambda_0^{-1},\qquad
+\Delta(0)=\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})\;\ge\;\lambda_{\min}(W)\,\frac{v^{\top}\widetilde I_Lv}{\lambda_0^{2}} .
+\]
+The value of the first long read does not decay with short-read depth.
+\end{statement}
+\begin{proof}
+$Jv=\lambda_0v$, so $v$ is an eigenvector of $J^{-1}$ with eigenvalue $\lambda_0^{-1}$, the largest possible since
+$J\succeq\lambda_0I$. In an eigenbasis $\{e_k\}$ of $J$ (eigenvalues $\mu_k$) that contains $v$,
+$\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})\ge\lambda_{\min}(W)\operatorname{tr}(\widetilde I_LJ^{-2})=\lambda_{\min}(W)\sum_k\mu_k^{-2}e_k^{\top}\widetilde I_Le_k\ge\lambda_{\min}(W)\lambda_0^{-2}v^{\top}\widetilde I_Lv$.
+\end{proof}
+\paragraph{Examples.} (i) miniQuant Supplementary Note~2: six GENCODE genes with two isoforms that differ by one
+base have identical columns and $K=1$, the smallest possible value, yet their usage is not identifiable from short
+reads. (ii) Toy gene ``combo'' (\texttt{theory/checks/run\_checks.py}, function \texttt{gene\_combo}): exons, as half-open
+genomic intervals, E1 $[0,200)$, A $[300,400)$, B $[500,600)$, middle exon $[700,1700)$, C $[1800,1900)$, D $[2000,2100)$,
+E2 $[2200,2400)$; so E1 and E2 are 200 bp, A, B, C, D are 100 bp, the middle exon is 1000 bp. Four isoforms
+E1-A-mid-C-E2, E1-A-mid-D-E2, E1-B-mid-C-E2, E1-B-mid-D-E2, each 1600 bp; $L=150$, so all effective lengths are 1451
+and $\phi=\theta$. $A$ is the miniQuant region matrix of S1 (15 regions; \texttt{genemodel.short\_read\_matrices}).
+The compatibility-class matrix of the same gene has 5 rows and $K=5.594$, which shows S1.5 again; a different choice
+of exon lengths or of region definition gives a different $K$ (an independent construction gave 6.64). Short reads cannot link the A/B choice to the C/D choice, so
+$\operatorname{rank}A=3$ and $K=8.1928$. With $\lambda_0=1$ and 30\% full-length long reads, $\Delta(0)$ is 1.759, 1.758, 1.758 and
+1.758 at $n_S=10^2,10^3,10^4,10^5$, against the floor $v^{\top}\widetilde I_Lv=1.7581$ (\texttt{examples.tsv}).
+
+\begin{statement}[S3.5, the ``$K^4$ over depth squared'' scaling, with explicit slack; PROVED]
+Full column rank, $\sigma_T^2C_S<T$, negligible prior ($J=n_S\widetilde I_S$). All matrices ($W$, $\widetilde I_L$, $J$) are in
+$\phi$-tangent coordinates (for usage error with equal effective lengths these are the $\theta$-tangent coordinates). Then
+\[
+L_g\,\frac{K^4}{n_S^2}\;\le\;\Delta(0)=\operatorname{tr}\big(WJ^{-1}\widetilde I_LJ^{-1}\big)\;\le\;U_g\,\frac{K^4}{n_S^2},
+\]
+\[
+L_g=\frac{\lambda_{\min}(W)\,\lambda_{\min}(\widetilde I_L)\,p_{\min}^2}{c_A^4\,\sigma_1^4},\qquad
+U_g=\frac{(T-1)\,\lambda_{\max}(W)\,\lambda_{\max}(\widetilde I_L)\,p_{\max}^2}{\sigma_1^4}.
+\]
+With a prior, the upper bound still holds, and the lower bound becomes
+$\lambda_{\min}(W)\lambda_{\min}(\widetilde I_L)/\big(\lambda_{\max}(\Lambda_0)+n_S\lambda_{\min}(\widetilde I_S)\big)^2$.
+\end{statement}
+\begin{proof}
+Let $X=J^{-1}$. $\operatorname{tr}(WX\widetilde I_LX)=\operatorname{tr}(\widetilde I_L\,XWX)$ lies between $\lambda_{\min}(\widetilde I_L)\operatorname{tr}(XWX)$ and
+$\lambda_{\max}(\widetilde I_L)\operatorname{tr}(XWX)$; $\operatorname{tr}(XWX)=\operatorname{tr}(WX^2)$ lies between $\lambda_{\min}(W)\operatorname{tr}(X^2)$ and
+$\lambda_{\max}(W)\operatorname{tr}(X^2)$; and $\lambda_{\max}(X)^2\le\operatorname{tr}(X^2)\le(T-1)\lambda_{\max}(X)^2$. Insert S3.3. With a prior,
+$X\preceq(n_S\widetilde I_S)^{-1}$ gives the upper bound, and $\lambda_{\max}(X)=1/\lambda_{\min}(J)\ge1/(\lambda_{\max}(\Lambda_0)+n_S\lambda_{\min}(\widetilde I_S))$
+gives the lower one.
+\end{proof}
+\paragraph{Reading.} The conjectured ``$K^4$ over depth squared'' is correct as a scaling law, but only up to the slack
+\[
+Q_g=\frac{U_g}{L_g}=(T-1)\,\kappa(W)\,\kappa(\widetilde I_L)\Big(\frac{p_{\max}}{p_{\min}}\Big)^2c_A^4 .
+\]
+$Q_g$ is large when isoforms are many, when class probabilities are uneven (low-abundance isoforms, short
+regions), and when long reads resolve some directions much better than others. If long reads cannot resolve some
+direction at all, $\lambda_{\min}(\widetilde I_L)=0$ and the lower bound is void.
+
+\begin{statement}[S3.6, when the two rankings agree on a pair; PROVED]
+Under the assumptions of S3.5, for genes 1 and 2:
+(a) if $L_1K_1^4/n_{S,1}^2>U_2K_2^4/n_{S,2}^2$, then $\Delta_1(0)>\Delta_2(0)$;
+(b) if $K_1>K_2$ but $U_1K_1^4/n_{S,1}^2<L_2K_2^4/n_{S,2}^2$, the value ranking puts gene 2 first and the $K$
+ranking puts gene 1 first.
+(c) If all genes have equal $n_S$ and $Q_g\le Q$ for all $g$, every pair with $K_1/K_2>Q^{1/4}\max_g(U_g)^{1/4}/\min_g(U_g)^{1/4}$
+is ranked in the same order by both. In particular, with equal $U_g$, agreement is guaranteed for pairs with
+$K_1/K_2>Q^{1/4}$.
+\end{statement}
+\begin{proof}
+(a) and (b) are S3.5 applied to each gene. (c): $\Delta_1\ge L_1K_1^4/n^2=U_1K_1^4/(Q_1n^2)\ge \min_gU_g\,K_1^4/(Qn^2)$ and
+$\Delta_2\le\max_gU_g\,K_2^4/n^2$; compare.
+\end{proof}
+
+\begin{statement}[S3.7, three families where the rankings diverge; PROVED]
+(a) \emph{Depth.} Two genes with the same $A$, $\widetilde I_L$, $W$ and abundance but $n_{S,2}=10\,n_{S,1}$ have equal
+$K$, while with no prior $\Delta_1(0)/\Delta_2(0)=(n_{S,2}/n_{S,1})^2=100$ exactly.
+(b) \emph{Truncation.} At equal $n_S$ a gene with a larger $K$ can have a smaller value: long reads that rarely
+reach the $5'$ end cannot resolve isoforms that differ only there.
+(c) \emph{Rank deficiency.} S3.4: a finite or even minimal $K$ with a value of information that stays bounded away from
+zero as depth grows.
+\end{statement}
+\begin{proof}
+(a) $J_g=n_{S,g}\widetilde I_S$ gives $\Delta_g(0)=n_{S,g}^{-2}\operatorname{tr}(W\widetilde I_S^{-1}\widetilde I_L\widetilde I_S^{-1})$. A numerical check gives
+the ratio 100.000000 (\texttt{checks.tsv}, S3.7).
+(b) Exact computation on toy genes, $L=150$, uniform usage, $\lambda_0=1$, $n_S=1000$, 5\% full-length long reads
+and uniform truncation otherwise (\texttt{examples.tsv}): gene ``alt5'' (two alternative 120 bp first exons, 2000 bp
+shared body) has $K=21.84$ and $\Delta(0)=1.406\times10^{-5}$; gene ``alt3'' (alternative 400 bp last exons) has
+$K=9.02$ and $\Delta(0)=1.575\times10^{-5}$; gene ``cassette'' has $K=9.48$ and $\Delta(0)=1.754\times10^{-5}$. The gene with
+the largest $K$ has the smallest value. With 50\% full-length reads the order of alt5 flips to first
+($7.03\times10^{-5}$), so the order depends on the truncation law, which $K$ does not contain.
+(c) S3.4.
+\end{proof}
+
+\begin{statement}[S3.8, the conjectured scalar rule; (a) PROVED in the scalar model, (b) REFUTED for matrices]
+(a) Scalar model: $R_g(n)=w_g/(a_g+b_gn)$ with $a_g=n_{S,g}c_g/K_g^2$. Then
+$\Delta_g(0)=w_gb_gK_g^4/(n_{S,g}^2c_g^2)$. If $w,b,c$ are equal across genes, the $K$ ranking and the value ranking
+agree on a pair if and only if $(K_1-K_2)(K_1^2/n_{S,1}-K_2^2/n_{S,2})>0$; with $K_1>K_2$ they disagree if and only if
+$n_{S,1}/n_{S,2}>(K_1/K_2)^2$.
+(b) In the matrix model the rule ``equal depth and equal long-read information per read implies agreement'' is
+false.
+\end{statement}
+\begin{proof}
+(a) Direct: $\Delta_g(0)=w_gb_g/a_g^2$; the sign condition compares $K^2/n_S$. (b) S3.7(b) has equal $n_S$ and
+$K_{\text{alt5}}/K_{\text{alt3}}=2.42$, so the scalar rule predicts that alt5 ranks first, but its value is lower. The
+cause is direction: in the scalar model the weak short-read direction is always the direction long reads inform.
+In the matrix model it need not be.
+\end{proof}
+
+\paragraph{What this means for the paper.} The theory predicts a real gap between the rankings in three regimes:
+genes whose short-read depth differs much more than $K^2$ does (S3.7a, S3.8a), genes whose weak direction is at the
+$5'$ end under strong truncation (S3.7b), and genes that are not identifiable from short reads (S3.4, S3.7c). It
+also predicts agreement for pairs whose $K$ differ by more than $Q^{1/4}$ at similar depth (S3.6c). How often each
+regime occurs in GENCODE and SG-NEx is an empirical question for the rankings, the simulation and the SG-NEx experiment.

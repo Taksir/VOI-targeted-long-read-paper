@@ -1,0 +1,1372 @@
+\documentclass[11pt]{article}
+% Supplementary material. Layout kept plain (article class) so that it can move to the journal class later.
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{counterexample}[theorem]{Counterexample}
+\newtheorem{openproblem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\title{Supplementary material for\\ ``Ranking genes for targeted long-read panels by value of information and by the K-value''}
+\author{Md Taksir Hasan Majumder\\[2pt]
+\small Department of Genetics, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This supplement holds the full statements and proofs of the theory in the main text, renumbered with
+the prefix S. Each result carries its status in its name: Theorem, Proposition, Lemma and Corollary mark proved
+results. Counterexample marks a claim that we refute. Conjecture and Open problem mark statements that we have not
+proved. Section~\ref{sec:checks} lists the numerical checks behind every number quoted in a proof.
+
+\paragraph{Notation.} A gene has $T$ isoforms with molecule usage $\theta$ in the simplex. $A$ ($S\times T$) is the
+short-read class matrix and $B$ ($C\times T$) the long-read class matrix. Their columns sum to one. $U$ is a
+$T\times(T-1)$ matrix with orthonormal columns that span $\{v:\mathbf 1^{\top}v=0\}$. $\widetilde I_S$ and $\widetilde
+I_L$ are the Fisher information of one short and one long read in tangent coordinates. $J$ is the current
+precision. $W\succeq0$ is the loss weight. $R(n)=\operatorname{tr}(W(J_0+n\widetilde I_L)^{-1})$ is the Fisher-form risk
+after $n$ long reads and $\Delta(n)=-R'(n)$ is the value of the next read in the derivative form.
+
+\paragraph{Fisher regime.} We say that a gene is in the \emph{Fisher regime} when
+$\max_t\mathrm{sd}_t/\theta_t<0.2$, where $\mathrm{sd}_t$ is the standard deviation of $\hat\theta_t$ from the inverse
+of the current information. In a numerical check (Section~\ref{sec:checks}), the Fisher form predicted the Monte Carlo error of
+the maximum-likelihood fit with a mean ratio of 1.001 over 278 cases inside this regime. Outside it the mean ratio was
+1.02 over 442 cases, but single cases reached 15, and the derivative form $\Delta$ overstated the exact one-read decrement.
+
+\section{Read model}\label{sec:model}
+
+All results in this section are proved. They are setup, not new results: the joint likelihood and the
+Fisher information of one read are known~\cite{du2012iqseq,li2025miniquant}, and class counts are sufficient
+statistics~\cite{salzman2011statistical}. The
+truncation-aware long-read class matrix is a modelling choice.
+
+\subsection{Definitions and assumptions}
+
+One gene with $T\ge 2$ annotated isoforms. Assumptions used throughout unless a result says otherwise:
+\begin{enumerate}[label=(M\arabic*)]
+\item \emph{Annotation is complete and correct.} Reads come only from the $T$ annotated isoforms.
+\item \emph{Short reads.} Single length $L$, start site uniform on the $\tilde l_t = l_t-L+1$ admissible
+  positions of isoform $t$ (miniQuant \cite{li2025miniquant}, Supplementary Note~1). Isoforms with $\tilde l_t\le 0$ are left out of the short-read model.
+\item \emph{Long reads.} A long read from isoform $t$ is $3'$-anchored. Its start position follows a truncation
+  law $q_t(\cdot)$ that does not depend on $\theta$. Long reads are not length-biased by default (miniQuant, Remark~S4).
+\item \emph{Independence.} Given the parameter, reads are independent. The counts $n_S$ (short) and $n$ (long)
+  are fixed design quantities.
+\item \emph{Interior.} The true usage is in the open simplex.
+\end{enumerate}
+
+\paragraph{Parameters.} $\theta\in\Delta^{T-1}$ is the molecule usage. $\phi$ is the nucleotide (start-site)
+fraction used by miniQuant:
+\begin{equation}\label{eq:phi}
+\phi(\theta)=\frac{D\theta}{\tilde l^{\top}\theta},\qquad D=\operatorname{diag}(\tilde l_1,\dots,\tilde l_T).
+\end{equation}
+The map is a bijection of the open simplex with inverse $\theta(\phi)=D^{-1}\phi/(\mathbf 1^{\top}D^{-1}\phi)$.
+
+\paragraph{Classes.} A short-read class is either a miniQuant \emph{region} (start sites that cover the same
+combination of fragments) or a \emph{compatibility class} (start sites whose read is contained in the same set of
+isoforms). Write $A\in\mathbb R^{C_S\times T}$ ($C_S$ short-read classes) with $A_{st}=P(\text{class } s\mid \text{isoform } t)$. For regions this is
+miniQuant's $A_{st}=(\tilde r_s/\tilde l_t)\,\mathbf 1\{s\in t\}$. A long-read class is the set of isoforms that contain
+the read path. Write $B\in\mathbb R^{C\times T}$, $B_{ct}=P(\text{class } c\mid t)$, which depends on the truncation law.
+Class probabilities:
+\begin{equation}\label{eq:classprob}
+p^{S}=A\phi(\theta),\qquad p^{L}=B\theta .
+\end{equation}
+
+\paragraph{Tangent coordinates.} Let $U\in\mathbb R^{T\times(T-1)}$ have orthonormal columns that span
+$\mathbf 1^{\perp}=\{v:\mathbf 1^{\top}v=0\}$. Write $\theta=\theta_0+U\xi$. For $\theta,\theta'$ in the simplex,
+$\|\theta-\theta'\|_2=\|U^{\top}(\theta-\theta')\|_2$, so squared error of usage is $\|\xi-\xi'\|_2^2$ and its weight
+matrix is $\widetilde W=U^{\top}WU=I_{T-1}$ for $W=I_T$.
+
+\subsection{Results on the read model}
+
+\begin{lemma}[Column sums]\label{s:S1-1}
+$\mathbf 1_{C_S}^{\top}A=\mathbf 1_T^{\top}$ and $\mathbf 1_C^{\top}B=\mathbf 1_T^{\top}$.
+\end{lemma}
+\begin{proof}
+Each column of $A$ is the law of the class of one read from isoform $t$, over a partition of its $\tilde l_t$
+start sites, so it sums to 1. The same holds for $B$ over the support of $q_t$.
+\end{proof}
+
+\begin{lemma}[Identifiability]\label{s:S1-2}
+(a) $\ker A\subseteq\mathbf 1^{\perp}$. Hence $A$ has full column rank if and only if $AU$ has full column rank.
+(b) Under (M5), $\phi$ is locally identifiable from short reads if and only if $\operatorname{rank}A=T$.
+Because \eqref{eq:phi} is a diffeomorphism of the open simplex, the same holds for $\theta$.
+(c) With both read types, the total Fisher information $J=n_S\widetilde I_S+n\widetilde I_L$ (Proposition~\ref{s:S1-3}) is positive
+definite for some (then all) $n_S,n>0$ if and only if $\ker(AUM_{\phi\theta})\cap\ker(BU)=\{0\}$, where
+$M_{\phi\theta}$ is the tangent Jacobian of Lemma~\ref{s:S1-4} (in $\xi$ coordinates). If $J\succ0$, $\theta$ is locally identifiable.
+If $J$ is singular, the Cram\'er--Rao bound is infinite in the directions of $\ker J$ (first-order
+non-identifiability). We do not claim the converse for the joint model.
+\end{lemma}
+\begin{proof}
+(a) If $Av=0$ then $\mathbf 1^{\top}v=\mathbf 1^{\top}Av=0$ by Lemma~\ref{s:S1-1}. So $\ker A=\ker A\cap\mathbf 1^{\perp}$, and $AU$ has a
+nonzero kernel vector $x$ exactly when $Ux\in\ker A$ is nonzero.
+(b) The map $\xi\mapsto p^S$ is affine in $\phi$-tangent coordinates with linear part $AU$. It is injective near an
+interior point if and only if $AU$ is injective, which is (a).
+(c) The joint model is a product of two multinomials. By Proposition~\ref{s:S1-3} and Lemma~\ref{s:S1-4},
+$v^{\top}Jv=n_S\sum_s (AUM_{\phi\theta}v)_s^2/p^S_s+n\sum_c (BUv)_c^2/p^L_c$, with all $p>0$ under (M5). This is
+zero if and only if both sums vanish. If $J\succ0$, the derivative of $\xi\mapsto(p^S,p^L)$ is injective, and the
+inverse function theorem gives local injectivity, that is local identifiability.
+\end{proof}
+
+\begin{remark}
+Zhang et al.~\cite{zhang2026condition}, Proposition~1, state the short-read part of (b) for the MLE. Part (a) shows that
+miniQuant's ``non-full-column-rank'' case (Theorem~S5) is the same as non-identifiability on the simplex. There is no
+rank-deficient case in which only the sum constraint is lost.
+\end{remark}
+
+\begin{proposition}[Fisher information of one read]\label{s:S1-3}
+For class probabilities $p(\xi)=Mx(\xi)$ with $M$ column-stochastic and $x$ affine in $\xi$ with linear part $U$,
+the expected information of one read is
+\begin{equation}\label{eq:fisher}
+\widetilde I(\xi)=(MU)^{\top}\operatorname{diag}(p)^{-1}(MU)=\sum_{c:\,p_c>0}\frac{g_cg_c^{\top}}{p_c},\qquad g_c=(MU)_{c,\cdot}^{\top}.
+\end{equation}
+The observed information of one read in class $c$ is exactly $h_ch_c^{\top}$ with $h_c=g_c/p_c$, because $p$ is
+linear in $\xi$. Information adds over independent reads and over read types (IQSeq \cite{du2012iqseq}, Eq.~16).
+\end{proposition}
+\begin{proof}
+$\log p_c(\xi)$ has gradient $g_c/p_c$ and Hessian $-g_cg_c^{\top}/p_c^2$, since $\nabla^2p_c=0$. The expectation of
+$h_ch_c^{\top}$ under $c\sim p$ gives \eqref{eq:fisher}. Additivity is the product rule for independent likelihoods.
+\end{proof}
+
+\begin{lemma}[Change of coordinates]\label{s:S1-4}
+The tangent Jacobian of \eqref{eq:phi} is $M_{\phi\theta}=U^{\top}\big(\tfrac{1}{\tilde l^{\top}\theta}(I-\phi\mathbf 1^{\top})D\big)U$.
+It is invertible, and $\widetilde I^{\theta}_S=M_{\phi\theta}^{\top}\,\widetilde I^{\phi}_S\,M_{\phi\theta}$ where
+$\widetilde I^{\phi}_S=(AU)^{\top}\operatorname{diag}(A\phi)^{-1}(AU)$. If all $\tilde l_t$ are equal, $M_{\phi\theta}=I_{T-1}$ and
+$\phi=\theta$.
+\end{lemma}
+\begin{proof}
+Differentiate \eqref{eq:phi}: $d\phi=\big(D\,d\theta-\phi\,\tilde l^{\top}d\theta\big)/\tilde l^{\top}\theta$, which is the stated matrix
+applied to $d\theta$. It maps $\mathbf 1^{\perp}$ into $\mathbf 1^{\perp}$ because $\mathbf 1^{\top}(I-\phi\mathbf 1^{\top})=0$. It is
+invertible because the inverse map is smooth. Fisher information transforms as $J^{\top}IJ$ under a smooth
+reparametrisation. With $D=\tilde l I$, $d\phi=d\theta-\phi\,\mathbf 1^{\top}d\theta=d\theta$ on $\mathbf 1^{\perp}$.
+\end{proof}
+
+\begin{proposition}[Class granularity]\label{s:S1-5}
+If a class is split into classes whose rows of $M$ are proportional (fractions $a_1,\dots,a_k$, $\sum a_j=1$), the
+Fisher information \eqref{eq:fisher} does not change. The singular values of $M$, and so the K-value, change in
+general.
+\end{proposition}
+\begin{proof}
+Rows $a_jm$ give gradients $a_jg$ and probabilities $a_jp$. Then $\sum_j (a_jg)(a_jg)^{\top}/(a_jp)=gg^{\top}/p$.
+For $K$: $M^{\top}M$ changes by $(\sum_ja_j^2-1)m^{\top}m\neq0$ for $k\ge2$. In a numerical instance (Section~\ref{sec:checks}), $K$ changes from 2.5578 to 2.7691 under a split, and on the toy gene
+``three'' $K$ is 7.9223 on miniQuant regions and 7.6562 on compatibility classes.
+\end{proof}
+
+\begin{remark}
+Regions are a refinement of compatibility classes with proportional rows. So the Fisher information of the
+short reads is the same for both, as miniQuant Remark~S2 implies (counts in equivalence classes are sufficient),
+but $K$ is not. This matters for Section~\ref{sec:klink}: any exact link between $K$ and information must pass through a
+granularity-dependent factor. Our bounds in Section~\ref{sec:klink} hold for any granularity, with $A$ taken as
+the matrix that defines $K$.
+\end{remark}
+
+\section{Value of the next long read}\label{sec:voi}
+
+Lemmas and propositions \ref{s:S2-1} to \ref{s:S2-5} and Proposition~\ref{s:S2-7} are proved.
+Conjecture~\ref{s:S2-6} is open. Counterexample~\ref{s:S2-8} shows that discrete convexity of the expected risk
+under observed updates fails in general. The case of full-length reads is open (Conjecture~\ref{s:S2-8b}).
+
+\paragraph{Exact and approximate quantities.} Three quantities are in play.
+\begin{enumerate}[label=(\roman*)]
+\item The \emph{Fisher form} $R(n)=\operatorname{tr}\big(W(J_0+n\widetilde I_L)^{-1}\big)$. It is a deterministic function of the
+  design. It is exact for nothing by itself. It is the Cram\'er--Rao value when $J_0$ is the short-read information
+  (plus a prior precision).
+\item The \emph{Gaussian working model}: the posterior is $N(\hat\xi,J^{-1})$ and each long read adds its observed
+  information. In this model the one-read decrement is exact (Proposition~\ref{s:S2-1}).
+\item The \emph{Bayes risk} $\mathcal B(n)$: expected posterior variance under the true multinomial model and a
+  prior. Proposition~\ref{s:S2-4} gives an exact lower bound by the Fisher form. Proposition~\ref{s:S2-5} gives exact monotonicity. Asymptotic equality is
+  Conjecture~\ref{s:S2-6} (open).
+\end{enumerate}
+
+\paragraph{Notation and assumptions.} Coordinates are the tangent coordinates $\xi$ of Section~\ref{sec:model}.
+$J\succ0$ is the current precision: the prior precision $\Lambda_0$ plus the short-read information
+$n_S\widetilde I_S$, both at the current estimate. $W\succeq0$ is the loss weight. $\widetilde I_L\succeq0$ is the
+one-read long-read information \eqref{eq:fisher}, with $g_c$, $p_c=p^L_c$, $h_c=g_c/p_c$. Assumptions (M1)--(M5).
+
+\begin{proposition}[Exact one-read decrement in the Gaussian working model]\label{s:S2-1}
+Let a new long read fall in class $c$ with probability $p_c$ and update $J\mapsto J+h_ch_c^{\top}$. The expected
+drop of the posterior risk $\operatorname{tr}(WJ^{-1})$ is
+\begin{equation}\label{eq:onestep}
+\Delta_1(J)=\sum_{c}p_c\,\frac{h_c^{\top}J^{-1}WJ^{-1}h_c}{1+h_c^{\top}J^{-1}h_c}
+=\sum_c\frac{g_c^{\top}J^{-1}WJ^{-1}g_c/p_c}{1+q_c},\qquad q_c=h_c^{\top}J^{-1}h_c .
+\end{equation}
+With $\Delta(J)=\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})$ (the derivative form),
+\[
+\frac{\Delta(J)}{1+\max_cq_c}\;\le\;\Delta_1(J)\;\le\;\Delta(J).
+\]
+\end{proposition}
+\begin{proof}
+Sherman--Morrison: $(J+hh^{\top})^{-1}=J^{-1}-J^{-1}hh^{\top}J^{-1}/(1+h^{\top}J^{-1}h)$. Take $\operatorname{tr}(W\cdot)$ and the
+expectation over $c$. The bounds follow termwise because $h_c^{\top}J^{-1}WJ^{-1}h_c\ge0$ and
+$\sum_cp_ch_c^{\top}J^{-1}WJ^{-1}h_c=\Delta(J)$ by \eqref{eq:fisher}.
+\end{proof}
+\begin{remark}
+$q_c$ is the leverage of one read. When the gene already has many reads, $q_c\to0$ and $\Delta_1\to\Delta$. The
+update of $J$ by $h_ch_c^{\top}$ is the exact observed information because $p^L$ is linear in $\theta$ (Proposition~\ref{s:S1-3}). The
+Gaussian posterior is the approximation, not the algebra.
+\end{remark}
+
+\begin{lemma}[Monotone and convex Fisher-form risk]\label{s:S2-2}
+Let $J_0\succ0$, $W\succeq0$, $\widetilde I_L\succeq0$ and $R(n)=\operatorname{tr}(W(J_0+n\widetilde I_L)^{-1})$ for real $n\ge0$. Then
+(a) $R'(n)=-\Delta(n)\le0$ with $\Delta(n)=\operatorname{tr}(WJ_n^{-1}\widetilde I_LJ_n^{-1})$, $J_n=J_0+n\widetilde I_L$.
+(b) $R''(n)=2\operatorname{tr}(WJ_n^{-1}\widetilde I_LJ_n^{-1}\widetilde I_LJ_n^{-1})\ge0$, strictly if $W\succ0$ and $\widetilde I_L\neq0$.
+(c) $\Delta$ is nonincreasing, and $R(n)-R(n+1)$ is nonincreasing in integer $n$.
+(d) if $\widetilde I_L\succ0$ then $n^2\Delta(n)\to\operatorname{tr}(W\widetilde I_L^{-1})$ as $n\to\infty$.
+\end{lemma}
+\begin{proof}
+$\frac{d}{dn}J_n^{-1}=-J_n^{-1}\widetilde I_LJ_n^{-1}$ gives (a) and (b). For signs, put $X=J_n^{-1/2}$,
+$P=X\widetilde I_LX\succeq0$ and $V=XWX\succeq0$. Then $\Delta=\operatorname{tr}(VP)\ge0$ and $R''=2\operatorname{tr}(VP^2)\ge0$, as traces
+of products of two PSD matrices. If $W\succ0$ then $V\succ0$. If also $\widetilde I_L\ne0$ then $P^2\ne0$ and
+$\operatorname{tr}(VP^2)>0$. (c) follows from (b): $R(n)-R(n+1)=\int_n^{n+1}\Delta$. (d):
+$nJ_n^{-1}=(J_0/n+\widetilde I_L)^{-1}\to\widetilde I_L^{-1}$, so $n^2\Delta(n)=\operatorname{tr}(W(nJ_n^{-1})\widetilde I_L(nJ_n^{-1}))\to\operatorname{tr}(W\widetilde I_L^{-1})$.
+\end{proof}
+
+\begin{lemma}[The Fisher form is optimistic for the working model]\label{s:S2-3}
+Let $S_n=\sum_{i=1}^nh_{c_i}h_{c_i}^{\top}$ with $c_i$ i.i.d.\ from $p^L$. Then
+$\mathbb E\operatorname{tr}\big(W(J_0+S_n)^{-1}\big)\ge\operatorname{tr}\big(W(J_0+n\widetilde I_L)^{-1}\big)=R(n)$.
+\end{lemma}
+\begin{proof}
+For $w\in\mathbb R^{d}$, $w^{\top}X^{-1}w=\max_u(2u^{\top}w-u^{\top}Xu)$ on $X\succ0$, a maximum of affine functions of $X$, so
+$X\mapsto w^{\top}X^{-1}w$ is convex. Write $W=\sum_kw_kw_k^{\top}$. Then $X\mapsto\operatorname{tr}(WX^{-1})$ is convex. Jensen's
+inequality with $\mathbb ES_n=n\widetilde I_L$ gives the claim.
+\end{proof}
+
+\begin{proposition}[A van Trees lower bound on the Bayes risk]\label{s:S2-4}
+Assumptions: the prior density $\pi$ of $\xi$ is $C^1$ on the open simplex $\Xi$, extends continuously by $0$ to
+$\partial\Xi$, and has finite prior information $J_\pi=\mathbb E_\pi[\nabla\log\pi\,\nabla\log\pi^{\top}]$ (for example a
+Dirichlet prior with all $\alpha_t>2$). The likelihood of the data $X$ ($n_S$ short and $n$ long reads) is $C^1$ in
+$\xi$ up to $\partial\Xi$. Differentiation under the integral sign is allowed. The prior-averaged one-read
+informations $\bar I_S=\mathbb E_\pi\widetilde I_S(\xi)$ and $\bar I_L=\mathbb E_\pi\widetilde I_L(\xi)$ are finite. (For a Dirichlet prior
+this holds when all $\alpha_t>1$, so in particular for $\alpha_t>2$. Every class probability with a nonzero row is at
+least a positive multiple of some $\theta_t$, and $\mathbb E[1/\theta_t]=(\alpha_0-1)/(\alpha_t-1)$.) Then for every estimator $\hat\xi(X)$
+with finite second moment,
+\[
+\mathbb E\big[(\hat\xi-\xi)(\hat\xi-\xi)^{\top}\big]\succeq\big(n_S\bar I_S+n\bar I_L+J_\pi\big)^{-1},\qquad
+\bar I_x=\mathbb E_\pi\widetilde I_x(\xi).
+\]
+Hence the Bayes risk $\mathcal B(n)=\mathbb E\operatorname{tr}\big(W\operatorname{Cov}(\xi\mid X)\big)$ satisfies
+$\mathcal B(n)\ge R_{\mathrm{vT}}(n):=\operatorname{tr}\big(W(n_S\bar I_S+n\bar I_L+J_\pi)^{-1}\big)$, and $R_{\mathrm{vT}}$ is
+nonincreasing and convex in $n$ (Lemma~\ref{s:S2-2}).
+\end{proposition}
+\begin{proof}
+Let $f(x\mid\xi)$ be the likelihood and $s=\nabla_\xi\log\big(f(X\mid\xi)\pi(\xi)\big)$. Since $\pi f$ vanishes on
+$\partial\Xi$, the divergence theorem gives $\int_\Xi\partial_j\big[(\hat\xi_i-\xi_i)f\pi\big]\,d\xi=0$, so
+$\mathbb E[(\hat\xi_i-\xi_i)s_j]=\delta_{ij}$. Also $\mathbb E[ss^{\top}]=\mathbb E_\pi I_X(\xi)+J_\pi$, because the cross term
+$\mathbb E[\nabla\log f\,\nabla\log\pi^{\top}]$ vanishes ($\mathbb E[\nabla\log f\mid\xi]=0$), and
+$I_X=n_S\widetilde I_S+n\widetilde I_L$ by Proposition~\ref{s:S1-3}. Let $e=\hat\xi-\xi$ and $\Sigma=\mathbb E[ss^{\top}]$. The matrix
+$\mathbb E\big[(e-\Sigma^{-1}s)(e-\Sigma^{-1}s)^{\top}\big]=\mathbb E[ee^{\top}]-\Sigma^{-1}\succeq0$. Take
+$\operatorname{tr}(W\cdot)$ and use that the posterior mean minimises $\mathbb E\|\hat\xi-\xi\|_W^2$, whose value is $\mathcal B(n)$.
+The argument is the van Trees inequality. See Gill and Levit~\cite{gill1995vantrees}.
+\end{proof}
+
+\begin{proposition}[Exact monotonicity and an exact convex case]\label{s:S2-5}
+(a) $\mathcal B(n+1)\le\mathcal B(n)$ for every prior and every read model.
+(b) With no short reads, full-length long reads only ($B=I$), squared error ($W=I$) and a Dirichlet$(\alpha)$
+prior, $\alpha_0=\sum_t\alpha_t$:
+$\mathcal B(n)=\mathcal B(0)\,\alpha_0/(\alpha_0+n)$, with $\mathcal B(0)=\sum_t\alpha_t(\alpha_0-\alpha_t)/\big(\alpha_0^2(\alpha_0+1)\big)$.
+This is strictly convex and decreasing in $n$.
+\end{proposition}
+\begin{proof}
+(a) An estimator from $n$ reads is also an estimator from $n+1$ reads that ignores the last read.
+(b) By the law of total variance, $\mathbb E[\operatorname{Var}(\theta_t\mid x)]=\operatorname{Var}(\theta_t)-\operatorname{Var}(\mathbb E[\theta_t\mid x])$.
+The posterior mean is $(\alpha_t+x_t)/(\alpha_0+n)$, so $\operatorname{Var}(\mathbb E[\theta_t\mid x])=\operatorname{Var}(x_t)/(\alpha_0+n)^2$.
+Under the Dirichlet-multinomial marginal,
+$\operatorname{Var}(x_t)=n\frac{\alpha_t}{\alpha_0}\big(1-\frac{\alpha_t}{\alpha_0}\big)\frac{\alpha_0+n}{\alpha_0+1}$, and
+$\operatorname{Var}(\theta_t)=\frac{\alpha_t(\alpha_0-\alpha_t)}{\alpha_0^2(\alpha_0+1)}$. Hence
+$\operatorname{Var}(\mathbb E[\theta_t\mid x])=\operatorname{Var}(\theta_t)\,\frac{n}{\alpha_0+n}$ and
+$\mathbb E[\operatorname{Var}(\theta_t\mid x)]=\operatorname{Var}(\theta_t)\,\frac{\alpha_0}{\alpha_0+n}$. Sum over $t$. With $W=I_T$ the
+squared error of usage is $\sum_t(\hat\theta_t-\theta_t)^2$. Convexity: $\frac{d^2}{dn^2}\frac{\alpha_0}{\alpha_0+n}=\frac{2\alpha_0}{(\alpha_0+n)^3}>0$.
+A Monte Carlo check with $\alpha=(3,2,4)$ and $n\in\{0,5,20\}$ agrees to within 1\% (Section~\ref{sec:checks}).
+\end{proof}
+
+\begin{conjecture}[The Fisher form is the large-sample Bayes risk]\label{s:S2-6}
+Claim: with $n_S=\omega N$, $n=(1-\omega)N$, $\omega\in(0,1)$ fixed, an interior true parameter, $J\succ0$, and a
+prior that is continuous and positive at the truth, $N\cdot\mathcal B\to\operatorname{tr}\big(W(\omega\widetilde I_S+(1-\omega)\widetilde I_L)^{-1}\big)$
+when $\mathcal B$ is the expected posterior variance at a fixed truth.
+\end{conjecture}
+\paragraph{Known results on the large-sample risk.} The joint model is an i.i.d.\ model if each read's type is drawn with
+probability $\omega$, and it is a smooth, identifiable, finite-dimensional multinomial model. The Bernstein--von
+Mises theorem (\cite{vandervaart1998asymptotic}, Theorem~10.1) then gives convergence of the rescaled
+posterior in total variation. Convergence of the posterior \emph{variance} needs, in addition, uniform
+integrability of $N\|\xi-\hat\xi\|^2$ under the posterior. We have not proved it. The lower half follows from Proposition~\ref{s:S2-4}:
+$\liminf N\mathcal B\ge$ the stated limit when $\mathcal B$ is averaged over the prior. The upper half is open.
+
+\begin{proposition}[No pathwise diminishing returns]\label{s:S2-7}
+The claim ``for every $J\succ0$ and PSD $H,K$, $\operatorname{tr}(WJ^{-1})-\operatorname{tr}(W(J+H)^{-1})\ge\operatorname{tr}(W(J+K)^{-1})-\operatorname{tr}(W(J+K+H)^{-1})$''
+is false. A counterexample in dimension 2 has $W=I$, rank-one $K=kk^{\top}$ and $H=hh^{\top}$:
+\[
+J=\begin{pmatrix}0.95&1.444\\1.444&2.316\end{pmatrix},\qquad k=(1.002,\,0.347)^{\top},\qquad h=(-0.604,\,-0.939)^{\top}.
+\]
+The gain of $H$ is $0.121899$ at $J$ and $0.184966$ at $J+K$. The numbers as printed reproduce the violation
+(Section~\ref{sec:checks}).
+\end{proposition}
+\paragraph{Diminishing returns along a ray.} Diminishing returns hold along the ray $J_0+n\widetilde I_L$ (Lemma~\ref{s:S2-2}), which is all that the
+allocation results need. They do not hold read by read along a realised path. So the trace criterion is not
+supermodular over arbitrary sets of reads.
+
+\begin{counterexample}[Discrete convexity fails under observed updates]\label{s:S2-8}
+The claim ``$n\mapsto\mathbb E\operatorname{tr}(W(J_0+S_n)^{-1})$ (Lemma~\ref{s:S2-3}) is discretely convex for every $J_0\succ0$'' is false, even with $W=I$.
+\end{counterexample}
+\paragraph{Numerical evidence.} Exact enumeration for $T=3$, $n\le6$ and 30 random instances shows no violation. A larger search
+(Section~\ref{sec:checks}) shows that the claim is false at $n=0$, even for squared error ($W=I$). The second
+difference at $n=0$ is $f_0-2f_1+f_2$ with $f_k=\mathbb E\operatorname{tr}(W(J_0+S_k)^{-1})$. For a weak $J_0$ and a random
+column-stochastic class matrix it is negative in 8 of 20000 random instances. In the worst one ($T=4$, three classes),
+$f_0,f_1,f_2\approx112.55,\ 80.49,\ 39.44$ and the second difference is $\approx-9.00$ (relative $-0.080$). $J_0$ has
+condition number 132, so only these four significant digits are stable: with the inputs rounded to 6 decimals the
+values move in the fifth digit ($-8.9966$ with full-precision inputs, $-8.9957$ with rounded ones). The full-precision
+inputs are in the repository (Section~\ref{sec:checks}). The mechanism is the one of Proposition~\ref{s:S2-7}:
+a first read in a direction that the loss weights little can make a second read much more useful. No violation was
+found for full-length reads ($B=I$, $W=I$, 20000 instances) or for the five toy genes with annotation-derived class
+matrices. The restricted claim stays open (Conjecture~\ref{s:S2-8b}). The allocation and stopping results use the Fisher form, which is
+convex by Lemma~\ref{s:S2-2}, so they do not depend on discrete convexity.
+
+\begin{conjecture}[Discrete convexity for full-length reads]\label{s:S2-8b}
+For full-length long reads ($B=I$) and every $J_0\succ0$, $n\mapsto\mathbb E\operatorname{tr}(W(J_0+S_n)^{-1})$ is discretely convex.
+\end{conjecture}
+
+\paragraph{Value used in later sections.} For gene $g$ with $n_g$ long reads so far, the static value of
+the next long read is $\Delta_g(n_g)=\operatorname{tr}\big(W_gJ_{g}^{-1}\widetilde I_{L,g}J_{g}^{-1}\big)$,
+$J_g=\Lambda_{0,g}+n_{S,g}\widetilde I_{S,g}+n_g\widetilde I_{L,g}$. The one-read version $\Delta_{1,g}$ of Proposition~\ref{s:S2-1} differs by at
+most the factor $1+\max_cq_c$.
+
+\section{K-value, depth and abundance in the value of a long read}\label{sec:klink}
+
+All results in this section are proved. Proposition~\ref{s:S3-8}(b) shows that a natural scalar rule fails for
+matrices. In Theorem~\ref{s:S3-3} the lower bound needs the factor $c_A^{-2}$. Without it the bound is false in
+general: a numerical check (Section~\ref{sec:checks}) found 1189 violations in 200000 random class matrices.
+
+\paragraph{Setting and assumptions.} Short reads in $\phi$ coordinates, where the model is linear:
+$p=A\phi$ with $A\in\mathbb R^{C_S\times T}$ the matrix that defines $K$ (regions or classes, Proposition~\ref{s:S1-5}). Tangent basis $U$. One-read short-read
+information $\widetilde I_S=(AU)^{\top}\operatorname{diag}(p)^{-1}(AU)$. Long-read information $\widetilde I_L\succeq0$ and the loss
+weight $W\succeq0$ are expressed in the same $\phi$-tangent coordinates (convert with Lemma~\ref{s:S1-4}, for usage error with equal
+effective lengths nothing changes). $p_{\min}=\min_sp_s$, $p_{\max}=\max_sp_s$ over classes with $A_{s\cdot}\ne0$.
+Under (M5) $p_{\min}>0$. $\sigma_1\ge\dots\ge\sigma_T$ are the singular values of $A$, $\sigma_{\max}=\sigma_1$. When
+$A$ has full column rank, $K=\sigma_1/\sigma_T$. $G=U^{\top}A^{\top}AU$. $n_S$ is the number of short reads on the gene.
+Abundance enters through $p$: with row sums $r_s=\sum_tA_{st}$,
+\begin{equation}\label{eq:pbounds}
+\phi_{\min}\,\min_sr_s\;\le\;p_{\min}\;\le\;p_{\max}\;\le\;\phi_{\max}\,\max_sr_s ,
+\end{equation}
+because $p_s=\sum_tA_{st}\phi_t$. Depth enters through $n_S$, which is the gene's share of the short-read library
+times the library size, so it grows with expression and length.
+
+\begin{lemma}[Loewner sandwich]\label{s:S3-1}
+$p_{\max}^{-1}G\preceq\widetilde I_S\preceq p_{\min}^{-1}G$. If $A$ has full column rank, then for every $W\succeq0$,
+\[
+p_{\min}\operatorname{tr}(WG^{-1})\le\operatorname{tr}(W\widetilde I_S^{-1})\le p_{\max}\operatorname{tr}(WG^{-1}).
+\]
+\end{lemma}
+\begin{proof}
+$p_{\max}^{-1}I\preceq\operatorname{diag}(p)^{-1}\preceq p_{\min}^{-1}I$. Congruence by $AU$ keeps the order. Inversion reverses the
+Loewner order on positive definite matrices, and $X\mapsto\operatorname{tr}(WX)$ is monotone for $W\succeq0$.
+\end{proof}
+\begin{remark}
+The exact object is the abundance-weighted matrix $\operatorname{diag}(p)^{-1/2}AU$: $\widetilde I_S$ is its Gram matrix. Its
+condition number, not $K$, is what the information sees. It is invariant under the region splits of Proposition~\ref{s:S1-5}. $K$ is
+not.
+\end{remark}
+
+\begin{lemma}[Tangent restriction and $K$]\label{s:S3-2}
+If $A$ has full column rank and $\sigma_T^2C_S<T$, then
+\[
+\sigma_T\;\le\;\sigma_{\min}(AU)\;\le\;\min\big(\sigma_{T-1},\;c_A\sigma_T\big),\qquad
+c_A=\frac{1+\sigma_1\sqrt{C_S/T}}{\sqrt{1-\sigma_T^2C_S/T}} .
+\]
+So $\sigma_{\min}(AU)$ equals $\sigma_1/K$ up to the factor $c_A$. Also $\sigma_1\le\sqrt{\max_sr_s}$.
+\end{lemma}
+\begin{proof}
+Lower: $\|AUx\|\ge\sigma_T\|Ux\|=\sigma_T\|x\|$. Upper by $\sigma_{T-1}$: Courant--Fischer,
+$\sigma_{T-1}=\max_{\dim V=T-1}\min_{v\in V,\|v\|=1}\|Av\|\ge\min_{v\in\mathbf 1^{\perp},\|v\|=1}\|Av\|=\sigma_{\min}(AU)$.
+Upper by $c_A\sigma_T$: let $Av_T=\sigma_Tu_T$ with unit singular vectors. By Lemma~\ref{s:S1-1},
+$\mathbf 1^{\top}v_T=\mathbf 1_{C_S}^{\top}Av_T=\sigma_T\mathbf 1_{C_S}^{\top}u_T$, so $|\mathbf 1^{\top}v_T|\le\sigma_T\sqrt{C_S}$. Write
+$v_T=\frac{\mathbf 1^{\top}v_T}{T}\mathbf 1+w$ with $w\in\mathbf 1^{\perp}$. Then $\|w\|^2=1-(\mathbf 1^{\top}v_T)^2/T\ge1-\sigma_T^2C_S/T>0$ and
+$\|Aw\|\le\sigma_T+\frac{|\mathbf 1^{\top}v_T|}{T}\|A\mathbf 1\|\le\sigma_T+\frac{\sigma_T\sqrt{C_S}}{T}\sigma_1\sqrt T$. Divide by $\|w\|$.
+Last claim: $\|A\|_2^2\le\|A\|_1\|A\|_\infty=1\cdot\max_sr_s$.
+\end{proof}
+
+\begin{theorem}[Worst-direction variance with $K$, depth and abundance]\label{s:S3-3}
+If $A$ has full column rank and $\sigma_T^2C_S<T$, the largest Cram\'er--Rao variance over unit tangent directions
+with $n_S$ short reads satisfies
+\[
+\frac{p_{\min}}{c_A^2}\cdot\frac{K^2}{\sigma_1^2\,n_S}\;\le\;\lambda_{\max}\big((n_S\widetilde I_S)^{-1}\big)\;\le\;p_{\max}\cdot\frac{K^2}{\sigma_1^2\,n_S},
+\]
+and \eqref{eq:pbounds} turns $p_{\min},p_{\max}$ into abundance terms $\phi_{\min},\phi_{\max}$. The variance is in
+$\phi$-tangent coordinates. In $\theta$-tangent coordinates (the coordinates of the usage loss) the information is
+$M^{\top}\widetilde I_SM$ with $M$ the tangent Jacobian of Lemma~\ref{s:S1-4}. The same quantity then lies between
+$\lambda_{\max}\big((n_S\widetilde I_S)^{-1}\big)/\|M\|_2^2$ and $\lambda_{\max}\big((n_S\widetilde I_S)^{-1}\big)\,\|M^{-1}\|_2^2$. With equal
+effective lengths $M=I$ and nothing changes.
+\end{theorem}
+\begin{proof}
+From Lemma~\ref{s:S3-1} with $x$ the bottom singular vector of $AU$: $\sigma_{\min}(AU)^2/p_{\max}\le\lambda_{\min}(\widetilde I_S)\le\sigma_{\min}(AU)^2/p_{\min}$.
+Invert, divide by $n_S$ and apply Lemma~\ref{s:S3-2} with $\sigma_T=\sigma_1/K$. Coordinates: $M$ is invertible on the tangent
+space because \eqref{eq:phi} is a diffeomorphism, so $(M^{\top}XM)^{-1}=M^{-1}X^{-1}M^{-\top}$. Its largest eigenvalue is at
+most $\|M^{-1}\|_2^2\lambda_{\max}(X^{-1})$ and at least $\lambda_{\max}(X^{-1})/\|M\|_2^2$.
+\end{proof}
+
+\begin{proposition}[Rank-deficient short-read matrix]\label{s:S3-4}
+Let $\operatorname{rank}A<T$, prior precision $\Lambda_0=\lambda_0I$, $J=\Lambda_0+n_S\widetilde I_S$. Then $K$ (smallest
+\emph{positive} singular value) is finite, while for every unit $v\in\ker(AU)$ (nonempty by Lemma~\ref{s:S1-2}) and every
+$n_S$,
+\[
+\lambda_{\max}(J^{-1})=\lambda_0^{-1},\qquad
+\Delta(0)=\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})\;\ge\;\lambda_{\min}(W)\,\frac{v^{\top}\widetilde I_Lv}{\lambda_0^{2}} .
+\]
+The value of the first long read does not decay with short-read depth.
+\end{proposition}
+\begin{proof}
+$Jv=\lambda_0v$, so $v$ is an eigenvector of $J^{-1}$ with eigenvalue $\lambda_0^{-1}$, the largest possible since
+$J\succeq\lambda_0I$. In an eigenbasis $\{e_k\}$ of $J$ (eigenvalues $\mu_k$) that contains $v$,
+$\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})\ge\lambda_{\min}(W)\operatorname{tr}(\widetilde I_LJ^{-2})=\lambda_{\min}(W)\sum_k\mu_k^{-2}e_k^{\top}\widetilde I_Le_k\ge\lambda_{\min}(W)\lambda_0^{-2}v^{\top}\widetilde I_Lv$.
+\end{proof}
+\paragraph{Examples.} (i) miniQuant Supplementary Note~2: six GENCODE genes with two isoforms that differ by one
+base have identical columns and $K=1$, the smallest possible value, yet their usage is not identifiable from short
+reads. (ii) Toy gene ``combo''. Its exons, as half-open genomic intervals, are
+E1 $[0,200)$, A $[300,400)$, B $[500,600)$, a middle exon $[700,1700)$, C $[1800,1900)$, D $[2000,2100)$ and
+E2 $[2200,2400)$. So E1 and E2 are 200 bp, A, B, C and D are 100 bp, and the middle exon is 1000 bp. The four isoforms
+E1-A-mid-C-E2, E1-A-mid-D-E2, E1-B-mid-C-E2 and E1-B-mid-D-E2 are each 1600 bp long. With $L=150$ all effective lengths
+are 1451 and $\phi=\theta$. $A$ is the miniQuant region matrix of Section~\ref{sec:model} (15 regions). The
+compatibility-class matrix of the same gene has 5 rows and $K=5.594$, which illustrates Proposition~\ref{s:S1-5} again.
+Other exon lengths or another region definition give another $K$. Short reads cannot link the A/B choice to the C/D choice, so
+$\operatorname{rank}A=3$ and $K=8.1928$. With $\lambda_0=1$ and 30\% full-length long reads, $\Delta(0)$ is 1.759, 1.758, 1.758 and
+1.758 at $n_S=10^2,10^3,10^4,10^5$, against the floor $v^{\top}\widetilde I_Lv=1.7581$ (Section~\ref{sec:checks}).
+
+\begin{theorem}[Value of the first long read scales as $K^4$ over depth squared]\label{s:S3-5}
+Full column rank, $\sigma_T^2C_S<T$, negligible prior ($J=n_S\widetilde I_S$). All matrices ($W$, $\widetilde I_L$, $J$) are in
+$\phi$-tangent coordinates. For usage error with equal effective lengths these are the $\theta$-tangent coordinates. Then
+\[
+L_g\,\frac{K^4}{n_S^2}\;\le\;\Delta(0)=\operatorname{tr}\big(WJ^{-1}\widetilde I_LJ^{-1}\big)\;\le\;U_g\,\frac{K^4}{n_S^2},
+\]
+\[
+L_g=\frac{\lambda_{\min}(W)\,\lambda_{\min}(\widetilde I_L)\,p_{\min}^2}{c_A^4\,\sigma_1^4},\qquad
+U_g=\frac{(T-1)\,\lambda_{\max}(W)\,\lambda_{\max}(\widetilde I_L)\,p_{\max}^2}{\sigma_1^4}.
+\]
+With a prior, the upper bound still holds, and the lower bound becomes
+$\lambda_{\min}(W)\lambda_{\min}(\widetilde I_L)/\big(\lambda_{\max}(\Lambda_0)+n_S\lambda_{\min}(\widetilde I_S)\big)^2$.
+\end{theorem}
+\begin{proof}
+Let $X=J^{-1}$. $\operatorname{tr}(WX\widetilde I_LX)=\operatorname{tr}(\widetilde I_L\,XWX)$ lies between $\lambda_{\min}(\widetilde I_L)\operatorname{tr}(XWX)$ and
+$\lambda_{\max}(\widetilde I_L)\operatorname{tr}(XWX)$. $\operatorname{tr}(XWX)=\operatorname{tr}(WX^2)$ lies between $\lambda_{\min}(W)\operatorname{tr}(X^2)$ and
+$\lambda_{\max}(W)\operatorname{tr}(X^2)$. And $\lambda_{\max}(X)^2\le\operatorname{tr}(X^2)\le(T-1)\lambda_{\max}(X)^2$. Insert Theorem~\ref{s:S3-3}. With a prior,
+$X\preceq(n_S\widetilde I_S)^{-1}$ gives the upper bound, and $\lambda_{\max}(X)=1/\lambda_{\min}(J)\ge1/(\lambda_{\max}(\Lambda_0)+n_S\lambda_{\min}(\widetilde I_S))$
+gives the lower one.
+\end{proof}
+\paragraph{Scaling and slack of the bounds.} The heuristic ``$K^4$ over depth squared'' is correct as a scaling law, but only up to the slack
+\[
+Q_g=\frac{U_g}{L_g}=(T-1)\,\kappa(W)\,\kappa(\widetilde I_L)\Big(\frac{p_{\max}}{p_{\min}}\Big)^2c_A^4 .
+\]
+$Q_g$ is large when isoforms are many, when class probabilities are uneven (low-abundance isoforms, short
+regions), and when long reads resolve some directions much better than others. If long reads cannot resolve some
+direction at all, $\lambda_{\min}(\widetilde I_L)=0$ and the lower bound is void.
+
+\begin{corollary}[When the two rankings agree on a pair]\label{s:S3-6}
+Under the assumptions of Theorem~\ref{s:S3-5}, for genes 1 and 2:
+(a) if $L_1K_1^4/n_{S,1}^2>U_2K_2^4/n_{S,2}^2$, then $\Delta_1(0)>\Delta_2(0)$.
+(b) if $K_1>K_2$ but $U_1K_1^4/n_{S,1}^2<L_2K_2^4/n_{S,2}^2$, the value ranking puts gene 2 first and the $K$
+ranking puts gene 1 first.
+(c) If all genes have equal $n_S$ and $Q_g\le Q$ for all $g$, every pair with $K_1/K_2>Q^{1/4}\max_g(U_g)^{1/4}/\min_g(U_g)^{1/4}$
+is ranked in the same order by both. In particular, with equal $U_g$, agreement is guaranteed for pairs with
+$K_1/K_2>Q^{1/4}$.
+\end{corollary}
+\begin{proof}
+(a) and (b) are Theorem~\ref{s:S3-5} applied to each gene. (c): $\Delta_1\ge L_1K_1^4/n^2=U_1K_1^4/(Q_1n^2)\ge \min_gU_g\,K_1^4/(Qn^2)$ and
+$\Delta_2\le\max_gU_g\,K_2^4/n^2$. Compare.
+\end{proof}
+
+\begin{proposition}[Three families where the rankings diverge]\label{s:S3-7}
+(a) \emph{Depth.} Two genes with the same $A$, $\widetilde I_L$, $W$ and abundance but $n_{S,2}=10\,n_{S,1}$ have equal
+$K$, while with no prior $\Delta_1(0)/\Delta_2(0)=(n_{S,2}/n_{S,1})^2=100$ exactly.
+(b) \emph{Truncation.} At equal $n_S$ a gene with a larger $K$ can have a smaller value: long reads that rarely
+reach the $5'$ end cannot resolve isoforms that differ only there.
+(c) \emph{Rank deficiency.} Proposition~\ref{s:S3-4}: a finite or even minimal $K$ with a value of information that stays bounded away from
+zero as depth grows.
+\end{proposition}
+\begin{proof}
+(a) $J_g=n_{S,g}\widetilde I_S$ gives $\Delta_g(0)=n_{S,g}^{-2}\operatorname{tr}(W\widetilde I_S^{-1}\widetilde I_L\widetilde I_S^{-1})$. A numerical check
+gives the ratio 100.000000 (Section~\ref{sec:checks}).
+(b) Exact computation on toy genes, $L=150$, uniform usage, $\lambda_0=1$, $n_S=1000$, 5\% full-length long reads
+and uniform truncation otherwise (Section~\ref{sec:checks}): gene ``alt5'' (two alternative 120 bp first exons, 2000 bp
+shared body) has $K=21.84$ and $\Delta(0)=1.406\times10^{-5}$. Gene ``alt3'' (alternative 400 bp last exons) has
+$K=9.02$ and $\Delta(0)=1.575\times10^{-5}$. Gene ``cassette'' has $K=9.48$ and $\Delta(0)=1.754\times10^{-5}$. The gene with
+the largest $K$ has the smallest value. With 50\% full-length reads the order of alt5 flips to first
+($7.03\times10^{-5}$), so the order depends on the truncation law, which $K$ does not contain.
+(c) Proposition~\ref{s:S3-4}.
+\end{proof}
+
+\begin{proposition}[A scalar rule that fails for matrices]\label{s:S3-8}
+(a) Scalar model: $R_g(n)=w_g/(a_g+b_gn)$ with $a_g=n_{S,g}c_g/K_g^2$. Then
+$\Delta_g(0)=w_gb_gK_g^4/(n_{S,g}^2c_g^2)$. If $w,b,c$ are equal across genes, the $K$ ranking and the value ranking
+agree on a pair if and only if $(K_1-K_2)(K_1^2/n_{S,1}-K_2^2/n_{S,2})>0$. With $K_1>K_2$ they disagree if and only if
+$n_{S,1}/n_{S,2}>(K_1/K_2)^2$.
+(b) In the matrix model the rule ``equal depth and equal long-read information per read implies agreement'' is
+false.
+\end{proposition}
+\begin{proof}
+(a) Direct: $\Delta_g(0)=w_gb_g/a_g^2$. The sign condition compares $K^2/n_S$. (b) Proposition~\ref{s:S3-7}(b) has equal $n_S$ and
+$K_{\text{alt5}}/K_{\text{alt3}}=2.42$, so the scalar rule predicts that alt5 ranks first, but its value is lower. The
+cause is direction: in the scalar model the weak short-read direction is always the direction long reads inform.
+In the matrix model it need not be.
+\end{proof}
+
+\paragraph{Regimes where the rankings differ.} The theory predicts a real gap between the rankings in three regimes:
+genes whose short-read depth differs much more than $K^2$ does (Proposition~\ref{s:S3-7}(a), Proposition~\ref{s:S3-8}(a)), genes whose weak direction is at the
+$5'$ end under strong truncation (Proposition~\ref{s:S3-7}(b)), and genes that are not identifiable from short reads (Proposition~\ref{s:S3-4}, Proposition~\ref{s:S3-7}(c)). It
+also predicts agreement for pairs whose $K$ differ by more than $Q^{1/4}$ at similar depth (Corollary~\ref{s:S3-6}(c)). How often each
+regime occurs is an empirical question, which the main text answers for GENCODE and SG-NEx.
+
+\section{Splitting long reads among genes}\label{sec:alloc}
+
+Free allocation is solved exactly (Theorem~\ref{s:S4-1}, Proposition~\ref{s:S4-2}). For capture panels we prove an
+exact reformulation (Theorem~\ref{s:S4-3}), counterexamples to monotonicity and submodularity
+(Proposition~\ref{s:S4-4}), NP-hardness for a simple convex family (Proposition~\ref{s:S4-5}), an approximation
+scheme (Theorem~\ref{s:S4-6}) and the failure of plain forward greedy (Proposition~\ref{s:S4-8}). The exact panel
+is not always a threshold set (Proposition~\ref{s:S4-7}(b)). The complexity for the Fisher-form family is open
+(Open problem~\ref{s:S4-5b}).
+
+\paragraph{Assumptions.} Genes $g=1,\dots,G$ are independent (no shared reads, (M1)--(M5) per gene). Each gene has a
+risk $R_g(n)$ as a function of its long-read count. Unless stated otherwise $R_g$ is the Fisher form of Lemma~\ref{s:S2-2}, so it
+is nonincreasing and convex on $[0,\infty)$. The objective is $\sum_gR_g(n_g)$, equal weight per gene.
+
+\subsection{Free allocation}
+
+\begin{theorem}[Water-filling]\label{s:S4-1}
+Problem: minimise $\sum_gR_g(n_g)$ subject to $\sum_gc_gn_g\le\mathcal C$, $n_g\ge0$ real, with costs $c_g>0$.
+Let $\Delta_g=-R_g'$ (continuous, nonincreasing by Lemma~\ref{s:S2-2}). A feasible $n^*$ is optimal if and only if there is
+$\lambda\ge0$ with
+\[
+n_g^*>0\Rightarrow\Delta_g(n_g^*)=\lambda c_g,\qquad n_g^*=0\Rightarrow\Delta_g(0)\le\lambda c_g,
+\]
+and $\lambda(\mathcal C-\sum_gc_gn_g^*)=0$. Genes whose first-read value per unit cost $\Delta_g(0)/c_g$ is at most
+$\lambda$ get no long reads. If every $R_g$ is strictly convex, $n^*$ is unique. In the scalar model
+$R_g(n)=w_g/(a_g+b_gn)$,
+\[
+n_g^*=\max\Big(0,\sqrt{\frac{w_g}{\lambda c_gb_g}}-\frac{a_g}{b_g}\Big).
+\]
+\end{theorem}
+\begin{proof}
+Convex objective, linear constraints (Slater holds for $\mathcal C>0$), so KKT conditions are necessary and
+sufficient. Stationarity: $-\Delta_g(n_g)+\lambda c_g-\mu_g=0$ with $\mu_g\ge0$, $\mu_gn_g=0$, which is the stated rule.
+Uniqueness from strict convexity of the sum. Scalar case: $\Delta_g(n)=w_gb_g/(a_g+b_gn)^2=\lambda c_g$ solves to the
+formula. A numerical check against a general solver on 50 random instances agrees (Section~\ref{sec:checks}).
+\end{proof}
+
+\begin{proposition}[Integer reads]\label{s:S4-2}
+(a) Unit costs, integer $n_g$, $\sum_gn_g\le N$: adding reads one at a time to the gene with the largest
+$R_g(n_g)-R_g(n_g+1)$ is optimal.
+(b) General costs: rounding the continuous optimum $n^*$ of Theorem~\ref{s:S4-1} down gives a feasible integer allocation with
+excess risk at most $\sum_g\big(R_g(\lfloor n_g^*\rfloor)-R_g(n_g^*)\big)\le\sum_{g:n_g^*>0}\Delta_g(\lfloor n_g^*\rfloor)$.
+\end{proposition}
+\begin{proof}
+(a) By Lemma~\ref{s:S2-2}(c) each gene's marginal decrements $d_g(k)=R_g(k)-R_g(k+1)$ are nonincreasing in $k$. Any allocation
+with $\sum n_g=N$ has total decrement $\sum_g\sum_{k<n_g}d_g(k)$, a sum of $N$ terms taken as prefixes of the
+nonincreasing lists. This is at most the sum of the $N$ largest values in the union of the lists, and greedy
+attains it because a prefix of each list is exactly what the $N$ largest values form. Checked by brute force (Section~\ref{sec:checks}).
+(b) Rounding down keeps feasibility. The integer optimum is no better than the continuous one. Convexity gives
+$R_g(\lfloor n\rfloor)-R_g(n)\le\Delta_g(\lfloor n\rfloor)(n-\lfloor n\rfloor)$.
+\end{proof}
+
+\subsection{Capture panels}
+
+\paragraph{Model.} A panel $S\subseteq\{1,\dots,G\}$ is chosen. On-target long reads, $\mathcal B$ in total, split among
+panel genes in proportion to weights $w_g=e_g\rho_g>0$ (capture efficiency times expression share):
+$n_g(S)=\mathcal B\,w_g/W(S)$ with $W(S)=\sum_{h\in S}w_h$. Genes outside the panel get no long reads. The on-target
+fraction is taken as fixed (so off-target reads only rescale $\mathcal B$). With $\mu=\mathcal B/W(S)$ the reads per unit
+weight, gene $g$ gains
+\[
+h_g(\mu)=R_g(0)-R_g(\mu w_g),
+\]
+and the panel gain is $\mathcal G(S)=\sum_{g\in S}h_g(\mathcal B/W(S))$. Because $R_g$ is convex and nonincreasing,
+$h_g$ is concave, nondecreasing and $h_g(0)=0$.
+
+\begin{theorem}[Panel selection is a family of knapsack problems]\label{s:S4-3}
+For a capacity $C>0$ let $\mathrm{KP}(C)=\max\{\sum_{g\in S}h_g(\mathcal B/C):W(S)\le C\}$. Then
+\[
+\max_S\mathcal G(S)=\max_{C>0}\mathrm{KP}(C),
+\]
+and every $S$ feasible for capacity $C$ has $\mathcal G(S)\ge\sum_{g\in S}h_g(\mathcal B/C)$.
+\end{theorem}
+\begin{proof}
+If $W(S)\le C$ then $\mathcal B/W(S)\ge\mathcal B/C$, and $h_g$ is nondecreasing, so $\mathcal G(S)\ge\sum_{g\in S}h_g(\mathcal B/C)$. Taking
+the best such $S$ gives $\max\mathcal G\ge\mathrm{KP}(C)$ for all $C$. For an optimal $S^*$, take $C=W(S^*)$: $S^*$ is
+feasible and its knapsack value is $\mathcal G(S^*)$, so $\mathrm{KP}(W(S^*))\ge\max\mathcal G$. A brute-force check on 100
+random instances agrees (Section~\ref{sec:checks}).
+\end{proof}
+
+\begin{proposition}[Panel gain is not monotone, submodular or supermodular]\label{s:S4-4}
+For the scalar Fisher family $R_g(n)=v_g/(a_g+b_gn)$:
+(a) $\mathcal G$ is not monotone: with $w=(100,1,1)$, $v=a=(1,1,1)$, $b=(0.001,1,1)$, $\mathcal B=10$,
+$\mathcal G(\{1,2\})=1.6667>\mathcal G(\{0,1,2\})=0.1883$. A highly expressed gene with little value takes the reads of the
+others.
+(b) $\mathcal G$ is not submodular and (c) not supermodular: instances were found by search (Section~\ref{sec:checks}).
+\end{proposition}
+\begin{proof}
+(a) Direct computation: in $\{1,2\}$ each gene gets 5 reads and gains $1-1/6$. In $\{0,1,2\}$ genes 1 and 2 get
+$10/102$ reads each and gene 0 gets $1000/102$ reads with $b_0=0.001$. (b), (c): with $A=\{0\}$ and $A'=\{0,1\}$, submodularity requires
+$\mathcal G(A\cup\{2\})-\mathcal G(A)\ge\mathcal G(A'\cup\{2\})-\mathcal G(A')$, and supermodularity requires the reverse. Instance (b) has
+$w=(3.834,8.157,9.828)$, $v=(1.414,1.17,1.855)$, $a=(2.031,2.274,1.826)$, $b=(0.152,1.369,1.726)$ and $\mathcal B=30.108$.
+The two marginal gains are $0.756064<0.820727$, so $\mathcal G$ is not submodular. Instance (c) has $w=(1.581,7.585,5.05)$,
+$v=(0.226,0.898,1.4)$, $a=(2.887,2.275,0.843)$, $b=(1.64,0.706,1.289)$ and $\mathcal B=24.657$. The marginal gains are
+$1.592020>1.513836$, so $\mathcal G$ is not supermodular. The numbers as printed reproduce both in double precision
+(Section~\ref{sec:checks}).
+\end{proof}
+\paragraph{Greedy guarantees do not apply.} The standard $(1-1/e)$ guarantee for greedy maximisation of monotone submodular functions~\cite{nemhauser1978analysis}
+does not apply.
+
+\begin{proposition}[Complexity]\label{s:S4-5}
+For per-gene risks that are convex, nonincreasing and piecewise linear with two pieces, deciding whether
+some panel has $\mathcal G(S)\ge\gamma$ is NP-hard (weakly).
+\end{proposition}
+\begin{openproblem}\label{s:S4-5b}
+Is panel selection NP-hard for the Fisher-form family $R_g(n)=\operatorname{tr}(W_g(J_{0,g}+n\widetilde I_{L,g})^{-1})$?
+\end{openproblem}
+\begin{proof}[Proof of Proposition~\ref{s:S4-5}]
+Reduction from Subset Sum: positive integers $s_1,\dots,s_k$ and a target $\tau$ with $1\le\tau<\sum_is_i$. Genes
+$i=1..k$: $w_i=s_i$, $R_i(n)=\max(s_i-n,0)$, so $h_i(\mu)=s_i\min(\mu,1)$. Gene 0: $w_0=1$, $R_0(n)=2\max(1-n,0)$, so
+$h_0(\mu)=2\min(\mu,1)$. Budget $\mathcal B=\tau+1$, threshold $\gamma=\tau+2$.
+If $0\in S$ and $W=W(S)\le\tau+1$: $\mu\ge1$ and $\mathcal G=2+W-1\le\tau+2$, with equality iff $\sum_{i\in S\setminus0}s_i=\tau$.
+If $0\in S$ and $W\ge\tau+2$: $\mu=(\tau+1)/W<1$ and $\mathcal G=\mu(2+W-1)=(\tau+1)(W+1)/W<\tau+2$, because
+$(\tau+1)(W+1)<(\tau+2)W\iff\tau+1<W$.
+If $0\notin S$: $\mathcal G=\min(\mathcal B,W)\le\tau+1<\gamma$.
+So $\max\mathcal G\ge\gamma$ iff the Subset Sum instance has a solution. Subset Sum is NP-complete~\cite{karp1972reducibility}.
+\end{proof}
+
+\begin{theorem}[Approximation scheme]\label{s:S4-6}
+Let $w_{\min}=\min_gw_g$, $\delta>0$ and $C_j=w_{\min}(1+\delta)^j$ for $j=0,\dots,\lceil\log_{1+\delta}(W_{\text{all}}/w_{\min})\rceil$.
+(a) If for each $j$ a set $S_j$ with $W(S_j)\le C_j$ and value at least $\beta\,\mathrm{KP}(C_j)$ is found, then the best
+$S_j$ has $\mathcal G(S_j)\ge\frac{\beta}{1+\delta}\max_S\mathcal G(S)$.
+(b) With a knapsack FPTAS ($\beta=1-\varepsilon$) this is a polynomial-time $\frac{1-\varepsilon}{1+\delta}$-approximation.
+(c) With the ratio rule (sort by $h_g(\mathcal B/C_j)/w_g$, take the longest prefix that fits, compare with the best
+single gene that fits, $\beta=1/2$) it is a $\frac{1}{2(1+\delta)}$-approximation.
+(d) If the $w_g$ are integers, dynamic programming over $(g,W)$ for each of the at most $W_{\text{all}}$ values of
+$W(S)$ solves the problem exactly in $O(G\,W_{\text{all}}^2)$ time (pseudo-polynomial).
+\end{theorem}
+\begin{proof}
+(a) Let $S^*$ be optimal and $j$ the smallest index with $C_j\ge W(S^*)$. It exists because the last grid point is
+at least $W_{\text{all}}$. Since $W(S^*)\ge w_{\min}=C_0$, either $j=0$ and $C_0=W(S^*)$, or $C_{j-1}<W(S^*)$. In both
+cases $W(S^*)\le C_j\le(1+\delta)W(S^*)$. By concavity and $h_g(0)=0$, $h_g(t\mu)\ge t\,h_g(\mu)$ for
+$t\in[0,1]$. Hence
+$\mathrm{KP}(C_j)\ge\sum_{g\in S^*}h_g\big(\tfrac{\mathcal B}{C_j}\big)\ge\sum_{g\in S^*}h_g\big(\tfrac{\mathcal B}{(1+\delta)W(S^*)}\big)\ge\frac{\mathcal G(S^*)}{1+\delta}$.
+By Theorem~\ref{s:S4-3}, $\mathcal G(S_j)\ge\beta\,\mathrm{KP}(C_j)$. (b) The grid has $O(\delta^{-1}\log(W_{\text{all}}/w_{\min}))$ points,
+polynomial in the input size. Knapsack has an FPTAS~\cite{ibarra1975fast}.
+(c) The prefix-or-best-single rule is the classical $1/2$-approximation for 0/1 knapsack: the fractional optimum is
+the prefix plus a fraction of the next item, and that item alone fits. (d) For fixed $W$, maximise
+$\sum_{g\in S}h_g(\mathcal B/W)$ subject to $W(S)=W$ by the standard knapsack DP. A check against brute force with
+$\delta=0.05$ (Section~\ref{sec:checks}) gives worst ratios 0.9965 for (a) with exact knapsacks and 1.0000 for (c) on 60
+random 7-gene instances.
+\end{proof}
+
+\begin{proposition}[Threshold structure]\label{s:S4-7}
+(a) For a fixed capacity $C$, the linear relaxation of $\mathrm{KP}(C)$ is solved by a threshold rule: include genes in
+decreasing order of the index $h_g(\mathcal B/C)/w_g$ until capacity is used, with at most one fractional gene.
+(b) The exact optimal panel is not always a threshold set of the index $h_g(\mu^*)/w_g$ at its own price
+$\mu^*=\mathcal B/W(S^*)$.
+\end{proposition}
+\begin{proof}
+(a) Fractional knapsack (exchange argument). (b) Take five genes in the scalar family with $w=(19.007,11.474,2.091,11.558,3.171)$,
+$v=(1.684,1.64,1.129,1.24,1.991)$, $a=(0.712,2.036,2.826,2.266,2.216)$, $b=(0.918,0.052,0.137,0.645,0.334)$ and
+$\mathcal B=29.048$. Brute force over all 31 panels gives the optimum $S^*=\{0,1,3,4\}$ with gain $2.934124$. At
+$\mu^*=\mathcal B/W(S^*)$ the indices $h_g(\mu^*)/w_g$ are $(0.11701,0.01112,0.01168,0.03214,0.06657)$. Gene 2 is left out
+although its index $0.01168$ is higher than that of gene 1 ($0.01112$), which is in. The panel cannot take gene 2
+without changing the others, as in any knapsack. The printed numbers reproduce this (Section~\ref{sec:checks}).
+\end{proof}
+
+\begin{proposition}[Forward greedy has no constant factor]\label{s:S4-8}
+Forward greedy (start empty, repeatedly add the gene with the largest increase of $\mathcal G$, stop when no gene
+increases $\mathcal G$) has approximation ratio $O(1/m)$ on the following family in the scalar Fisher model. Budget
+$\mathcal B$. Gene 0: $w_0=m^2$, $v_0=2.1$, $a_0=1$, $b_0=1/\mathcal B$. Genes $i=1..m$: $w_i=1$, $v_i=a_i=1$, $b_i=10m/\mathcal B$.
+\end{proposition}
+\begin{proof}
+Alone, gene 0 gains $2.1(1-1/2)=1.05$ and gene $i$ gains $1-1/(1+10m)<1$, so greedy picks gene 0 first and never
+removes it. In any panel that contains gene 0, $W\ge m^2$, so gene $i$ gets at most $\mathcal B/m^2$ reads and gains at
+most $v_ib_in_i/a_i^2\le10/m$ (since $1/a-1/(a+x)\le x/a^2$). Gene 0 gains at most $v_0/a_0=2.1$. So greedy ends with
+at most $2.1+m\cdot10/m=12.1$. The panel $\{1,\dots,m\}$ gives each gene $\mathcal B/m$ reads and gains $m(1-1/11)=10m/11$.
+The ratio is at most $12.1\cdot11/(10m)\to0$. Numbers for $m=4,8,16,32$: greedy 3.600, 5.199, 6.944, 8.476 against
+3.636, 7.273, 14.545, 29.091 for the panel without gene 0 (Section~\ref{sec:checks}).
+\end{proof}
+\paragraph{Panel computation.} A value-of-information panel must be built with the
+capacity grid of Theorem~\ref{s:S4-6} (or greedy with removal), not with plain forward greedy. The first-read value $\Delta_g(0)$
+alone is not the right panel index: under capture, the index is $h_g(\mu)/w_g$, which divides by expression times
+capture efficiency.
+
+\section{Stopping rules with a cost per read}\label{sec:stop}
+
+All results in this section are proved. Proposition~\ref{s:S5-7}(d) shows by exact dynamic programming that the
+one-step Bayes rule is not optimal. A bound on its loss is open (Open problem~\ref{s:S5-7e}).
+
+\paragraph{Relation to prior work.} Weighing the value of an observation against its cost is the classical
+value-of-information idea~\cite{howard1966information}. The one-step look-ahead (myopic) rule is standard in
+sequential design, and the knowledge-gradient policy~\cite{frazier2008knowledge} is one example. The monotone case of
+optimal stopping is classical~\cite{chow1963optimal}. We prove the finite-horizon form that we need. Maximising a rate
+by a threshold on a ratio is the parametric method of Dinkelbach~\cite{dinkelbach1967nonlinear}. For nanopore
+adaptive sampling, BOSS-RUNS~\cite{weilguny2023bossruns} chooses which reads to accept by the expected benefit per unit
+of sequencing time, with a Bayesian genotype benefit per genome position. We found no prior work with a stopping rule
+for isoform quantification, a regret bound for a plug-in stopping rule in the Fisher form, or a comparison of
+run-level and gene-level stopping under capture. The concavity of $1/R$ (Lemma~\ref{s:S5-1}) is elementary, and we
+prove it.
+
+\paragraph{Setting and assumptions.} The per-gene risk is the Fisher form of Lemma~\ref{s:S2-2},
+$R(n)=\operatorname{tr}\big(W(J_0+n\widetilde I_L)^{-1}\big)$ with $J_0\succ0$ (prior precision $\Lambda_0$ plus short-read
+information), $\widetilde I_L\succeq0$, $W\succeq0$, and $\Delta=-R'$. Assumptions (M1)--(M5) hold for each gene. Genes
+are independent (Section~\ref{sec:alloc}). Each long read costs $c>0$ (money, flow-cell time, or both). For capture,
+$c$ is the cost per on-target read, so it includes the cost of off-target reads. The exchange rate $\lambda>0$ converts
+cost into units of risk: the experimenter is willing to pay one unit of cost for a risk decrease of $\lambda$ or
+more. The cost-aware objective of one gene is
+\[
+F(n)=R(n)+\lambda c\,n .
+\]
+``Sequencing continues while the expected marginal value per unit cost is at least the threshold'' means: continue
+while $\Delta(n)/c\ge\lambda$ (one read at a time) or $\big(R(n)-R(n+m)\big)/(cm)\ge\lambda$ (batches of $m$ reads).
+The \emph{oracle} knows the true usage $\theta$, so it knows $R$. The \emph{plug-in rule} does not: after each batch
+it replaces $\theta$ by the current estimate $\hat\theta$ (posterior mean or MAP from all reads so far) and uses
+$\hat R(n)=\operatorname{tr}\big(W(\hat J_0+n\hat I_L)^{-1}\big)$, the Fisher form at $\hat\theta$. Regret is
+$F(\hat n)-F(n^*)$ under the true $\theta$, where $\hat n$ is where the plug-in rule stops and $n^*$ is the oracle
+stopping point. All bounds below are about the Fisher-form objective. Whether that objective is the true Bayes risk
+is Conjecture~\ref{s:S2-6} (open). Section~\ref{sec:stop-regime} treats the low-depth regime where it is not.
+
+\subsection{Concavity of the inverse risk}
+
+\begin{lemma}[$1/R$ is concave]\label{s:S5-1}
+Under the assumptions of Lemma~\ref{s:S2-2}, for all $n\ge0$,
+\[
+R(n)\,R''(n)\;\ge\;2\,R'(n)^2,\qquad\text{equivalently}\qquad \frac{d}{dn}\frac1{\Delta(n)}\ge\frac{2}{R(n)}\ \text{ where }\Delta(n)>0,
+\]
+so $n\mapsto1/R(n)$ is concave. Consequently (a) $R(n)\ge R(0)^2/\big(R(0)+n\Delta(0)\big)$ for all $n\ge0$. (b) for
+$0\le n_1\le n_2$ with $\Delta>0$ on $[n_1,n_2]$, $\;1/\Delta(n_2)-1/\Delta(n_1)\ge2(n_2-n_1)/R(n_1)$. In the scalar
+family $R(n)=v/(a+bn)$ the differential forms hold with equality ($RR''=2R'^2$, $(1/\Delta)'=2/R$) and (a) holds with
+equality. (b) is strict there for $n_2>n_1$ and $b>0$, because its proof also bounds $2/R(s)$ below by $2/R(n_1)$
+(example: $v=a=b=1$, $n_1=0$, $n_2=1$ gives $3$ on the left and $2$ on the right).
+\end{lemma}
+\begin{proof}
+With $X=J_n^{-1/2}$, $V=XWX\succeq0$ and $P=X\widetilde I_LX\succeq0$ (proof of Lemma~\ref{s:S2-2}): $R=\operatorname{tr}V$,
+$\Delta=\operatorname{tr}(VP)$, $R''=2\operatorname{tr}(VP^2)$. By Cauchy--Schwarz for the Frobenius inner product,
+$\operatorname{tr}(VP)^2=\langle V^{1/2},V^{1/2}P\rangle_F^2\le\|V^{1/2}\|_F^2\,\|V^{1/2}P\|_F^2=\operatorname{tr}(V)\operatorname{tr}(PVP)=R\,R''/2$.
+Then $(1/R)''=(2R'^2-RR'')/R^3\le0$ and $(1/\Delta)'=R''/\Delta^2\ge2/R$. (a) A concave function lies below its
+tangent at $0$: $1/R(n)\le1/R(0)+n\Delta(0)/R(0)^2$. (b) Integrate $(1/\Delta)'\ge2/R(s)\ge2/R(n_1)$, since $R$ is
+nonincreasing. Scalar family: $1/R=(a+bn)/v$ is linear, so the first inequality and (a) are equalities. In (b),
+$1/\Delta(n_2)-1/\Delta(n_1)=\int_{n_1}^{n_2}2(a+bs)/v\,ds$, which exceeds $2(n_2-n_1)(a+bn_1)/v$ when $b>0$ and
+$n_2>n_1$. Numerical check on 4000 random $(J_0,\widetilde I_L,W)$:
+minimum of $RR''/(2R'^2)$ is $1$ to 12 digits (Section~\ref{sec:checks}).
+\end{proof}
+\begin{corollary}[The same shape for a whole run]\label{s:S5-1c}
+Let genes $g=1,\dots,G$ have Fisher-form risks $R_g$ as in Lemma~\ref{s:S5-1} with $R_g>0$ (genes with $W_g=0$ have $R_g\equiv0$ and
+are left out), and fixed shares $s_g\ge0$. Let $R_S(N)=\sum_gR_g(Ns_g)$ and $\Delta_S=-R_S'=\sum_gs_g\Delta_g(Ns_g)$. Then
+$R_SR_S''\ge2R_S'^2$, so $1/R_S$ is concave, and Lemma~\ref{s:S5-1}(a) and Lemma~\ref{s:S5-1}(b) hold with $R_S,\Delta_S$ in place of $R,\Delta$.
+This covers a fixed capture panel ($s_g=w_g/W(S)$, Theorem~\ref{s:S5-3}(a)) and any fixed ray of a free allocation.
+\end{corollary}
+\begin{proof}
+$R_S''=\sum_gs_g^2R_g''(Ns_g)\ge2\sum_g(s_gR_g')^2/R_g$ by Lemma~\ref{s:S5-1} for each gene. By Cauchy--Schwarz,
+$(\sum_gs_gR_g')^2=\big(\sum_g\sqrt{R_g}\cdot s_gR_g'/\sqrt{R_g}\big)^2\le\sum_gR_g\cdot\sum_g(s_gR_g')^2/R_g$. Multiply the first
+inequality by $R_S=\sum_gR_g$ and use the second: $R_SR_S''\ge2R_S\sum_g(s_gR_g')^2/R_g\ge2R_S'^2$. Parts (a) and (b)
+follow from this inequality alone, as in the proof of Lemma~\ref{s:S5-1}. A numerical check on 2000 random panels, including the integrated form, agrees (Section~\ref{sec:checks}).
+\end{proof}
+\begin{remark}
+(a) says that the scalar family is the most optimistic extrapolation of the risk from its current level and slope.
+(b) is a lower bound on how fast the value of a read falls, set by the risk at the start of the interval. Theorem~\ref{s:S5-5} and
+Proposition~\ref{s:S5-6} use (b) only as an inequality. No later result uses equality in (b). By Corollary~\ref{s:S5-1c}, Theorem~\ref{s:S5-2}(a), Theorem~\ref{s:S5-4} and Theorem~\ref{s:S5-5} apply
+unchanged to a fixed-panel run with $R_S$ and $\Delta_S$ in place of $R$ and $\Delta$. Proposition~\ref{s:S5-6} is stated for one gene.
+\end{remark}
+
+\subsection{Oracle stopping point}
+
+\begin{theorem}[Oracle stopping point for known usage]\label{s:S5-2}
+Assume $\widetilde I_L\neq0$.
+(a) $F$ is convex. If $\Delta(0)\le\lambda c$ the oracle takes no long reads. Otherwise every $n^*$ with
+$\Delta(n^*)=\lambda c$ minimises $F$. Such $n^*$ exist and are finite, and $n^*$ is unique if $W\succ0$. The
+oracle stopping point is nonincreasing in $\lambda c$, and $\lambda c\,n^*\le R(0)-R(n^*)$.
+(b) Batches of $m$ reads: stopping at the first $k$ with $R(km)-R((k+1)m)<\lambda cm$ minimises $F$ over
+$\{0,m,2m,\dots\}$.
+(c) Scalar family $R(n)=v/(a+bn)$: $n^*=\max\big(0,(\sqrt{vb/(\lambda c)}-a)/b\big)$.
+(d) Several genes with free (steerable) allocation and per-read costs $c_g$: the oracle sequences gene $g$ to
+$n_g^*$ with $\Delta_g(n_g^*)=\lambda c_g$, or not at all if $\Delta_g(0)\le\lambda c_g$. This is the water-filling
+solution of Theorem~\ref{s:S4-1} for the budget $\mathcal C(\lambda)=\sum_gc_gn_g^*$, and $\lambda$ is the multiplier of that budget.
+\end{theorem}
+\begin{proof}
+(a) $R$ is convex (Lemma~\ref{s:S2-2}), so $F$ is convex with $F'=\lambda c-\Delta$, and $\Delta$ is continuous and nonincreasing.
+$\Delta(n)\le\|W\|\,\|J_0^{-1}\|\operatorname{tr}(J_n^{-1/2}\widetilde I_LJ_n^{-1/2})\le\|W\|\,\|J_0^{-1}\|\,d/n\to0$, because
+$J_n^{-1/2}(n\widetilde I_L)J_n^{-1/2}\preceq I$. So for $\Delta(0)>\lambda c$ a root exists by continuity. A stationary
+point of a convex function is a minimiser. Uniqueness: $R$ is strictly convex if $W\succ0$ (Lemma~\ref{s:S2-2}(b)). Monotonicity in
+$\lambda c$: the root of a nonincreasing function at a higher level is not larger. $F(n^*)\le F(0)$ gives the last
+claim. (b) $k\mapsto R(km)$ is convex, so its decrements are nonincreasing and the first $k$ where the decrement
+falls below $\lambda cm$ is a minimiser on the grid. (c) Solve $vb/(a+bn)^2=\lambda c$. (d) The objective
+$\sum_g(R_g(n_g)+\lambda c_gn_g)$ separates. The KKT conditions of Theorem~\ref{s:S4-1} with multiplier $\lambda$ are the same
+conditions. Numerical checks (Section~\ref{sec:checks}) cover 300 random instances for (a) and (b) and 200 for (c).
+\end{proof}
+
+\subsection{Run-level and gene-level stopping under capture}
+
+\paragraph{Capture model.} As in Section~\ref{sec:alloc}: for a panel $S$ with weights $w_g=e_g\rho_g$ and
+$W(S)=\sum_{h\in S}w_h$, a run with $N$ on-target reads gives gene $g\in S$ the share $n_g=Nw_g/W(S)$. Reads cannot be
+steered gene by gene within a run. A \emph{redesign} replaces the panel between batches. We assume a redesign has no
+cost unless stated.
+
+\begin{theorem}[Run-level and gene-level stopping under capture]\label{s:S5-3}
+Let $R_g$ be Fisher-form risks, strictly convex, and $n_g^*$ the free oracle of Theorem~\ref{s:S5-2}(d) with common cost $c$.
+(a) For a fixed panel $S$, the run objective $F_S(N)=\sum_{g\in S}R_g(Nw_g/W(S))+\lambda cN$ is convex in $N$, and the
+run-level oracle stops at $N^*$ with
+\[
+\sum_{g\in S}\frac{w_g}{W(S)}\,\Delta_g\!\Big(\frac{N^*w_g}{W(S)}\Big)=\lambda c
+\]
+(or $N^*=0$ if the left side is at most $\lambda c$ at $N=0$). So the run stops when the \emph{share-weighted mean} of
+the genes' marginal values reaches the threshold.
+(b) $F_S(N^*)\ge\sum_{g\in S}F_g(n_g^*)$. The run-level stop and the gene-level stops agree, that is
+$N^*w_g/W(S)=n_g^*$ for all $g\in S$, if and only if $n_g^*/w_g$ is the same for all $g\in S$. In particular, a panel
+gene with $\Delta_g(0)\le\lambda c$ breaks agreement unless every panel gene has $n_g^*=0$ (then $N^*=0$ and the two
+agree). If they do not agree, at $N^*$ some panel genes have
+$\Delta_g>\lambda c$ (under-sequenced) and others have $\Delta_g<\lambda c$ (over-sequenced).
+(c) Price of capture, scalar family with $a_g=0$, $R_g(n)=v_g/(b_gn)$, $u_g=v_g/b_g$ (so $u_g=\operatorname{tr}(W_g\widetilde I_{L,g}^{-1})$, the
+limit of $n^2\Delta_g$ in Lemma~\ref{s:S2-2}(d)):
+\[
+\frac{\min_NF_S(N)}{\sum_g\min_nF_g(n)}=\frac{\sqrt{W(S)\sum_{g\in S}u_g/w_g}}{\sum_{g\in S}\sqrt{u_g}}\;\ge\;1,
+\]
+with equality if and only if $w_g\propto\sqrt{u_g}$.
+(d) Nested panels. Sort the genes with $n_g^*>0$ by $\tau_g=n_g^*/w_g$ and let $v_1<\dots<v_J$ be the distinct values.
+Run panel $S_j=\{g:n_g^*>0,\ \tau_g\ge v_j\}$ for $m_j=(v_j-v_{j-1})W(S_j)$ on-target reads ($v_0=0$). Then every gene
+ends with exactly $n_g^*$ reads, the total is $\sum_gn_g^*$, and the free oracle is attained. Gene $g$ leaves the panel
+exactly when $\Delta_g(n_g)$ reaches $\lambda c$, so ``stop gene $g$'' becomes ``drop gene $g$ from the next panel''.
+(e) Myopic redesign. With current counts $n_g$ and a next batch of $m$ on-target reads, the batch value of a panel
+$S'$ is $V(S')=\sum_{g\in S'}h_g(m/W(S'))$ with $h_g(\mu)=R_g(n_g)-R_g(n_g+\mu w_g)$, which is concave, nondecreasing
+and $0$ at $0$. Hence $\max_{S'}V(S')=\max_{C>0}\mathrm{KP}(C)$ as in Theorem~\ref{s:S4-3}, and the approximation scheme Theorem~\ref{s:S4-6} applies.
+The batch rule is: run the best $S'$ if $\max V\ge\lambda cm$ (plus the redesign cost, if any), otherwise stop.
+\end{theorem}
+\begin{proof}
+(a) Each term $N\mapsto R_g(Nw_g/W)$ is convex (differentiate twice). (b) $F_S(N)=\sum_gF_g(Nw_g/W)\ge\sum_gF_g(n_g^*)$ for
+every $N$, since $F_g(n)=R_g(n)+\lambda cn$ and $\sum_gNw_g/W=N$. If $n_g^*/w_g=\tau$ for all $g\in S$, then
+$N=\tau W(S)$ gives $n_g=n_g^*$ and attains the lower bound, so it is optimal. Conversely, if
+$F_S(N^*)=\sum_gF_g(n_g^*)$ then each $Nw_g/W$ minimises $F_g$, and $n_g^*$ is the unique minimiser. A gene with
+$\Delta_g(0)\le\lambda c$ has $n_g^*=0$ but receives $N^*w_g/W>0$ reads if $N^*>0$. If some panel gene has $n_g^*>0$, the
+common ratio would be positive, which a gene with $n_g^*=0$ cannot share, so agreement fails. If all panel genes have
+$n_g^*=0$, the common ratio is $0$, $N^*=0$ by (a), and the two stops agree. The last claim: the share-weighted
+mean of $\Delta_g-\lambda c$ is $0$ by (a), so unless all terms are $0$ some are positive and some negative.
+(c) $F_S(N)=W\sum_gu_g/(w_gN)+\lambda cN$ has minimum $2\sqrt{\lambda cW\sum_gu_g/w_g}$. Each $F_g$ has minimum
+$2\sqrt{\lambda cu_g}$. The inequality is Cauchy--Schwarz,
+$(\sum_g\sqrt{u_g})^2=(\sum_g\sqrt{w_g}\sqrt{u_g/w_g})^2\le\sum_gw_g\sum_gu_g/w_g$, with equality iff
+$\sqrt{u_g/w_g}\propto\sqrt{w_g}$. (d) During stage $j$ gene $g\in S_j$ receives $m_jw_g/W(S_j)=(v_j-v_{j-1})w_g$ reads.
+Summing over the stages in which $g$ is in the panel gives $w_gv_{j(g)}=w_g\tau_g=n_g^*$. The total is
+$\sum_j(v_j-v_{j-1})W(S_j)=\sum_gw_g\tau_g$. Gene $g$ is dropped when $n_g=n_g^*$, that is when
+$\Delta_g(n_g)=\lambda c$. (e) $h_g$ inherits concavity and monotonicity from $R_g$ (Lemma~\ref{s:S2-2}). The proof of Theorem~\ref{s:S4-3} uses only
+these properties. Numerical checks (Section~\ref{sec:checks}) cover 100 instances for (a), (b) and (d), 200 for (c), and 80
+brute-force instances for (e).
+\end{proof}
+\paragraph{Consequences under capture.} (i) Under capture, ``stop sequencing gene $g$'' has no meaning within one library. The only
+gene-level action is to drop a gene from the next panel. (ii) With a fixed panel the run should stop by the
+share-weighted rule (a), not when one gene or the average gene is done. (iii) The loss from a fixed panel is set by
+how well the capture weights $w_g$ (expression times capture efficiency) match $\sqrt{u_g}$, a quantity that the
+annotation-only K-value does not see. For ten genes with equal $u_g$ and weights spread evenly on a log scale over a
+factor of 10 or 100, the ratio in (c) is 1.292 or 2.482: a fixed panel then costs 29\% or 148\% more than gene-level
+stopping (Section~\ref{sec:checks}). (iv) With free
+redesigns, capture loses nothing in the fluid limit (d), but it needs as many panels as there are distinct values of
+$n_g^*/w_g$. In practice each redesign is a new hybridisation, which has a cost.
+
+\begin{remark}[Panels with a redesign cost]
+When each redesign has a fixed cost $c_P$, which schedule of at most $J$ nested panels, and which $J$, minimises
+$\sum_gR_g(n_g)+\lambda c\sum_gn_g+\lambda c_PJ$? We have no result on this question. (d) is its $c_P=0$ case.
+\end{remark}
+
+\subsection{Regret of the plug-in rule}
+
+\begin{theorem}[First-order regret bound]\label{s:S5-4}
+(a) Class ratios. For a linear read model $p=Mx$ and an estimate $\hat x$ with $\hat p=M\hat x$, let
+$r_c=p_c/\hat p_c$ over classes with $p_c>0$. Then
+$\min_cr_c\,I(M,x)\preceq I(M,\hat x)\preceq\max_cr_c\,I(M,x)$. Moreover $\hat p_c/p_c$ lies between
+$\min_t\hat x_t/x_t$ and $\max_t\hat x_t/x_t$.
+(b) Let $\hat R$ be any plug-in risk with $a\,R(n)\le\hat R(n)\le b\,R(n)$ on the decision grid, $a\le1\le b$, and let
+$\hat F=\hat R+\lambda cn$. If $\hat n$ minimises $\hat F$ over any decision set that contains $n^*$, then
+\[
+F(\hat n)-F(n^*)\le(1-a)R(\hat n)+(b-1)R(n^*).
+\]
+The same holds, gene by gene and summed, for any multi-gene decision set (panels, capture runs, nested schedules)
+when each $\hat R_g$ satisfies the sandwich with its own $(a_g,b_g)$.
+(c) Sequential rule. Let the batch rule of Theorem~\ref{s:S5-2}(b) use the estimate $\hat\theta_k$ at decision $k$, and stop at
+$\hat n=km$. Here, and in (e), $n^*$ is the oracle \emph{on the decision grid} $\{0,m,2m,\dots\}$
+(Theorem~\ref{s:S5-2}(b)), not the continuous oracle. Then (b) holds with $(a,b)$ of $\hat\theta_k$ if $\hat n\le n^*$, and of
+$\hat\theta_{k-1}$ if $\hat n>n^*$. The same holds for any increasing grid of decision points $n_0<n_1<\dots$ (for
+example batches that grow geometrically), with the rule ``stop at $n_k$ if $\hat R(n_k)-\hat R(n_{k+1})<\lambda c(n_{k+1}-n_k)$''
+and $n^*$ the oracle on that grid. The proof uses only the convexity of $\hat F$ along the grid.
+(d) If $\hat J_0$ and $\hat I_L$ are within factors $[1/(1+\varepsilon),1/(1-\varepsilon)]$ of $J_0$ and $\widetilde I_L$ in
+Loewner order (for example, all class ratios $|\hat p_c/p_c-1|\le\varepsilon$ in a linear model, by (a)), then
+$a\ge1-\varepsilon$, $b\le1+\varepsilon$, and the relative regret is at most $2\varepsilon/(1-\varepsilon)$.
+(e) Depth. Assume each read type is linear in the coordinates in which the loss is measured: this holds for long reads always
+($p^L=B\theta$). It holds for short reads when all effective lengths $\tilde l_t$ are equal, so that $\phi=\theta$ and the Jacobian of
+Lemma~\ref{s:S1-4} is the identity. With empirical class frequencies from $N$ reads of one type, and $\varepsilon=\sqrt{3\log(2C/\delta)/(Np_{\min})}\le1$
+($C$ classes, $p_{\min}$ the smallest class probability), $|\hat p_c/p_c-1|\le\varepsilon$ for all $c$ with probability at
+least $1-\delta$. With short reads ($n_S$, $C_S$ classes) and long reads ($n_k\ge m$ after the first batch, $C_L$
+classes), and at most $D$ decisions, the rule always takes a first (pilot) batch, so that long-read frequencies exist at every
+decision. The pilot adds at most $\lambda cm$ to the regret when $n^*=0$. Otherwise a union bound gives, with
+probability at least $1-\delta$ for the whole run, with $n^*$ the grid oracle and the batch rule of (c) using the
+information at the empirical class frequencies $\tilde p$ (that is, the information evaluated with $\operatorname{diag}(\tilde p)^{-1}$),
+\[
+\frac{F(\hat n)-F(n^*)}{F(n^*)}\le\frac{2\varepsilon}{1-\varepsilon},\qquad
+\varepsilon=\max\Big(\sqrt{\tfrac{3\log(4C_SD/\delta)}{n_Sp^S_{\min}}},\ \sqrt{\tfrac{3\log(4C_LD/\delta)}{m\,p^L_{\min}}}\Big).
+\]
+\end{theorem}
+\begin{remark}[Unequal effective lengths]
+For short reads with unequal $\tilde l_t$, the short-read information in $\theta$ coordinates depends on $\theta$ also
+through the Jacobian of Lemma~\ref{s:S1-4}, so the class ratios alone do not give the Loewner factors in (d). (e) does not cover
+this case. A bound would need the error of the estimated Jacobian as well.
+\end{remark}
+\begin{proof}
+(a) $I(M,\hat x)=(MU)^{\top}\operatorname{diag}(\hat p)^{-1}(MU)$ and $\operatorname{diag}(\hat p)^{-1}=\operatorname{diag}(r)\operatorname{diag}(p)^{-1}$ (zero
+rows of $M$ drop out). The second claim: $\hat p_c/p_c=\sum_tM_{ct}x_t(\hat x_t/x_t)/\sum_tM_{ct}x_t$ is a weighted
+mean of the ratios $\hat x_t/x_t$. (b) $F(\hat n)-F(n^*)=[R(\hat n)-\hat R(\hat n)]+[\hat F(\hat n)-\hat F(n^*)]+[\hat R(n^*)-R(n^*)]$.
+The middle term is $\le0$ and the outer terms are bounded by the sandwich. For several genes, apply the same split to
+$\sum_g$. (c) $\hat R_k$ is a Fisher form, so $\hat F_k$ is convex on the grid (Lemma~\ref{s:S2-2}). Stopping at $k$ means
+$\hat F_k((k+1)m)>\hat F_k(km)$, hence $\hat F_k(\hat n)\le\hat F_k(n)$ for all grid $n\ge\hat n$. Continuing at
+$k-1$ means $\hat F_{k-1}(km)\le\hat F_{k-1}((k-1)m)$, hence $\hat F_{k-1}(\hat n)\le\hat F_{k-1}(n)$ for all grid
+$n\le\hat n$. In each case $\hat n$ minimises the relevant $\hat F$ over a set that contains $n^*$. Apply (b).
+(d) $\hat J_n=\hat J_0+n\hat I_L$ lies between $J_n/(1+\varepsilon)$ and $J_n/(1-\varepsilon)$, so
+$\hat R\in[(1-\varepsilon)R,(1+\varepsilon)R]$ ($\operatorname{tr}(WX^{-1})$ is order-reversing). If $\hat n\ge n^*$, then
+$R(\hat n)\le R(n^*)\le F(n^*)$ and the regret is at most $2\varepsilon F(n^*)$. If $\hat n<n^*$, then
+$R(\hat n)\le F(\hat n)=F(n^*)+\text{regret}$, which gives $2\varepsilon/(1-\varepsilon)$. A prior precision $\Lambda_0$ that does
+not depend on $\theta$ only helps: $\Lambda_0$ lies within the same factors of itself.
+(e) Multiplicative Chernoff bound for $X\sim\mathrm{Bin}(N,p)$, $\mu=Np$, $0<\varepsilon\le1$: for $t>0$,
+$\mathbb E e^{tX}\le e^{\mu(e^t-1)}$, and Markov's inequality at $t=\log(1+\varepsilon)$ gives
+$P(X\ge(1+\varepsilon)\mu)\le\exp(-\mu[(1+\varepsilon)\log(1+\varepsilon)-\varepsilon])\le e^{-\mu\varepsilon^2/3}$, using
+$(1+\varepsilon)\log(1+\varepsilon)-\varepsilon\ge\varepsilon^2/3$ on $[0,1]$ (the difference is $0$ at $0$ and its derivative
+$\log(1+\varepsilon)-2\varepsilon/3\ge0$ on $[0,1]$, since $\log(1+\varepsilon)$ is concave and $\log2>2/3$). The lower tail with
+$t=\log(1-\varepsilon)$ gives $e^{-\mu\varepsilon^2/2}$ in the same way. A union bound over classes, read types and decisions,
+and the fact that the long-read count at every decision after the first batch is at least $m$, give the
+probability. Then apply (a), (c) and (d).
+Numerical checks (Section~\ref{sec:checks}) cover 500 instances for (a), 400 random perturbations for (b), and
+1200 runs of the sequential rule on five toy genes for (c).
+\end{proof}
+\begin{remark}[MAP plug-in]
+The rule in the stopping replay of the main text evaluates the information at the MAP estimate $\hat\theta$, not at the
+empirical class frequencies, and it uses short reads with unequal effective lengths. For that rule, parts (b), (c) and
+(d) hold, because they hold for any plug-in. The constants $a,b$ are then the ones measured on the rule's own risk
+curves. The replay measured them, and the bound held in every case. By (a), every long-read class ratio of the MAP
+plug-in lies between $\min_t\hat\theta_t/\theta_t$ and $\max_t\hat\theta_t/\theta_t$, so for long reads
+$\varepsilon\le\max_t|\hat\theta_t/\theta_t-1|$. We have no non-asymptotic bound on $\max_t|\hat\theta_t/\theta_t-1|$ for the
+MAP estimate. So no rate in depth is proved for the MAP rule, and no bound covers the short-read part when effective
+lengths differ (remark above). The heuristic $\varepsilon\approx z\max_t\mathrm{sd}_t/\theta_t$ of the next remark rests on
+asymptotic normality of the MAP estimate, which we have not proved for this model.
+\end{remark}
+\begin{remark}[Depth and regime in part (e)]
+For a model-based estimate $\hat\theta$, (a) bounds every long-read class ratio by the isoform ratios
+$\hat\theta_t/\theta_t$. In the Gaussian working model these have standard deviation $\mathrm{sd}_t/\theta_t$, the
+quantity whose maximum defines the Fisher regime (Section~\ref{sec:model}). So $\varepsilon\approx z\max_t\mathrm{sd}_t/\theta_t$ for a tail
+quantile $z$ (twice that for length-biased short-read classes, since $\phi_t/\theta_t$ also involves
+$\tilde l^{\top}\theta$). At the boundary $\max_t\mathrm{sd}_t/\theta_t=0.2$ the first-order bound is already of order
+one, so it gives no useful guarantee there. It decays as $\varepsilon=O\big(\sqrt{\log(CD/\delta)/(\text{depth}\cdot p_{\min})}\big)$.
+Theorem~\ref{s:S5-5} shows that the true dependence is second order.
+\end{remark}
+
+\begin{theorem}[Second-order regret at a precomputed stopping point]\label{s:S5-5}
+Continuous $n$. Let $\hat\Delta$ be any plug-in value and $\hat n>0$ a point with $\hat\Delta(\hat n)=\lambda c$ (the
+stopping point computed from a fixed estimate), and $n^*$ the oracle point of Theorem~\ref{s:S5-2}. Let $e=|\lambda c-\Delta(\hat n)|$.
+Then
+\[
+F(\hat n)-F(n^*)\;\le\;\frac{R(\min(\hat n,n^*))\,e^2}{2\lambda c\,\Delta(\hat n)}\;\le\;\frac{\eta^2}{2}\,R(\min(\hat n,n^*)),
+\qquad \eta=\max\Big(\frac{\hat\Delta(\hat n)}{\Delta(\hat n)},\frac{\Delta(\hat n)}{\hat\Delta(\hat n)}\Big)-1 .
+\]
+So the relative regret is at most $\eta^2/(2-\eta^2)$ for $\eta<\sqrt2$. Only the relative error of the marginal value
+at the precomputed point enters. In the scalar family, if $\hat a/a$ and $\hat b/b$ lie in $[r_-,r_+]$ ($v$ fixed), then
+$\hat\Delta/\Delta\in[r_-/r_+^2,\,r_+/r_-^2]$ for every $n$, so $\eta\le(1+\varepsilon)/(1-\varepsilon)^2-1\approx3\varepsilon$ when
+$r_\pm=1\pm\varepsilon$.
+\end{theorem}
+\begin{proof}
+Case $\hat n>n^*$ (so $\Delta(\hat n)\le\lambda c$ and $e=\lambda c-\Delta(\hat n)$). On $[n^*,\hat n]$,
+$\Delta(\hat n)\le\Delta\le\lambda c$, so $F(\hat n)-F(n^*)=\int_{n^*}^{\hat n}(\lambda c-\Delta)\le(\hat n-n^*)e$. By Lemma~\ref{s:S5-1}(b),
+$1/\Delta(\hat n)-1/\Delta(n^*)\ge2(\hat n-n^*)/R(n^*)$, and $1/\Delta(n^*)\ge1/\lambda c$ (equality unless $n^*=0$), so
+$\hat n-n^*\le R(n^*)e/(2\lambda c\Delta(\hat n))$. Multiply. Case $\hat n<n^*$ ($e=\Delta(\hat n)-\lambda c$): on
+$[\hat n,n^*]$, $\lambda c\le\Delta\le\Delta(\hat n)$, so the regret is at most $(n^*-\hat n)e$, and Lemma~\ref{s:S5-1}(b) gives
+$1/\lambda c-1/\Delta(\hat n)\ge2(n^*-\hat n)/R(\hat n)$, that is $n^*-\hat n\le R(\hat n)e/(2\lambda c\Delta(\hat n))$.
+For the $\eta$ form: if $\hat n>n^*$, $e/\Delta(\hat n)=\eta$ and $e/\lambda c\le\eta$. If $\hat n<n^*$, $e/\lambda c=\eta$ and
+$e/\Delta(\hat n)\le\eta$. Relative form: $R(\min)\le F(n^*)+\text{regret}$. Scalar family:
+$\hat\Delta/\Delta=(\hat b/b)\big((a+bn)/(\hat a+\hat bn)\big)^2$ and $(\hat a+\hat bn)/(a+bn)\in[r_-,r_+]$.
+Numerical checks (Section~\ref{sec:checks}) cover random instances and list the ratio of regret to bound.
+\end{proof}
+\begin{remark}[Depth dependence]
+If $\theta\mapsto\log\Delta_\theta(n)$ has gradient bounded by $\kappa$ near the truth, then $\eta\lesssim\kappa\|\hat\theta-\theta\|$,
+and the expected relative regret is of order $\kappa^2\operatorname{tr}(\operatorname{Cov}\hat\theta)/2$, which is $O(1/\text{depth})$.
+Compare the first-order bound $O(1/\sqrt{\text{depth}})$ of Theorem~\ref{s:S5-4}. We do not have an explicit $\kappa$ for general
+matrix genes: $\Delta$ is not monotone in $J$ in Loewner order (it is $\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})$), so a
+Loewner sandwich alone does not bound $\eta$. The scalar bound above and the simulation of Section~\ref{sec:checks}
+are the evidence for genes.
+\end{remark}
+
+\subsection{Low-depth regime}\label{sec:stop-regime}
+
+A numerical check (Section~\ref{sec:checks}) found that the derivative form $\Delta$ is accurate only when $\max_t\mathrm{sd}_t/\theta_t<0.2$. Outside that
+regime the plug-in guarantees of Theorem~\ref{s:S5-4} are void and the Fisher form itself misstates the risk. Two replacements are
+available: the exact one-read value $\Delta_1$ of Proposition~\ref{s:S2-1} (Gaussian working model), and the Bayes value (expected decrease
+of the posterior risk).
+
+\begin{proposition}[The exact one-read value stops earlier, by a second-order amount]\label{s:S5-6}
+Fix $\theta$ (or a fixed $\hat\theta$). Let $\Delta_1(n)=\Delta_1(J_n)$ be the one-read value of Proposition~\ref{s:S2-1} at
+$J_n=J_0+n\widetilde I_L$, $n_1$ the first $n$ with $\Delta_1(n)\le\lambda c$, and $n^*$ the Fisher-form point. Let
+$q=\max_ch_c^{\top}J_{n_1}^{-1}h_c$. Then $n_1\le n^*$ and
+\[
+F(n_1)-F(n^*)\le\frac{q^2}{2}\,R(n_1).
+\]
+For full-length long reads ($B=I$), $q_t=(\mathrm{sd}_t/\theta_t)^2$ in the working model, so inside the Fisher regime
+($\max\mathrm{sd}/\theta<0.2$, $q<0.04$) the two rules differ in Fisher cost by less than $0.0008\,R(n_1)$, and
+$\Delta_1/\Delta\ge1/1.04$ (a numerical check measured a minimum of 0.962 inside the regime).
+\end{proposition}
+\begin{proof}
+If $\Delta_1(0)\le\lambda c$ then $n_1=0\le n^*$ and the bound is the case $\hat n<n^*$ below with $e\le\Delta(0)q/(1+q)$.
+Otherwise $\Delta_1(n_1)=\lambda c$ by continuity. Proposition~\ref{s:S2-1} gives $\Delta(n_1)\ge\Delta_1(n_1)=\lambda c$, so $n_1\le n^*$
+($\Delta$ is nonincreasing), and $\Delta(n_1)\le(1+q)\Delta_1(n_1)$, so $\eta=\Delta(n_1)/\lambda c-1\le q$ in Theorem~\ref{s:S5-5} with
+$\hat\Delta=\Delta_1$. Full-length reads: $h_t=U_t/\theta_t$ (row $t$ of $U$), and
+$U_t^{\top}J^{-1}U_t=\operatorname{Var}(\theta_t)$ in the working model, since $\theta-\theta_0=U\xi$.
+Numerical checks (Section~\ref{sec:checks}) cover toy genes with 30\% full-length reads and check the identity for $B=I$.
+\end{proof}
+
+\begin{proposition}[The Bayes one-step rule]\label{s:S5-7}
+Let $\rho_k=\mathbb E[\operatorname{tr}(W\operatorname{Cov}(\theta\mid\mathcal F_k))\mid\mathcal F_k]$ be the posterior risk after $k$ batches. The
+one-step (myopic) Bayes rule continues while $\rho_k-\mathbb E[\rho_{k+1}\mid\mathcal F_k]\ge\lambda cm$.
+(a) Full-length long reads, no short reads, $W=I$, Dirichlet prior: if the posterior is Dirichlet$(\alpha)$, then
+$\mathbb E[\rho_{k+1}\mid\mathcal F_k]=\rho(\alpha)\,\alpha_0/(\alpha_0+m)$ with $\rho(\alpha)$ as in Proposition~\ref{s:S2-5}(b). The rule is: continue
+while $\rho(\alpha)/(\alpha_0+m)\ge\lambda c$.
+(b) Monotone case (finite horizon). Let $Y_k=\rho_k+\lambda ckm$ and $A_k=\{Y_k\le\mathbb E[Y_{k+1}\mid\mathcal F_k]\}$. If
+$A_k\subseteq A_{k+1}$ almost surely for all $k$ (the stop set is closed), the one-step rule is optimal among all
+stopping rules with horizon $H$.
+(c) The stop set is not closed, in both models. Dirichlet: with $\alpha=(10,1)$ and $m=1$ the one-read value
+rises from $\rho(10,1)/12$ to $\rho(10,2)/13$ after a read of isoform 2, so for $\lambda c$ between the two values the
+rule stops at $(10,1)$ but would continue after one more read. Gaussian working model: $\Delta_1(J)$ can rise after
+an observed read (an instance with $W=I$ is in Section~\ref{sec:checks}). So (b) does not apply.
+(d) The claim ``the one-step rule is Bayes-optimal'' is false: exact dynamic programming in case (a) gives a strictly
+smaller Bayes cost than the one-step rule for some $(\alpha,\lambda c)$ (Section~\ref{sec:checks}). The
+loss is small in every case computed, and both sequential rules beat the best fixed number of reads.
+\end{proposition}
+\begin{openproblem}\label{s:S5-7e}
+Bound the loss of the one-step Bayes rule against the Bayes-optimal rule.
+\end{openproblem}
+\begin{proof}
+(a) The posterior after $k$ batches is the prior for the rest. Apply Proposition~\ref{s:S2-5}(b) with $n=m$. (b) Backward induction.
+Let $V_H=Y_H$ and $V_k=\min(Y_k,\mathbb E[V_{k+1}\mid\mathcal F_k])$. The optimal rule stops at the first $k$ with
+$Y_k=V_k$. Claim: $V_k=Y_k$ on $A_k$. It holds at $k=H-1$. If it holds at $k+1$, then on $A_k\subseteq A_{k+1}$,
+$V_{k+1}=Y_{k+1}$, so $\mathbb E[V_{k+1}\mid\mathcal F_k]=\mathbb E[Y_{k+1}\mid\mathcal F_k]\ge Y_k$ on $A_k$ (as $A_k\in\mathcal F_k$),
+hence $V_k=Y_k$. Off $A_k$, $Y_k>\mathbb E[Y_{k+1}\mid\mathcal F_k]\ge\mathbb E[V_{k+1}\mid\mathcal F_k]$, so the optimal rule
+continues. So the optimal rule stops at the first entrance into $A_k$, which is the one-step rule. (c) Direct
+computation (Section~\ref{sec:checks}). (d) Exact backward induction over all count vectors
+up to the horizon, for the optimal rule and for the one-step rule, with the same horizon.
+\end{proof}
+\paragraph{Behaviour of the rules at low depth.} Inside the regime the Fisher-form plug-in, the $\Delta_1$
+rule and (by Conjecture~\ref{s:S2-6}, if it holds) the Bayes rule agree to second order. Outside it we recommend the Bayes one-step
+value computed from the posterior: it is exact in case (a), it needs no regime condition, and in the computed cases
+it loses little against the optimal rule. Its guarantee is (b), which does not hold here, so its near-optimality is a
+numerical finding, not a theorem. The Fisher form overstates the one-read value at low depth ($\Delta\ge\Delta_1$,
+Proposition~\ref{s:S2-1}), so a Fisher plug-in rule sequences too long there.
+
+\subsection{Adaptive sampling with a rejection cost}
+
+\paragraph{Model.} A pore cycle (in the notation of BOSS-RUNS~\cite{weilguny2023bossruns}) costs time $\tau_0$ (acquire, read a prefix, decide,
+reject if needed). The read comes from gene $g$ with probability $\pi_g$ (library share), is identified from the
+prefix, and if accepted costs extra time $t_g>0$ (expected remaining length) and brings value $v_g$ ($\Delta_g$,
+$\Delta_{1,g}$ or the Bayes value at the current state, the value of a rejected prefix is taken as $0$, since a
+prefix rarely resolves isoforms). A policy accepts the set $\{g:a_g=1\}$. Its value rate is
+$r(a)=\sum_g\pi_ga_gv_g/(\tau_0+\sum_g\pi_ga_gt_g)$.
+
+\begin{proposition}[Accept rule and run stop for adaptive sampling]\label{s:S5-8}
+(a) Let $r^*=\max_ar(a)$. Then $r^*$ is the unique root of $\psi(r)=\sum_g\pi_g(v_g-rt_g)_+-r\tau_0$, and $a$ is optimal
+if and only if it accepts every gene with $v_g/t_g>r^*$ and no gene with $v_g/t_g<r^*$.
+(b) $r^*$ is nondecreasing in each $v_g$. If the values are Fisher-form values at a fixed estimate, they do not
+increase as reads accumulate (Lemma~\ref{s:S2-2}), so $r^*$ does not increase during the run.
+(c) Let $r^*(t)$ be nonincreasing on $[0,T_{\max}]$ and $\lambda'>0$ a price per unit of pore time. Then
+$G(T)=\int_0^T(r^*(t)-\lambda')\,dt$ is maximised over $[0,T_{\max}]$ by $T^*=\inf\{t:r^*(t)<\lambda'\}$ ($T^*=T_{\max}$
+if the set is empty).
+\end{proposition}
+\begin{remark}[Use of part (c)]
+$G(T)$ is the net value of running to time $T$ only in a fluid limit (many pores, values that change slowly between
+updates of the accept rule). With the fixed Fisher-form values of (b), $r^*$ is nonincreasing, so the run stops at the
+first time with $r^*<\lambda'$. With estimates that are updated during the run, $r^*$ need not be monotone (Proposition~\ref{s:S5-7}(c)),
+and (c) does not apply.
+\end{remark}
+\begin{proof}
+(a) For every $a$, $\sum\pi_ga_gv_g-r^*(\tau_0+\sum\pi_ga_gt_g)\le0$, with equality at an optimal $a$. Also,
+$\max_a[\sum\pi_ga_g(v_g-rt_g)]-r\tau_0=\psi(r)$. $\psi$ is continuous, strictly decreasing ($\tau_0>0$), positive at
+$0$ if some $v_g>0$ and negative for large $r$, so $\psi(r^*)=0$ has one root, and the maximisers of the bracket at
+$r^*$ are the stated threshold sets. (b) $\psi$ is nondecreasing in each $v_g$, so its root is too. (c) The
+integrand $r^*(t)-\lambda'$ is nonincreasing, so it is $\ge0$ before $T^*$ and $<0$ after it (up to the value at
+$T^*$, which does not change the integral). Adding any interval after $T^*$ lowers $G$, and removing any interval
+before it does not raise $G$. A check against brute force over all accept sets agrees (Section~\ref{sec:checks}).
+\end{proof}
+\begin{remark}
+BOSS-RUNS maximises the same kind of rate. In its model every accepted read has the same expected extra time, so it
+ranks positions by benefit alone. With transcripts of different lengths, the ranking must be by value per unit of
+extra time, $v_g/t_g$. Adaptive sampling enriches RNA targets only weakly~\cite{debruyne2025adaptive}, so this part is secondary to the run and batch rules above.
+\end{remark}
+
+\subsection{Results that rest on the open conjecture and the counterexample}
+
+Conjecture~\ref{s:S2-6} (Bayes risk equals the Fisher form at large depth) does not block any result in this
+section. Lemma~\ref{s:S5-1} to Proposition~\ref{s:S5-6} are about the Fisher-form objective, and
+Proposition~\ref{s:S5-7} uses the exact Bayes risk. The conjecture blocks one reading only: that the Fisher-form
+oracle is the Bayes oracle at high depth. Counterexample~\ref{s:S2-8} is not used either, because the oracle of
+Theorem~\ref{s:S5-2} uses the Fisher form, which is convex by Lemma~\ref{s:S2-2}. The counterexample means that,
+under observed updates with a weak $J_0$, the expected risk of a fixed number of reads need not be discretely
+convex. A first-difference rule for that quantity is therefore not automatically optimal.
+
+\section{Methods in detail}\label{sec:methods}
+
+This section gives the methods of the main text in full.
+
+\paragraph{Class matrices.} Short-read matrices use miniQuant regions at read length 150. Long-read matrices are
+truncation-aware. Each read is $3'$-anchored, a share of reads is full length, and the others start uniformly along
+the transcript with at least 100 bases. Isoforms shorter than the read length are left out of the short-read model.
+The rank uses a relative tolerance of $10^{-9}$. In a sample of 1,500 genes, no singular value lies between $10^{-13}$
+and $10^{-6}$ of the largest.
+
+\paragraph{Estimator.} Every policy uses the same joint maximum a posteriori estimate of usage from short- and
+long-read class counts. EM~\citep{dempster1977em} with SQUAREM acceleration~\citep{varadhan2008squarem} computes it,
+with a Dirichlet prior of excess 0.05 per isoform. The design of value panels uses the Fisher form at the current
+estimate, with the curvature of the same prior as $\Lambda_0$.
+
+\paragraph{Capacity-grid panel.} For each capacity $C_j=w_{\min}(1.05)^j$, the search fills the panel in the order of
+$h_g/w_g$ and, separately, in the order of $h_g$, with $h_g$ at $\mathcal B/C_j$ and at most $k$ genes. It adds the best
+single gene, computes the exact gain $\mathcal G(S)$ of every candidate and keeps the best. A local search then removes
+and adds genes.
+
+\paragraph{Simulation.} Short-read depth is Poisson around the real count of the gene, and classes are multinomial.
+Long reads are 30\% full length. The error of a gene is the squared error of its usage. We average it with equal
+weight, within depth thirds, and with the gene's short-read count as weight. Intervals are paired across replicates. A
+bootstrap gives the same intervals within 0.1 points.
+
+\paragraph{SG-NEx processing.} We used the SG-NEx transcriptome alignments (Ensembl 91 with spike-ins) and their
+primary records. Gene models are Ensembl 91 plus the 69 sequin genes of the SG-NEx spike-in annotation (22,206 genes
+with two or more isoforms). Other spike-ins are left out of the annotation. Short reads were reduced to 150-base windows of the first read of each pair. A long read was kept if
+its end lies within 50 bases of the annotated $3'$ end, and counted as full length if it starts within 25 bases of the
+annotated $5'$ end. About 45\% of primary long reads pass in HCT116. The full-length share is fitted per configuration
+(0.14 to 0.21). Sequin concentrations come from the SG-NEx release. The data show that all samples with sequins carry
+mix A, version 1.
+
+\paragraph{Stopping replay.} Each read picks a panel gene with probability proportional to its true weight, then a
+class from the truncation-aware distribution of that gene. The reads of a gene are a prefix of one stream, so batches
+are nested. After each batch the estimator is refitted on all reads so far, and the plug-in risk is the Fisher form at
+that estimate. The Fisher loss is $\sum_gR_g(Ns_g)$ at the true usage plus $\lambda cN$.
+
+\paragraph{Software.} The analysis code is a Python package with tests.
+
+\section{Additional simulation results}\label{sec:simextra}
+
+\begin{table}[!tbp]
+\centering
+\caption{Relative reduction (\%) of the mean squared usage error by the capacity-grid value panel at 108,100 long
+reads, with paired 95\% intervals over 40 replicates. The depth thirds split genes at 139 and 520 short reads.}
+\label{tab:sim}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Against & Panel genes & All genes & Shallowest third & Middle third & Deepest third & Expression-weighted \\
+\midrule
+K, expression filter & 50  & 22.2 (21.4, 23.0) & 26.7 (25.8, 27.7) & 1.5 (0.5, 2.6)    & $-1.4$ ($-2.2$, $-0.6$) & 3.7 (3.1, 4.4) \\
+                     & 200 & 53.7 (52.6, 54.9) & 63.9 (62.5, 65.2) & 7.9 (6.2, 9.5)    & $-8.1$ ($-9.1$, $-7.0$) & 10.8 (10.0, 11.6) \\
+                     & 500 & 73.7 (73.0, 74.4) & 84.7 (83.9, 85.4) & 28.0 (25.7, 30.3) & $-7.8$ ($-8.9$, $-6.7$) & 22.2 (21.4, 23.0) \\
+No panel             & 50  & 15.8 (14.7, 16.9) & 21.5 (20.2, 22.7) & $-13.3$ ($-15.9$, $-10.7$) & $-10.6$ ($-12.1$, $-9.0$) & $-5.5$ ($-6.7$, $-4.4$) \\
+                     & 200 & 50.2 (48.8, 51.6) & 61.3 (59.8, 62.8) & $-3.8$ ($-6.8$, $-0.8$) & $-10.6$ ($-12.1$, $-9.0$) & 5.2 (4.0, 6.5) \\
+                     & 500 & 71.8 (71.0, 72.5) & 83.6 (82.8, 84.3) & 19.7 (17.2, 22.2) & $-10.1$ ($-11.7$, $-8.5$) & 17.6 (16.5, 18.7) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Sensitivity.} This section gives details for the simulation of the main text. Gene-specific capture efficiency (known or unknown to the design), on-target shares of 50\%
+and 100\%, and full-length shares of 5\% and 70\% change the gain against K with the filter by at most 4.1 points. With
+a prior excess of 0.005 or 0.5 instead of 0.05, the value panel stays first among the eight policies in the shallowest
+third at 108,100 reads. The source of the design data has the largest effect. We designed the panel from a second K562
+replicate and kept the truth from the first. The gain against K with the filter then falls to 10\% for 50 genes, 25\%
+to 28\% for 200 genes and 31\% to 49\% for 500 genes. At 540,500 reads, the value panel with 50 genes is then 21\% worse
+than no panel. This is the most conservative estimate. The design no longer sees the noise of the evaluated short reads,
+and it sees the usage of another replicate.
+
+\paragraph{Fisher-form gain against simulated gain.} For each gene we compared the predicted drop of the Fisher-form risk
+after 100 long reads with the simulated drop of squared error. Inside the Fisher regime (113 genes), the median ratio
+of simulated to predicted gain is 0.99, and the Spearman correlation is 0.97. Outside it (2,049 genes), the Fisher form
+ranks genes well (Spearman 0.80) but understates the gain, with a total ratio of 1.81. Of 59 genes with a large
+simulated gain and a tiny predicted gain, 58 have one dominant isoform with usage of 0.99 or more. The Fisher form
+does not describe genes at the boundary of the simplex.
+
+\section{Examples and details for the main text}\label{sec:further}
+
+This section gives examples, figures and numbers that support the main text.
+
+\subsection{Model and decision problem}
+
+Figure~\ref{fig:overview} shows the read model and the panel decision of the main text.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_overview.pdf}
+\caption{Model and decision problem (schematic). (a)~A short read falls into the class of all isoforms that can
+produce it. (b)~Long reads are anchored at the $3'$ end and are either full length or truncated at the $5'$ end. A truncated read
+fits several isoforms. (c)~A fixed long-read budget goes to a chosen set of genes, the panel. The other genes keep their
+short reads only.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Accuracy of the Fisher form}
+
+In the numerical check of Section~\ref{sec:checks}, the Fisher form predicted the Monte Carlo error of the fit inside
+the Fisher regime with a mean ratio of 1.001 over 278 cases. Outside it, the mean ratio was 1.02 over 442 cases, but
+single cases reached 15.
+
+\subsection{Examples for the K-value results}
+
+The slack $U_g/L_g$ grows with the number of isoforms, with uneven class probabilities, and when long reads resolve some
+directions much better than others.
+
+\paragraph{Rank-deficient family.} In a toy gene
+whose four isoforms pair two first exons with two last exons around a 1000-base middle exon, $\operatorname{rank}A=3$
+and $K=8.19$ with miniQuant regions (Proposition~\ref{s:S3-4}). From $10^2$ to $10^5$ short reads, the value of the first long read stays between 1.758 and 1.759.
+
+\paragraph{Truncation family.} With 5\% full-length long reads and 1000 short reads, a toy gene with
+two alternative first exons has $K=21.84$ and $\Delta(0)=1.406\times10^{-5}$. A toy gene with two alternative last
+exons has $K=9.02$ and $\Delta(0)=1.575\times10^{-5}$. The gene with the larger K has the smaller value. In a scalar
+model, two genes with $K_1>K_2$ are ranked in opposite orders exactly when $n_{S,1}/n_{S,2}>(K_1/K_2)^2$. This rule
+fails for matrices, because the weak short-read direction need not be the direction that long reads inform
+(Proposition~\ref{s:S3-8}).
+
+\subsection{Price of a fixed panel}
+
+In a scalar example with ten genes of equal long-read information, weights spread
+evenly on a log scale over a factor of 10 make a fixed panel cost 29\% more than gene-level stopping. Over a factor
+of 100 the excess is 148\%. Section~\ref{sec:stop} gives the derivation.
+
+\subsection{Rankings of all GENCODE genes}
+
+Figure~\ref{fig:rankings} compares the K ranking with the value rankings of the main text.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_rankings.pdf}
+\caption{K ranking against value rankings. (a)~Percentile rank by K against percentile rank by the structure-only
+value, 35,205 GENCODE v50 genes. Shade is gene count (log scale). Black points are rank-deficient genes. (b)~Share of
+the top 100, 500 and 2,000 genes that both rankings contain, with the share expected by chance (black ticks). K562 rows
+use Ensembl 91 genes expressed in one Illumina replicate. (c)~Share of genes whose percentile rank differs by 0.25 or
+more, by group. The other group includes the depth effect. Value ranks are model values, not measured gains.}
+\label{fig:rankings}
+\end{figure}
+
+\subsection{Rankings with our own K-value}
+
+The five genes with the largest K have value ranks from 662 to 4342. Our own K uses the region definition in the miniQuant supplement. With it, the correlation with the structure-only value is 0.942, and the lists share 6 of their top 100 and 142 of their
+top 500 genes. The conclusion does not change.
+
+\subsection{Simulation designs that use the true usage}
+
+The reference design scores genes by risk curves that it simulates for the estimator at the true usage. At 108,100 reads and 200 genes the errors are $12.93\times10^{-3}$ for the value panel and
+$12.12\times10^{-3}$ for the reference. With the main design, the design that uses the Fisher form at the true usage does worse
+($17.63\times10^{-3}$), and the value panel beats it by 7.7\% to 43.9\%. A post hoc analysis traces this to a group of 148 genes (6.8\%)
+whose top isoform has a usage of 0.99 or more. For these genes the Fisher risk at the true usage is 0.0001, but the
+realised error with short reads alone is 0.0940. At the estimated usage the genes look uncertain, because the estimate
+spreads mass over minor isoforms, so the value design picks them. These genes supply 59\%, 34\% and 29\% of the
+reduction against K with the filter at 108,100 reads (50, 200 and 500 genes). So the gain is not a pure depth effect.
+The effect depends on the plug-in truth, which puts almost all mass on one isoform in these genes. With the design
+from a second K562 replicate, the order flips in all nine settings. At 108,100 reads and 200 genes the value panel
+then has an error of $20.20\times10^{-3}$, against $17.27\times10^{-3}$ for the Fisher form at the true usage. Its value
+panels hold 6.0\% dominant-isoform genes at 200 genes, against 19.3\% with the main design.
+
+\paragraph{Search quality.} On instances of 12 real genes, the capacity grid with local search reached a mean of 1.0000 and
+a minimum of 0.9995 of the brute-force optimum. Plain forward greedy reached a minimum of 0.860.
+
+\subsection{SG-NEx panels}
+
+Over the six configurations, the mean of
+the per-configuration median short-read count of the panel genes is 707 for value panels, 2,963 for K and 4,909 for K
+with the filter. The capacity grid spends 22 to 71 reads per panel gene, against about 10. Concentration pays in the simulation,
+where the read model is exact. The value panel's gain in the shallowest third, about 0.018 per gene, is about the size of the disagreement between two halves of the truth replicates. It is about twice the disagreement for
+HCT116 and smaller than it for one MCF7 replicate.
+
+\subsection{Stopping replay}
+
+Figure~\ref{fig:stop} shows the regret of each rule. For 200 genes the derivative rule stops 11\% to 24\% late and loses 0.94\% to 1.06\%. It loses 1.36\% to 2.81\% for 50 genes and 0.31\% to 0.95\% for 500 genes. At large prices the batch
+rule sits on the floor that the geometric grid sets.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig5_stopping.pdf}
+\caption{Stopping rules against the oracle stop, 30 replicates. (a--c)~Relative regret on the Fisher-form loss for
+panels of 50, 200 and 500 genes at five price levels, labelled by the nominal oracle stop in reads per panel gene (the realised stop is lower, see the main text).
+Mean with 95\% intervals, on log scales. The dashed line is the oracle restricted to the batch grid, which is the
+floor for batch rules. ``Stop at pilot'' takes only the pilot batch. (d)~Median ratio of the stopping point to the oracle stop, 200 genes.}
+\label{fig:stop}
+\end{figure}
+
+\section{Limitations in detail}\label{sec:limits}
+
+This section gives the limitations of the main text in full.
+
+\begin{itemize}[leftmargin=*]
+\item \emph{One truth for the simulation.} Usage, expression and depth come from one replicate of one cell line. The
+median top-isoform usage is 0.58, and 148 genes have one isoform at 0.99 or more. Part of the gain comes from these
+genes, so it depends on this truth.
+\item \emph{One model for simulator and estimator.} The simulation draws reads from the class model that the estimator
+uses. It does not simulate mapping errors, indels or unannotated isoforms. A read-level check confirmed the class
+matrices, not an aligner.
+\item \emph{Design from the evaluated short reads.} The main simulation designs the panel from the short reads that it
+evaluates, which helps the value panel a little (independent short reads lower the gain by 1 to 4 points). The design
+from a second replicate also changes the usage that the design sees, and it gives the most conservative estimate.
+\item \emph{Idealised capture.} The simulation puts 80\% of reads on target, with capture efficiency 1 in the main run
+and a log-normal variant. The SG-NEx check has no capture model. It draws panel reads from the real read pool, so the
+budget cannot exceed the reads that the test replicate holds for the panel genes.
+\item \emph{Real-data read model.} The SG-NEx check uses only long reads that end within 50 bases of an annotated $3'$
+end, and only the first read of each Illumina pair. Multi-mapping short reads count once, at the primary alignment,
+and reads that map to several genes are not detected.
+\item \emph{Generous universe.} Only multi-isoform genes with enough reads are in the SG-NEx universe, so the no-panel
+arm draws all its reads from them. This favours no panel. Panels hold 1\% to 34\% of the universe. At 500 genes and
+30,000 reads, no panel already beats K with the filter, and at 100,000 reads it beats panels of 50 and 200 genes, most of which the read pool cannot fill.
+\item \emph{Pilot design.} When the panel is designed from a pilot of 10\% of the short reads, the simulated gain
+against K with the filter falls to 17\% (50 genes), 43\% to 46\% (200 genes) and 56\% to 71\% (500 genes).
+\item \emph{Long-read truth.} The SG-NEx truth comes from long reads. Short-read and long-read estimates differ by 0.24
+to 0.30 per gene, far more than two halves of the truth (0.009 to 0.066). Truth and test reads share one read model,
+so a long-read bias would count as gain, and only the sequins check it, weakly. The truth replicates disagree by about as much as the real-data gain per shallow gene, and the sequins show a bias
+floor. Six configurations from three lines give intervals with five degrees of freedom.
+\item \emph{Heuristic panel search.} With a limit on the number of panel genes, our capacity-grid search has no proved
+approximation factor. It is near optimal on 12-gene instances, which say nothing about 2,000 genes.
+\item \emph{Stopping replay.} The replay covers on-target reads only, a known and fixed price, and fixed panels. The
+realised loss and the Fisher loss disagree at low oracle stops.
+\item \emph{Open theory.} Four statements are open: the large-sample equality of the Bayes risk and the Fisher form,
+discrete convexity for full-length reads, the complexity for the Fisher-form family, and a loss bound for the one-step
+Bayes rule.
+\end{itemize}
+
+\section{Numerical checks}\label{sec:checks}
+
+Every number quoted in a proof or example of this supplement comes from a deterministic, seeded script in the
+public repository (see the code availability statement of the main text). Table~\ref{tab:checks} lists them. A second
+set of tests, written independently of the proofs, repeats every proved result on random instances and on real gene
+structures. It found no mismatch with a proved result.
+
+\begin{table}[ht]
+\centering
+\caption{Scripts and output files of the numerical checks.}\label{tab:checks}
+\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.56\textwidth}@{}}
+\toprule
+Results & Script and output \\
+\midrule
+Sections~\ref{sec:model} to \ref{sec:alloc} & \texttt{theory/checks/run\_checks.py}; \texttt{results/theory\_checks/checks.tsv}, \texttt{examples.tsv} \\
+Printed counterexamples (Propositions~\ref{s:S2-7}, \ref{s:S4-4} and \ref{s:S4-7}) & \texttt{theory/checks/counterexamples.py}; \texttt{results/theory\_checks/counterexamples.tsv} \\
+Section~\ref{sec:stop} and Counterexample~\ref{s:S2-8} & \texttt{theory/checks/stopping\_checks.py}; \texttt{results/theory\_checks/stopping\_checks.tsv}, \texttt{stopping\_examples.tsv}, \texttt{stopping\_sim.tsv} \\
+Independent tests of all sections & \texttt{tests/theory/} (\texttt{make\_results.py} builds the summary table) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sequential plug-in rule on toy genes.} For five toy genes with 30\% full-length long reads, three
+short-read depths and two oracle targets (40 and 400 long reads), we ran the batch plug-in rule with a maximum a
+posteriori estimate after each batch of one tenth of the target (40 runs per setting, 1200 runs in all). The
+first-order bound of Theorem~\ref{s:S5-4}(c), with the realised constants $(a,b)$, held in every run. The mean
+relative regret was at most $7.5\times10^{-3}$ in every setting, and the 90th percentile was at most
+$1.9\times10^{-2}$. The mean regret was a median $0.028$ of the median first-order bound, as the second-order
+result Theorem~\ref{s:S5-5} leads one to expect. In five settings most runs ended outside the Fisher regime. There
+the regret was not larger, but the Fisher-form objective is not the risk (Section~\ref{sec:stop-regime}), so a small
+regret against it says little.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}

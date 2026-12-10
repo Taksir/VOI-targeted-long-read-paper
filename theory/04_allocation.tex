@@ -1,0 +1,175 @@
+% Status: PROVED (S4.1, S4.2, S4.3, S4.4, S4.5a, S4.6, S4.7a, S4.8); REFUTED (S4.7b threshold structure, submodularity, monotonicity); OPEN (S4.5b).
+\section{Result 3: allocation of long reads across genes}\label{sec:alloc}
+
+\paragraph{Status.} Free allocation (S4.1, S4.2) is PROVED. For capture panels, the exact reformulation (S4.3),
+the counterexamples to monotonicity and submodularity (S4.4), NP-hardness for general convex risks (S4.5a), an
+approximation scheme (S4.6), the threshold structure of the relaxation (S4.7a) and the failure of plain greedy
+(S4.8) are PROVED. A threshold structure for the exact optimum is REFUTED (S4.7b). The complexity for the
+Fisher-form family itself is OPEN (S4.5b).
+
+\paragraph{Assumptions.} Genes $g=1,\dots,G$ are independent (no shared reads, (M1)--(M5) per gene). Each gene has a
+risk $R_g(n)$ as a function of its long-read count. Unless stated otherwise $R_g$ is the Fisher form of S2.2, so it
+is nonincreasing and convex on $[0,\infty)$. The objective is $\sum_gR_g(n_g)$, equal weight per gene (default).
+
+\subsection{Free allocation}
+
+\begin{statement}[S4.1, water-filling; PROVED]
+Problem: minimise $\sum_gR_g(n_g)$ subject to $\sum_gc_gn_g\le\mathcal C$, $n_g\ge0$ real, with costs $c_g>0$.
+Let $\Delta_g=-R_g'$ (continuous, nonincreasing by S2.2). A feasible $n^*$ is optimal if and only if there is
+$\lambda\ge0$ with
+\[
+n_g^*>0\Rightarrow\Delta_g(n_g^*)=\lambda c_g,\qquad n_g^*=0\Rightarrow\Delta_g(0)\le\lambda c_g,
+\]
+and $\lambda(\mathcal C-\sum_gc_gn_g^*)=0$. Genes whose first-read value per unit cost $\Delta_g(0)/c_g$ is at most
+$\lambda$ get no long reads. If every $R_g$ is strictly convex, $n^*$ is unique. In the scalar model
+$R_g(n)=w_g/(a_g+b_gn)$,
+\[
+n_g^*=\max\Big(0,\sqrt{\frac{w_g}{\lambda c_gb_g}}-\frac{a_g}{b_g}\Big).
+\]
+\end{statement}
+\begin{proof}
+Convex objective, linear constraints (Slater holds for $\mathcal C>0$), so KKT conditions are necessary and
+sufficient. Stationarity: $-\Delta_g(n_g)+\lambda c_g-\mu_g=0$ with $\mu_g\ge0$, $\mu_gn_g=0$, which is the stated rule.
+Uniqueness from strict convexity of the sum. Scalar case: $\Delta_g(n)=w_gb_g/(a_g+b_gn)^2=\lambda c_g$ solves to the
+formula. Numerical check against a general solver: \texttt{checks.tsv}, S4.1 (50 random instances).
+\end{proof}
+
+\begin{statement}[S4.2, integer reads; PROVED]
+(a) Unit costs, integer $n_g$, $\sum_gn_g\le N$: adding reads one at a time to the gene with the largest
+$R_g(n_g)-R_g(n_g+1)$ is optimal.
+(b) General costs: rounding the continuous optimum $n^*$ of S4.1 down gives a feasible integer allocation with
+excess risk at most $\sum_g\big(R_g(\lfloor n_g^*\rfloor)-R_g(n_g^*)\big)\le\sum_{g:n_g^*>0}\Delta_g(\lfloor n_g^*\rfloor)$.
+\end{statement}
+\begin{proof}
+(a) By S2.2(c) each gene's marginal decrements $d_g(k)=R_g(k)-R_g(k+1)$ are nonincreasing in $k$. Any allocation
+with $\sum n_g=N$ has total decrement $\sum_g\sum_{k<n_g}d_g(k)$, a sum of $N$ terms taken as prefixes of the
+nonincreasing lists. This is at most the sum of the $N$ largest values in the union of the lists, and greedy
+attains it because a prefix of each list is exactly what the $N$ largest values form. Checked by brute force:
+\texttt{checks.tsv}, S4.2.
+(b) Rounding down keeps feasibility. The integer optimum is no better than the continuous one. Convexity gives
+$R_g(\lfloor n\rfloor)-R_g(n)\le\Delta_g(\lfloor n\rfloor)(n-\lfloor n\rfloor)$.
+\end{proof}
+
+\subsection{Capture panels}
+
+\paragraph{Model.} A panel $S\subseteq\{1,\dots,G\}$ is chosen. On-target long reads, $\mathcal B$ in total, split among
+panel genes in proportion to weights $w_g=e_g\rho_g>0$ (capture efficiency times expression share):
+$n_g(S)=\mathcal B\,w_g/W(S)$ with $W(S)=\sum_{h\in S}w_h$. Genes outside the panel get no long reads. The on-target
+fraction is taken as fixed (so off-target reads only rescale $\mathcal B$). With $\mu=\mathcal B/W(S)$ the reads per unit
+weight, gene $g$ gains
+\[
+h_g(\mu)=R_g(0)-R_g(\mu w_g),
+\]
+and the panel gain is $\mathcal G(S)=\sum_{g\in S}h_g(\mathcal B/W(S))$. Because $R_g$ is convex and nonincreasing,
+$h_g$ is concave, nondecreasing and $h_g(0)=0$.
+
+\begin{statement}[S4.3, panel selection is a family of knapsacks; PROVED]
+For a capacity $C>0$ let $\mathrm{KP}(C)=\max\{\sum_{g\in S}h_g(\mathcal B/C):W(S)\le C\}$. Then
+\[
+\max_S\mathcal G(S)=\max_{C>0}\mathrm{KP}(C),
+\]
+and every $S$ feasible for capacity $C$ has $\mathcal G(S)\ge\sum_{g\in S}h_g(\mathcal B/C)$.
+\end{statement}
+\begin{proof}
+If $W(S)\le C$ then $\mathcal B/W(S)\ge\mathcal B/C$, and $h_g$ is nondecreasing, so $\mathcal G(S)\ge\sum_{g\in S}h_g(\mathcal B/C)$. Taking
+the best such $S$ gives $\max\mathcal G\ge\mathrm{KP}(C)$ for all $C$. For an optimal $S^*$, take $C=W(S^*)$: $S^*$ is
+feasible and its knapsack value is $\mathcal G(S^*)$, so $\mathrm{KP}(W(S^*))\ge\max\mathcal G$. Brute-force check on 100
+random instances: \texttt{checks.tsv}, S4.3.
+\end{proof}
+
+\begin{statement}[S4.4, no monotonicity, no submodularity, no supermodularity; PROVED]
+For the scalar Fisher family $R_g(n)=v_g/(a_g+b_gn)$:
+(a) $\mathcal G$ is not monotone: with $w=(100,1,1)$, $v=a=(1,1,1)$, $b=(0.001,1,1)$, $\mathcal B=10$,
+$\mathcal G(\{1,2\})=1.6667>\mathcal G(\{0,1,2\})=0.1883$. A highly expressed gene with little value takes the reads of the
+others.
+(b) $\mathcal G$ is not submodular and (c) not supermodular: instances are found by search and listed in
+\texttt{checks.tsv}, S4.4.
+\end{statement}
+\begin{proof}
+(a) Direct computation: in $\{1,2\}$ each gene gets 5 reads and gains $1-1/6$; in $\{0,1,2\}$ genes 1 and 2 get
+$10/102$ reads each and gene 0 gets $1000/102$ reads with $b_0=0.001$. (b), (c): with $A=\{0\}$ and $A'=\{0,1\}$, submodularity requires
+$\mathcal G(A\cup\{2\})-\mathcal G(A)\ge\mathcal G(A'\cup\{2\})-\mathcal G(A')$ and supermodularity the reverse. Instance (b):
+$w=(3.834,8.157,9.828)$, $v=(1.414,1.17,1.855)$, $a=(2.031,2.274,1.826)$, $b=(0.152,1.369,1.726)$, $\mathcal B=30.108$;
+the two marginal gains are $0.756064<0.820727$, so $\mathcal G$ is not submodular. Instance (c): $w=(1.581,7.585,5.05)$,
+$v=(0.226,0.898,1.4)$, $a=(2.887,2.275,0.843)$, $b=(1.64,0.706,1.289)$, $\mathcal B=24.657$; the marginal gains are
+$1.592020>1.513836$, so $\mathcal G$ is not supermodular. Double precision; the printed numbers reproduce both
+(\texttt{theory/checks/counterexamples.py}, \texttt{results/theory\_checks/counterexamples.tsv}).
+\end{proof}
+\paragraph{Consequence.} The standard $(1-1/e)$ guarantee for greedy maximisation of monotone submodular functions
+does not apply.
+
+\begin{statement}[S4.5, complexity; (a) PROVED, (b) OPEN]
+(a) For per-gene risks that are convex, nonincreasing and piecewise linear with two pieces, deciding whether
+some panel has $\mathcal G(S)\ge\gamma$ is NP-hard (weakly).
+(b) Whether the problem stays NP-hard for the Fisher-form family $R_g(n)=\operatorname{tr}(W_g(J_{0,g}+n\widetilde I_{L,g})^{-1})$ is open.
+\end{statement}
+\begin{proof}[Proof of (a)]
+Reduction from Subset Sum: positive integers $s_1,\dots,s_k$ and a target $\tau$ with $1\le\tau<\sum_is_i$. Genes
+$i=1..k$: $w_i=s_i$, $R_i(n)=\max(s_i-n,0)$, so $h_i(\mu)=s_i\min(\mu,1)$. Gene 0: $w_0=1$, $R_0(n)=2\max(1-n,0)$, so
+$h_0(\mu)=2\min(\mu,1)$. Budget $\mathcal B=\tau+1$, threshold $\gamma=\tau+2$.
+If $0\in S$ and $W=W(S)\le\tau+1$: $\mu\ge1$ and $\mathcal G=2+W-1\le\tau+2$, with equality iff $\sum_{i\in S\setminus0}s_i=\tau$.
+If $0\in S$ and $W\ge\tau+2$: $\mu=(\tau+1)/W<1$ and $\mathcal G=\mu(2+W-1)=(\tau+1)(W+1)/W<\tau+2$, because
+$(\tau+1)(W+1)<(\tau+2)W\iff\tau+1<W$.
+If $0\notin S$: $\mathcal G=\min(\mathcal B,W)\le\tau+1<\gamma$.
+So $\max\mathcal G\ge\gamma$ iff the Subset Sum instance has a solution. Subset Sum is NP-complete (a standard result; a
+verified reference is needed).
+\end{proof}
+
+\begin{statement}[S4.6, approximation scheme; PROVED]
+Let $w_{\min}=\min_gw_g$, $\delta>0$ and $C_j=w_{\min}(1+\delta)^j$ for $j=0,\dots,\lceil\log_{1+\delta}(W_{\text{all}}/w_{\min})\rceil$.
+(a) If for each $j$ a set $S_j$ with $W(S_j)\le C_j$ and value at least $\beta\,\mathrm{KP}(C_j)$ is found, then the best
+$S_j$ has $\mathcal G(S_j)\ge\frac{\beta}{1+\delta}\max_S\mathcal G(S)$.
+(b) With a knapsack FPTAS ($\beta=1-\varepsilon$) this is a polynomial-time $\frac{1-\varepsilon}{1+\delta}$-approximation.
+(c) With the ratio rule (sort by $h_g(\mathcal B/C_j)/w_g$, take the longest prefix that fits, compare with the best
+single gene that fits; $\beta=1/2$) it is a $\frac{1}{2(1+\delta)}$-approximation.
+(d) If the $w_g$ are integers, dynamic programming over $(g,W)$ for each of the at most $W_{\text{all}}$ values of
+$W(S)$ solves the problem exactly in $O(G\,W_{\text{all}}^2)$ time (pseudo-polynomial).
+\end{statement}
+\begin{proof}
+(a) Let $S^*$ be optimal and $j$ the smallest index with $C_j\ge W(S^*)$; it exists because the last grid point is
+at least $W_{\text{all}}$. Since $W(S^*)\ge w_{\min}=C_0$, either $j=0$ and $C_0=W(S^*)$, or $C_{j-1}<W(S^*)$; in both
+cases $W(S^*)\le C_j\le(1+\delta)W(S^*)$. By concavity and $h_g(0)=0$, $h_g(t\mu)\ge t\,h_g(\mu)$ for
+$t\in[0,1]$. Hence
+$\mathrm{KP}(C_j)\ge\sum_{g\in S^*}h_g\big(\tfrac{\mathcal B}{C_j}\big)\ge\sum_{g\in S^*}h_g\big(\tfrac{\mathcal B}{(1+\delta)W(S^*)}\big)\ge\frac{\mathcal G(S^*)}{1+\delta}$.
+By S4.3, $\mathcal G(S_j)\ge\beta\,\mathrm{KP}(C_j)$. (b) The grid has $O(\delta^{-1}\log(W_{\text{all}}/w_{\min}))$ points,
+polynomial in the input size; knapsack has an FPTAS (standard; reference to be verified).
+(c) The prefix-or-best-single rule is the classical $1/2$-approximation for 0/1 knapsack: the fractional optimum is
+the prefix plus a fraction of the next item, and that item alone fits. (d) For fixed $W$, maximise
+$\sum_{g\in S}h_g(\mathcal B/W)$ subject to $W(S)=W$ by the standard knapsack DP. Checked against brute force with
+$\delta=0.05$ (\texttt{checks.tsv}, S4.6): worst ratios 0.9965 for (a) with exact knapsacks and 1.0000 for (c) on 60
+random 7-gene instances.
+\end{proof}
+
+\begin{statement}[S4.7, threshold structure; (a) PROVED, (b) REFUTED]
+(a) For a fixed capacity $C$, the linear relaxation of $\mathrm{KP}(C)$ is solved by a threshold rule: include genes in
+decreasing order of the index $h_g(\mathcal B/C)/w_g$ until capacity is used, with at most one fractional gene.
+(b) The exact optimal panel is not always a threshold set of the index $h_g(\mu^*)/w_g$ at its own price
+$\mu^*=\mathcal B/W(S^*)$.
+\end{statement}
+\begin{proof}
+(a) Fractional knapsack (exchange argument). (b) Five genes in the scalar family with $w=(19.007,11.474,2.091,
+11.558,3.171)$, $v=(1.684,1.64,1.129,1.24,1.991)$, $a=(0.712,2.036,2.826,2.266,2.216)$, $b=(0.918,0.052,0.137,0.645,
+0.334)$ and $\mathcal B=29.048$. By brute force over all 31 panels the optimum is $S^*=\{0,1,3,4\}$ with gain $2.934124$. At
+$\mu^*=\mathcal B/W(S^*)$ the indices $h_g(\mu^*)/w_g$ are $(0.11701,0.01112,0.01168,0.03214,0.06657)$: gene 2 is left out
+although its index $0.01168$ is higher than that of gene 1 ($0.01112$), which is in. The printed numbers reproduce this
+(\texttt{theory/checks/counterexamples.py}). An earlier version of this proof quoted a different instance
+($\{0,2,3,4\}$) that did not match the stored check output; it is replaced.
+\end{proof}
+
+\begin{statement}[S4.8, plain forward greedy has no constant factor; PROVED]
+Forward greedy (start empty; repeatedly add the gene with the largest increase of $\mathcal G$; stop when no gene
+increases $\mathcal G$) has approximation ratio $O(1/m)$ on the following family in the scalar Fisher model. Budget
+$\mathcal B$; gene 0: $w_0=m^2$, $v_0=2.1$, $a_0=1$, $b_0=1/\mathcal B$; genes $i=1..m$: $w_i=1$, $v_i=a_i=1$, $b_i=10m/\mathcal B$.
+\end{statement}
+\begin{proof}
+Alone, gene 0 gains $2.1(1-1/2)=1.05$ and gene $i$ gains $1-1/(1+10m)<1$, so greedy picks gene 0 first and never
+removes it. In any panel that contains gene 0, $W\ge m^2$, so gene $i$ gets at most $\mathcal B/m^2$ reads and gains at
+most $v_ib_in_i/a_i^2\le10/m$ (since $1/a-1/(a+x)\le x/a^2$); gene 0 gains at most $v_0/a_0=2.1$. So greedy ends with
+at most $2.1+m\cdot10/m=12.1$. The panel $\{1,\dots,m\}$ gives each gene $\mathcal B/m$ reads and gains $m(1-1/11)=10m/11$.
+The ratio is at most $12.1\cdot11/(10m)\to0$. Numbers for $m=4,8,16,32$: greedy 3.600, 5.199, 6.944, 8.476 against
+3.636, 7.273, 14.545, 29.091 for the panel without gene 0 (\texttt{examples.tsv}).
+\end{proof}
+\paragraph{Consequence for the simulation.} A ``static value-of-information'' panel must be built with the
+capacity grid of S4.6 (or greedy with removal), not with plain forward greedy. The first-read value $\Delta_g(0)$
+alone is not the right panel index: under capture, the index is $h_g(\mu)/w_g$, which divides by expression times
+capture efficiency.

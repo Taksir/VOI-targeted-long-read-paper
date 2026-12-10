@@ -1,0 +1,551 @@
+% Two builds from this file. The default (main.pdf) is a plain 11pt article page. main_jbcb.tex defines
+% \JBCBlayout and inputs this file to give main_jbcb.pdf, set with the World Scientific class of the Journal of
+% Bioinformatics and Computational Biology (paper/jbcb/ws-jbcb.cls and ws-jbcb.bst, from the journal's author package).
+\ifdefined\JBCBlayout
+\documentclass{ws-jbcb}
+\usepackage{enumitem}
+\usepackage[sort,super]{cite}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% The journal sets citations as superscripts after punctuation. \citep drops the space before them.
+\newcommand{\citep}[1]{\unskip\cite{#1}}
+\else
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\fi
+\usepackage{booktabs}
+\externaldocument[supp-]{supplement}
+\emergencystretch=3em
+
+% Author fields
+\newcommand{\authoremail}{taksir@cs.unc.edu}
+\newcommand{\repourl}{\url{https://github.com/Taksir/VOI-targeted-long-read-paper}}
+\newcommand{\fundingstatement}{This work received no funding.}
+\newcommand{\papertitle}{Ranking genes for targeted long-read panels by value of information and by the K-value}
+
+% Reference to a result of the supplement, e.g. \sref{S2-1} gives "S6"
+\newcommand{\sref}[1]{\ref{supp-s:#1}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\IS}{\widetilde I_S}
+\newcommand{\IL}{\widetilde I_L}
+
+% Figure with a placeholder box when the file is missing. The journal build sets figures slightly narrower.
+\ifdefined\JBCBlayout\newcommand{\figscale}{0.95}\else\newcommand{\figscale}{1}\fi
+\newcommand{\fig}[2]{\IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{figures/#1.pdf}}{\fbox{\parbox[c][5cm][c]{#2}{\centering Figure file #1.pdf not yet built}}}}
+
+% Let tall figures sit near their text instead of collecting at the end.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+% Keywords are split by semicolons in the journal build and by commas in the plain build.
+\ifdefined\JBCBlayout\newcommand{\kwsep}{; }\else\newcommand{\kwsep}{, }\fi
+\newcommand{\abstracttext}{%
+Targeted long-read RNA sequencing spends a fixed budget on a gene panel, but no method says which genes to cover alongside
+short reads. The miniQuant K-value ranks genes by annotation structure and ignores abundance and depth. We define
+a long read's value as the expected drop in posterior variance, prove bounds relating it to K, depth and
+abundance, and cast capture-panel choice as knapsack problems. On 35,205 GENCODE genes, K and a structure-only value
+ranking correlate at Spearman 0.911 but share only 6 of their top 100 genes. In simulation, value panels cut the
+squared usage error by 22.2\% to 75.1\% with equal weight per gene (10\% to 49\% with a second-replicate
+design, 2.3\% to 22.2\% with expression weights) against a
+K panel with an expression filter, which is worse than no panel. The gain sits in genes with few short reads. On
+SG-NEx data, against a long-read truth, the value panel beats the K panel, posterior-variance ranking does better,
+and expression weights reverse the order. For 200- or 500-gene panels at moderate depth, a stopping rule comes within
+0.4\% of the oracle's Fisher-form loss, and a fixed depth does about as well when the oracle stop is large.}
+\newcommand{\keywordlist}{isoform quantification\kwsep targeted long-read sequencing\kwsep value of information\kwsep Fisher information\kwsep condition number\kwsep capture panel design\kwsep optimal stopping.}
+
+\begin{document}
+\ifdefined\JBCBlayout
+\markboth{M. T. H. Majumder}{Ranking genes for targeted long-read panels}
+\catchline{}{}{}{}{}
+\title{\papertitle}
+\author{Md Taksir Hasan Majumder}
+\address{Department of Genetics, University of North Carolina at Chapel Hill\\
+Chapel Hill, North Carolina, United States of America\\
+\authoremail\\ ORCID 0009-0009-0936-5835}
+\maketitle
+\begin{history}
+\received{(Day Month Year)}
+\revised{(Day Month Year)}
+\accepted{(Day Month Year)}
+\published{(Day Month Year)}
+\end{history}
+\begin{abstract}
+\abstracttext
+\end{abstract}
+\keywords{\keywordlist}
+\else
+\title{\papertitle}
+\author{Md Taksir Hasan Majumder\\[2pt]
+\small Department of Genetics, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA\\
+\small ORCID 0009-0009-0936-5835. Correspondence: \authoremail}
+\date{}
+\maketitle
+\begin{abstract}
+\noindent\abstracttext
+
+\medskip\noindent\textbf{Keywords:} \keywordlist
+\end{abstract}
+\fi
+
+\section{Introduction}
+
+Short reads measure expression cheaply, but they often cannot tell which isoform a read came from. Long reads resolve
+isoforms at a higher cost per read, and joint quantifiers combine the two read
+types~\citep{apostolides2024mpaqt,talukder2025joli,li2025miniquant}. Targeted designs spend the long reads on a gene
+panel, by hybridisation capture~\citep{wang2023tequila} or by nanopore adaptive sampling~\citep{lapka2026adaptive}.
+The design question is which genes the panel should cover.
+
+Published panels list genes of interest to the study, such as 468 actionable cancer genes~\citep{wang2023tequila}.
+miniQuant~\citep{li2025miniquant} defines the K-value of a gene as the ratio of the largest to the smallest positive
+singular value of its region-by-isoform matrix. It bounds the relative error of short-read deconvolution by K times
+the relative error of the input. The authors write that ``sorting genes with K-values can guide the selection of
+reliable targets for rigorous downstream analysis at the gene isoform level''. They do not propose K for panel
+design. A K ranking is still the natural annotation-only baseline, and the K-based panel in this paper is our
+adaptation of their metric. A second condition-number study~\citep{zhang2026condition} adds the read-length
+distribution and studies the effect of expression by simulation. Neither work bounds the effect of abundance or
+depth, and neither has cost or a choice among genes.
+
+A gene with a large K and millions of short reads may already be well resolved, and a gene with a small K and twenty
+short reads may not be. Fisher information captures both effects, and it is old in this field. IQSeq~\citep{du2012iqseq}
+added the Fisher information of several read technologies and compared cost mixes for one gene at a time. Salzman,
+Jiang and Wong~\citep{salzman2011statistical} derived minimal sufficient statistics for isoform abundance. The joint read model and the per-gene Fisher information below are therefore setup. What is
+missing is the decision across genes: how to split a fixed long-read budget, which genes a capture panel should
+hold, and when to stop.
+
+This paper gives theory for these three parts (Section~\ref{sec:theory}) and tests it. We rank all multi-isoform
+GENCODE genes both ways, compare eight panel policies at equal budget in a simulation, check them on SG-NEx reads from
+three cell lines~\citep{chen2025sgnex}, and replay the stopping rule (Sections~\ref{sec:rankings}
+to~\ref{sec:stopres}).
+The result is mixed. A ranking by expected variance reduction beats a K ranking at equal budget when each gene counts
+equally. The gain comes from genes with few short reads, and on real data a simple ranking by short-read posterior
+variance gets all of it. Under expression weights the gain is small or negative.
+
+\section{Read model and Fisher information}\label{sec:model}
+
+Supplementary Section~\ref{supp-sec:model} gives the full statements, and Supplementary Fig.~\ref{supp-fig:overview}
+shows the model and the decision problem.
+
+\paragraph{Reads and classes.} A gene has $T\ge2$ annotated isoforms with molecule usage $\theta$ in the simplex.
+Short reads have length $L$, and the start site is uniform on the $\tilde l_t=l_t-L+1$ admissible positions of
+isoform $t$. As in miniQuant~\citep{li2025miniquant}, short reads see the start-site fraction
+$\phi=D\theta/\tilde l^{\top}\theta$ with $D=\operatorname{diag}(\tilde l)$. A short read falls into class $s$ with
+probability $p^S_s=(A\phi)_s$, where $A_{st}$ is the probability of class $s$ given isoform $t$. The classes are
+miniQuant regions or compatibility classes. A long read is anchored at the $3'$ end, and its start follows a
+truncation law. Its class is the set of isoforms that contain its path, and $p^L=B\theta$. The columns of $A$ and $B$
+sum to one, reads are independent given $\theta$, and class counts are sufficient
+statistics~\citep{salzman2011statistical,li2025miniquant}.
+
+\paragraph{Fisher information.} Let $U$ be a $T\times(T-1)$ matrix with orthonormal columns that span
+$\{v:\mathbf 1^{\top}v=0\}$, and write $\theta=\theta_0+U\xi$. Squared error of usage is then squared error in $\xi$.
+For class probabilities $p=Mx$, one read has Fisher information $(MU)^{\top}\operatorname{diag}(p)^{-1}(MU)$~\citep{du2012iqseq}.
+We write $\IS$ and $\IL$ for one short and one long read, and $J=\Lambda_0+n_S\IS$ for the precision after $n_S$ short
+reads with prior precision $\Lambda_0$. Information adds over reads and read types (Supplementary
+Proposition~\sref{S1-3}). Short reads identify usage if and only if $A$ has full column rank (Lemma~\sref{S1-2}). If a class is split into proportional
+subclasses, the information does not change but the singular values of $A$ do. K therefore depends on how classes are
+defined, and the information does not (Proposition~\sref{S1-5}).
+
+\paragraph{Risk and the value of a long read.} With weight $W\succeq0$ ($W=I$ for squared usage error) and $n$ long reads, the
+Fisher-form risk is $R(n)=\tr\big(W(J+n\IL)^{-1}\big)$. The value of the next long read in derivative form is
+$\Delta(n)=-R'(n)=\tr(WJ_n^{-1}\IL J_n^{-1})$, with $J_n=J+n\IL$. The Fisher form is accurate when
+$\max_t\mathrm{sd}_t/\theta_t<0.2$, where $\mathrm{sd}_t$ comes from $J^{-1}$. We call this the \emph{Fisher regime}.
+Inside it, the Fisher form predicted the Monte Carlo error of the fit with a mean ratio of 1.001 over 278 cases.
+Outside it, the mean ratio was 1.02 over 442 cases, but single cases reached 15 (Supplementary
+Section~\ref{supp-sec:checks}).
+
+\section{Theory}\label{sec:theory}
+
+The supplement has the proofs and counterexamples. A numerical check, written apart from the proofs, passed for each
+proved result (Supplementary Section~\ref{supp-sec:checks}).
+
+\subsection{Value of the next long read}\label{sec:voi}
+
+\begin{proposition}[Value of the next long read, proved in Supplementary Proposition~\sref{S2-1} and Lemma~\sref{S2-2}]\label{prop:voi}
+Let $J\succ0$. Let a new long read in class $c$ add its observed information $h_ch_c^{\top}$, where $h_c$ is the score
+of class $c$. In the Gaussian working model, the expected drop of $\tr(WJ^{-1})$ is
+\[
+\Delta_1(J)=\sum_c p^L_c\,\frac{h_c^{\top}J^{-1}WJ^{-1}h_c}{1+h_c^{\top}J^{-1}h_c},\qquad
+\frac{\Delta(J)}{1+\max_cq_c}\le\Delta_1(J)\le\Delta(J),
+\]
+with $q_c=h_c^{\top}J^{-1}h_c$. The Fisher-form risk $R(n)$ is nonincreasing and convex in $n$, and $\Delta(n)$ is
+nonincreasing.
+\end{proposition}
+
+Only the Gaussian posterior is an approximation, because $p^L$ is linear in $\theta$. A van Trees argument~\citep{gill1995vantrees} bounds the true Bayes risk from below by a Fisher form
+(Proposition~\sref{S2-4}). Whether the Bayes risk equals the Fisher form at large depth is open
+(Conjecture~\sref{S2-6}).
+
+\subsection{K-value, depth and abundance in the value of a long read}\label{sec:klink}
+
+Let $A$ have full column rank and singular values $\sigma_1\ge\dots\ge\sigma_T$, so that $K=\sigma_1/\sigma_T$. Let
+$p_{\min}$ and $p_{\max}$ be the smallest and largest short-read class probabilities. They carry abundance, since
+$\phi_{\min}\min_sr_s\le p_{\min}\le p_{\max}\le\phi_{\max}\max_sr_s$, where $r_s$ are the row sums of $A$. A factor
+$c_A\ge1$, which depends only on $A$ (Supplementary Lemma~\sref{S3-2}), bounds how far the smallest singular value of
+$A$ on usage changes (vectors that sum to zero) can exceed $\sigma_T$.
+
+\begin{theorem}[K, depth and abundance, proved in Supplementary Theorems~\sref{S3-3} and \sref{S3-5}]\label{thm:k}
+Under these conditions, the worst-direction variance after $n_S$ short reads satisfies
+\[
+\frac{p_{\min}}{c_A^2}\cdot\frac{K^2}{\sigma_1^2\,n_S}\;\le\;\lambda_{\max}\big((n_S\IS)^{-1}\big)\;\le\;p_{\max}\cdot\frac{K^2}{\sigma_1^2\,n_S}.
+\]
+With a negligible prior, the value of the first long read satisfies $L_gK^4/n_S^2\le\Delta(0)\le U_gK^4/n_S^2$, with
+$L_g=\lambda_{\min}(W)\lambda_{\min}(\IL)p_{\min}^2/(c_A^4\sigma_1^4)$ and
+$U_g=(T-1)\lambda_{\max}(W)\lambda_{\max}(\IL)p_{\max}^2/\sigma_1^4$.
+\end{theorem}
+
+Both bounds hold in the tangent coordinates of $\phi$. With unequal effective lengths, the variance in usage
+coordinates changes by at most the squared norm of the Jacobian between $\theta$ and $\phi$, or of its inverse. The
+lower bound needs the factor $c_A^{-2}$. Without it, a numerical check found the bound violated in 1189 of 200000
+random class matrices. In the value of the first long read, K enters as $K^4$, depth as $n_S^{-2}$, and abundance
+through $p_{\min}^2$ and $p_{\max}^2$. On real genes the ratio of the two bounds was at least $6.6\times10^3$, so the
+bounds explain the scaling but are too loose to rank genes.
+
+K uses the smallest \emph{positive} singular value, so it ignores the directions that short reads cannot see. If
+$\operatorname{rank}A<T$, K is finite, but the worst-direction variance stays at the prior variance at every
+short-read depth. The value of the first long read then has a lower bound that does not depend on depth
+(Proposition~\sref{S3-4}). For example, miniQuant reports six GENCODE genes whose two isoforms differ by one
+base~\citep{li2025miniquant}. Their K equals 1, the smallest possible value, but short reads cannot identify their
+usage.
+
+At equal depth and bounded slack $U_g/L_g$, K and value rank two genes alike once their K values differ by a large
+enough factor (Corollary~\sref{S3-6}). The rankings can diverge in three families (Proposition~\sref{S3-7}): genes
+whose depths differ more than their $K^2$ do, genes whose isoforms differ only at the $5'$ end under strong truncation,
+and rank-deficient genes. Supplementary
+Section~\ref{supp-sec:further} gives numerical examples of the truncation and rank-deficient families and the ranking
+rule for the depth family.
+
+\subsection{Long-read allocation and panel choice}\label{sec:alloc}
+
+Genes are independent, and each has a convex, nonincreasing risk $R_g$. The objective is $\sum_gR_g(n_g)$, with equal
+weight per gene. When reads can go to any gene, water-filling is optimal. Every gene that gets reads has the same
+marginal value per unit cost, and no other gene has a larger marginal value at zero reads (Theorem~\sref{S4-1}).
+
+Capture does not allow free allocation. A panel $S$ receives the on-target reads $\mathcal B$ as a whole, and they
+split among panel genes in proportion to weights $w_g$, the product of expression and capture efficiency. Gene $g$
+gets $n_g=\mathcal B w_g/W(S)$ reads, with $W(S)=\sum_{h\in S}w_h$. With $h_g(\mu)=R_g(0)-R_g(\mu w_g)$, the panel
+gain is $\mathcal G(S)=\sum_{g\in S}h_g(\mathcal B/W(S))$. A highly expressed gene takes reads from every other panel
+gene.
+
+\begin{theorem}[Panels as knapsack problems, proved in Supplementary Theorems~\sref{S4-3} and \sref{S4-6}]\label{thm:knap}
+Let $\mathrm{KP}(C)=\max\{\sum_{g\in S}h_g(\mathcal B/C):W(S)\le C\}$. Then $\max_S\mathcal G(S)=\max_{C>0}\mathrm{KP}(C)$.
+Take the grid $C_j=w_{\min}(1+\delta)^j$. If each knapsack is solved within a factor $\beta$, the best of the
+solutions is a $\beta/(1+\delta)$-approximation of the best panel. A knapsack FPTAS~\citep{ibarra1975fast} gives a
+$(1-\varepsilon)/(1+\delta)$-approximation in polynomial time.
+\end{theorem}
+
+The panel gain $\mathcal G$ is not monotone, not submodular and not supermodular, so the $(1-1/e)$ guarantee of greedy
+selection~\citep{nemhauser1978analysis} does not apply. Panel choice is NP-hard for two-piece linear risks, and plain
+forward greedy has no constant approximation factor (Propositions~\sref{S4-4}, \sref{S4-5}, \sref{S4-7}
+and~\sref{S4-8}). The complexity for the Fisher-form family is open (Open problem~\sref{S4-5b}). In practice, the
+per-gene index $h_g(\mu)/w_g$ divides by expression times capture efficiency, and the panel search must be able to
+remove genes.
+
+\subsection{Stopping with a cost per read}\label{sec:stop}
+
+Each long read costs $c$, and $\lambda$ converts cost into units of risk. The objective of one gene is
+$F(n)=R(n)+\lambda cn$. It weighs the value of an observation against its cost, the classical value-of-information
+idea~\citep{howard1966information}. For every Fisher-form risk, $1/R$ is concave, and the same holds for the risk of a
+run on a fixed panel (Lemma~\sref{S5-1}).
+
+\begin{theorem}[Oracle stop for one gene and for a capture run, proved in Supplementary Theorems~\sref{S5-2} and \sref{S5-3}]\label{thm:oracle}
+(a)~If $\Delta(0)\le\lambda c$, the oracle takes no long reads. Otherwise it stops at $n^*$ with $\Delta(n^*)=\lambda c$.
+In batches of $m$ reads, the rule that stops at the first batch whose risk drop is below $\lambda cm$ is optimal on the
+batch grid. (b)~A run on a fixed panel stops when the share-weighted mean of the marginal values,
+$\sum_{g\in S}(w_g/W(S))\Delta_g(N^*w_g/W(S))$, reaches $\lambda c$. This stop agrees with stopping each gene at its own
+$n_g^*$ if and only if $n_g^*/w_g$ is the same for all panel genes.
+\end{theorem}
+
+Under capture, a gene can only be dropped from the next panel. With free redesigns, nested panels that drop genes in the order of $n_g^*/w_g$ reach the gene-level optimum exactly
+(Theorem~\sref{S5-3}(d)). With a fixed panel, the loss depends on how well the capture weights match the long-read
+information, which K does not see. Supplementary Section~\ref{supp-sec:further} gives a numerical example.
+
+\begin{theorem}[Regret of the plug-in rule, proved in Supplementary Theorems~\sref{S5-4} and \sref{S5-5}]\label{thm:regret}
+Let the plug-in rule use the Fisher form at the current estimate, and let $n^*$ be the oracle stop on the same
+grid of decisions. (a)~If the estimated information lies within factors
+$1/(1\pm\varepsilon)$ of the true one, the relative regret $(F(\hat n)-F(n^*))/F(n^*)$ is at most
+$2\varepsilon/(1-\varepsilon)$. (b)~If $\hat n$ solves $\hat\Delta(\hat n)=\lambda c$ for a plug-in value $\hat\Delta$, then
+$F(\hat n)-F(n^*)\le\eta^2R(\min(\hat n,n^*))/2$, where $\eta$ is the relative error of the marginal value at $\hat n$.
+\end{theorem}
+
+With information at the empirical class frequencies and equal effective lengths, $\varepsilon$ shrinks with depth
+(Supplementary Theorem~\sref{S5-4}). Our replay (Section~\ref{sec:stopres}) uses the MAP estimate with unequal
+effective lengths. There the bounds hold with factors measured on its own risk curves, but no rate in depth is proved.
+At low depth, the exact one-read value stops earlier than the Fisher rule (Proposition~\sref{S5-6}). The one-step Bayes
+rule is not optimal, and a bound on its loss is open (Proposition~\sref{S5-7}). For adaptive sampling, the accept rule
+is a threshold on value per unit of extra pore time (Proposition~\sref{S5-8}).
+
+\section{K and value rankings of all GENCODE genes}\label{sec:rankings}
+
+We computed K and the value of the first long read for all multi-isoform genes of GENCODE v50~\citep{mudge2025gencode}
+(Supplementary Fig.~\ref{supp-fig:rankings}). K comes from the released miniQuant code, at read length 150. The structure-only value
+assumes flat usage, 1000 short reads per gene and prior precision 1, with 30\% full-length long reads and the others
+starting uniformly with at least 100 bases.
+
+On 35,205 genes, K and the structure-only value have Spearman correlation 0.911. The two lists share 6 of their top
+100 genes (0.3 expected by chance), 107 of their top 500 (7.1) and 762 of their top 2000 (113.6). Both quantities grow
+with isoform count. Within strata of isoform count, the correlation is 0.60 to 0.86. Our own K, built from the region definition in the miniQuant supplement, agrees
+with the released code at Spearman 0.958 and gives the same conclusion (Supplementary Section~\ref{supp-sec:further}).
+
+Among all 35,215 genes with two or more transcripts, the short-read matrix is rank deficient for 4,514 (12.8\%) in our
+matrix and for 15.1\% in the released code, which uses fewer regions. At a threshold of 0.25 in percentile rank, 1,819
+genes (5.2\%) diverge between the rankings. Of these, 578 (32\%) are rank deficient, and 170 (9\%) have a value rank
+that moves with the full-length share.
+
+Expression changes the picture. We took 12,498 genes expressed in one Illumina replicate of K562 from
+SG-NEx~\citep{chen2025sgnex}, with genes from Ensembl release 91~\citep{zerbino2018ensembl}, the annotation that
+SG-NEx uses. On them, K and the structure-only value
+still have Spearman correlation 0.783. K and the expression-aware value have 0.206 and share 14 of their top 100 genes,
+and K and the capture index $h_g(\mu)/w_g$ have 0.115. Under the last two comparisons, 48.9\% and 52.9\% of the genes
+move by 0.25 or more in percentile rank. Only 526 of the 12,498 expressed genes are in the Fisher regime, so for most
+genes these model ranks rest on the exact one-read value and on the prior.
+
+\section{Simulated panels at equal budget}\label{sec:sim}
+
+\paragraph{Design.} The universe has 2,162 expressed multi-isoform Ensembl 91 genes. We drew 1,904 of them from the 43
+non-empty cells of a 45-cell grid of isoform count, K and expression, and added all 258 genes whose short-read matrix
+is rank deficient. Usage, expression and short-read depth come from the K562 replicate above, as a plug-in truth.
+Budgets are 21,620, 108,100 and 540,500 long reads (10, 50 and 250 per gene of the universe). Panels hold 50, 200 or
+500 genes. Of the long reads, 80\% land on target and split among panel genes by expression times capture
+efficiency. The rest spread over all genes by expression. Within a replicate, every policy uses the same estimator and
+the same short reads. There are 40 replicates.
+
+\paragraph{Policies.} The eight policies are no panel, random genes, expression only, top K, top K among the top half
+of genes by expression (K with the expression filter), short-read posterior variance, the value of the first read
+$\Delta_{1,g}$, and the capacity-grid value panel of Theorem~\ref{thm:knap} with a local search. A reference design sees
+the true usage and depth and scores genes by risk curves that it simulates for the estimator. A second design scores
+genes by the Fisher form at the true usage. Neither is an upper bound on the realised error.
+
+\begin{figure}[!tbp]
+\centering
+\fig{fig3_simulation}{\figscale\textwidth}
+\caption{Simulation at equal budget, 2,162 genes and 40 replicates. (a)~Mean squared usage error with equal weight
+per gene against panel size at 108,100 long reads, with 95\% intervals. The dashed line is no panel. (b,~c)~Relative
+error reduction of the capacity-grid value panel against K with the expression filter (b) and against no panel (c) at
+108,100 long reads. Bars show all genes, the three thirds of genes by short-read depth, and the expression-weighted
+mean, with paired 95\% intervals. (d)~Equal-weight reduction against total long reads, by panel size, against K with
+the filter (solid) and against no panel (dashed).}
+\label{fig:sim}
+\end{figure}
+
+\paragraph{Results.} With equal weight per gene, the value panel reduces the mean squared usage error by 22.2\% to
+75.1\% against K with the expression filter, in all nine combinations of budget and panel size (Fig.~\ref{fig:sim} and
+Supplementary Table~\ref{supp-tab:sim}). K with the filter is worse than no panel in all nine. The value panel beats no
+panel in eight of nine. The exception is the largest budget with the smallest panel. There, 540,500 reads saturate 50
+genes, and no panel gives an error of $19.01\times10^{-3}$ against $20.05\times10^{-3}$.
+
+The gain sits in the genes with few short reads. The shallowest third (10 to 139 short reads) holds 95\% to 101\% of
+the reduction against K with the filter in all nine settings. In the deepest third, the value panel is 4\% to 27\% worse than
+no panel in all nine settings, because genes outside the panel get only off-target reads. With expression weights,
+the gain against K with the filter stays positive but falls to 2\% to 22\%. Against no panel it ranges from 23\% worse
+to 18\% better.
+
+The two panels pick different genes. At 108,100 reads and 200 genes, genes in the value panel have a median of 26
+short reads and 5 isoforms. Genes in the panel of K with the filter have a median of 731 short reads and 17 isoforms,
+and the two panels share 0.1\% of their genes. In value panel genes, the squared error falls from 0.1735 with short
+reads alone to 0.0033. In genes of the K panel with the filter it falls from 0.0057 to 0.0026, because short reads
+already resolve them. Rank-deficient genes are 12\% of the universe and give 15\% of the reduction in this setting.
+
+\paragraph{Designs that use the true usage.} The error of the value panel is 5.5\% to 13.7\% above that of the
+reference with simulated risk curves in all nine settings. The value panel beats the design with the Fisher form at
+the true usage by 7.7\% to 43.9\%. A post hoc analysis traces this to 148 genes (6.8\%) whose top isoform has a usage
+of 0.99 or more. Their Fisher risk at the true usage is 0.0001, but their realised error with short reads alone is
+0.0940, so the value design picks them. They supply 59\%, 34\% and 29\% of the reduction against K with the filter at
+108,100 reads (50, 200 and 500 genes). The gain is therefore not a pure depth effect, and it depends on the plug-in
+truth. With the design from a second K562 replicate, the order flips in all nine settings
+(Supplementary Section~\ref{supp-sec:further}).
+
+\paragraph{Design data and other settings.} The design reads the same short reads that the evaluation uses. With an
+independent second draw for the design, the reduction against K with the filter at 108,100 reads is 20.9\%, 49.4\%
+and 72.7\% (50, 200 and 500 genes), against 22.2\%, 53.7\% and 73.7\% in the main run. Capture efficiency, on-target
+share and full-length share change the gain by at most 4.1 points. A design from a second K562 replicate gives the most
+conservative estimate, a gain of 25\% to 28\% for 200 genes. Outside the Fisher regime, the Fisher form ranks genes
+well (Spearman 0.80) but understates the gain.
+
+\section{Panels on SG-NEx reads}\label{sec:sgnex}
+
+\paragraph{Design.} We used six test configurations from three cell lines of SG-NEx~\citep{chen2025sgnex}: HCT116
+(three replicates), MCF7 (two) and K562 (one). Each configuration has nanopore direct cDNA reads for testing, Illumina
+reads of the same biological replicate for the design, and other nanopore replicates of the same line for the truth.
+The truth is the long-read-only estimate from the pooled other replicates, so test reads never enter it. The universe
+holds genes with at least 100 short reads and 100 truth reads and a full-rank long-read matrix, 1,468 to 4,788 genes
+per configuration. Test reads are drawn from the panel genes of the test replicate, with 20 draws per cell. A
+reference design uses the Fisher form at the truth usage. It cannot run on new data, and it is not an upper bound.
+
+\begin{figure}[!tbp]
+\centering
+\fig{fig4_sgnex}{\figscale\textwidth}
+\caption{SG-NEx check, six test configurations from three cell lines. (a)~Equal-weight gain in squared usage error
+(short-read-only error minus error with long reads), 500 panel genes, mean with 95\% t-intervals. The reference arm
+uses the Fisher form at the truth usage. A line ends where a configuration could not supply the full budget. (b)~Gain
+by short-read depth third at 500 genes and 5,000 reads (no intervals in the source table). (c)~Expression-weighted
+gain in the same cell. (d)~Error floor of the truth. Left: error against the known sequin mix, one point per sample.
+Right: disagreement between two halves of the truth replicates by depth third. Bars are means.}
+\label{fig:sgnex}
+\end{figure}
+
+\paragraph{Results.} At 500 panel genes and 5,000 reads, the value panel gains $6.82\times10^{-3}$ in mean squared usage
+error with equal weight per gene. K with the expression filter gains $1.99\times10^{-3}$ (Fig.~\ref{fig:sgnex}a). The
+paired difference is $4.83\times10^{-3}$, with a 95\% interval of 4.03 to $5.63\times10^{-3}$ across the six
+configurations, and it is positive in every configuration. Relative to the whole mean squared error this is 1.9\%,
+because 500 genes and 5,000 reads cover few of the universe genes. The shallowest third of genes by short-read depth
+holds 87\% of the value panel's gain, against 10\% for K with the filter.
+
+Two results differ from the simulation. First, ranking by posterior variance ($9.61\times10^{-3}$) or by the
+first-read value ($9.46\times10^{-3}$) beats the capacity grid. The capacity grid minus posterior variance is
+$-2.79\times10^{-3}$ (95\% interval $-4.72$ to $-0.86\times10^{-3}$). The capacity grid concentrates the reads. Its
+panel holds only 70 to 230 genes, while 496 to 500 genes receive reads under posterior variance and the first-read
+value. The reference design holds as few genes (78 to 222) and still gains $9.96\times10^{-3}$, so concentration alone
+does not explain the loss, and we did not find why. Second, with expression
+weights the order reverses (Fig.~\ref{fig:sgnex}c). In the same cell, no panel gains $4.14\times10^{-3}$, K
+$3.75\times10^{-3}$, K with the filter $4.55\times10^{-3}$ and expression only $4.59\times10^{-3}$. The value panel gains
+$1.58\times10^{-3}$. The order stays the same with a design from another Illumina replicate, with a fixed full-length
+share of 0.1 or 0.3, and with 20\% off-target reads.
+
+\paragraph{Accuracy of the long-read truth.} The truth is built from long reads of the same protocol, read model and
+estimator as the test reads. The short-read-only estimate differs from it by 0.237 to 0.305 in mean squared usage per
+gene, against 0.029 in the simulation. Most of the real-data gain is therefore the estimate moving from the short-read
+answer toward a long-read answer. A bias shared by the truth and the test long reads, for example from the $3'$ filter
+or the class definition, would count as gain. The gain measures agreement with a long-read truth, not closeness to the
+biological usage. Two halves of the truth replicates disagree by 0.0086 to 0.0659 in mean squared usage per gene, and
+on average by 0.019, 0.027 and 0.028 in the three depth thirds (Fig.~\ref{fig:sgnex}d). The value panel's gain in the
+shallowest third, about 0.018 per gene, is the same size. Independent noise in the truth cancels in a paired
+difference between policies, whose sign holds in all six configurations, but the size of the per-gene gain is not a
+measured accuracy. Sequins~\citep{hardwick2016sequins} cover 15 to 23 genes per sample, nearly all with two isoforms.
+Against the known mix, the pooled long-read truth is off by 0.034 to 0.054 and the short-read estimate by 0.066 to
+0.075. The
+truth is the better of the two, but it has a bias floor that replicates cannot reveal.
+
+\section{Stopping rules on simulated runs}\label{sec:stopres}
+
+We replayed the stopping rules on the simulation of Section~\ref{sec:sim}, with fixed capacity-grid panels of 50, 200
+and 500 genes and 30 replicates (Supplementary Fig.~\ref{supp-fig:stop}). Five price levels are named by the nominal
+oracle stop on the true design: 5, 20, 60, 200 and 600 reads per panel gene. The realised mean oracle stop is lower,
+because each replicate's panel differs from the calibration panel. For 200 genes it is 0.56, 0.75, 0.82, 0.86 and 0.87
+times the nominal value, and over all panel sizes the ratio is 0.20 to 0.94. The pilot batch has 10 reads per panel
+gene, and the total grows by a factor of 1.25 at each later batch. The rules are the batch rule of
+Theorem~\ref{thm:oracle}(a), a derivative rule (with the Fisher form or the exact one-read value), a stop planned from
+the pilot (Theorem~\ref{thm:regret}(b)), and a fixed depth chosen on the other 29 replicates.
+
+When the oracle stop is at least 20 reads per panel gene, the batch rule and the stop planned from the pilot lose
+0.17\% to 0.34\% (batch rule) and 0.12\% to 0.21\% (planned stop) of the Fisher loss for panels of 200 genes. For 500
+genes they lose 0.03\% to 0.36\%. For 50 genes they lose 0.5\% to 2.2\%, because the pilot holds only 10 reads per
+gene. The derivative rule stops 11\% to 24\% late and loses 0.94\% to 1.06\% for 200 genes. When the oracle stop lies below the pilot, every rule stops at the
+pilot, and the regret is the cost of the pilot: 46.5\%, 15.4\% and 5.1\% for 50, 200 and 500 genes.
+
+The second-order bound of Theorem~\ref{thm:regret}(b) held in all 450 cases (30 replicates, 15 settings), with a median
+ratio of regret to bound of 0.21 to 0.50. The first-order bound held too, but its median ratio was at most 0.0025, so it
+gives no useful number. Two results go against a simple reading of the theory. First, the exact one-read rule stops
+earlier, as Proposition~\sref{S5-6} says. But for 200 genes at the nominal stop of 20, its realised loss is 9.0\% (95\%
+interval 5.8 to 12.2) above the realised loss at the oracle stop. The realised optimum lies later than the Fisher
+stop. Second, a fixed depth chosen on other replicates matches the adaptive rules at nominal stops of 200 and 600 for
+200 genes (0.21\% and 0.23\%, against 0.18\% and 0.20\% for the batch rule). At 20 and 60 it loses 9.6\% and 1.2\%.
+For 200 genes, adaptive stopping pays when the nominal oracle stop is 20 or 60 reads per panel gene.
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Three regimes where K can mislead.} K describes how hard isoforms are to separate with short reads. It does not
+see the short reads that a gene already has, its abundance, the reach of truncated long reads, or the way capture
+shares reads. The theory names three regimes where K can mislead. Two genes with the same K
+can differ widely in value because one has far fewer short reads. Isoforms that differ only at the $5'$ end are hard
+for truncated long reads to resolve, so a large K can come with a small value. And K stays finite, or even equals 1,
+for genes whose usage short reads cannot identify, while the value of the first long read stays large at every depth.
+Of the GENCODE genes whose ranks diverge, 578 (32\%) are rank deficient. In the simulation,
+a K panel with an expression filter fills the panel with deeply covered genes and gives no gain over no panel.
+
+\paragraph{Panel design with existing short reads.} A ranking by expected variance reduction does better when
+each gene counts equally. Its advantage sits in genes with few short reads, and in the simulation also in genes with
+one dominant isoform, where the estimate is poor but the Fisher form at the true usage sees no uncertainty. For a study
+that already has short reads, three points follow. First, rank genes by what the existing short reads leave uncertain,
+not by annotation structure alone. Second, under capture a highly expressed gene takes reads from the rest of the
+panel, so the panel search must be able to remove genes. Third, the panel helps most when the study question concerns
+genes with few short reads.
+
+\paragraph{Posterior variance as a simpler ranking.} A ranking by short-read posterior variance needs no long-read model, no
+truncation law and no panel search. In the simulation, the capacity-grid panel beats it by 4\%, 8\% and 33\% for 50,
+200 and 500 genes, and on SG-NEx posterior variance is ahead. The capacity grid adds value where the read model is
+exact. On real reads it lost to posterior variance, and we did not find the reason. A study can therefore start from
+posterior variance and use the capacity grid only when it trusts its long-read model and plans a large panel.
+
+\paragraph{Gene weights decide the sign of the gain.} With equal weight per gene the gain is large. With expression
+weights, which favour deeply covered genes, it shrinks, and on real data it reverses. A study of isoform switches in lowly expressed regulators needs the first metric. A study that
+weights transcripts by abundance needs the second. The allocation results need only
+convex, nonincreasing gene risks, so they hold for any fixed positive gene weights, and a study can design its panel
+for the metric it will report. We report both.
+
+\paragraph{Fixed depth against adaptive stopping.} The stopping rule behaves as the theory says, but a well-chosen fixed depth does almost as well
+when the oracle stop is large (200 reads per panel gene or more). Under capture, the main practical message of the
+stopping theory is structural: a run stops on a share-weighted mean, and a gene can only leave at the next panel.
+
+\paragraph{Relation to prior work.} IQSeq~\citep{du2012iqseq} compared read-technology mixes one gene at a time. miniQuant~\citep{li2025miniquant} and Zhang et al.~\citep{zhang2026condition}
+bound the error of short-read deconvolution by a condition number. The value of the
+first long read scales as $K^4$ over depth squared, with explicit slack, so K enters the value but does not decide it.
+BOSS-RUNS~\citep{weilguny2023bossruns} accepts DNA reads by expected benefit per unit time. Our accept rule for adaptive
+sampling has the same ratio form, with the isoform value in place of the genotype benefit.
+
+\paragraph{Future work.} A capture experiment with a value panel and a K panel on the same library would measure the
+gain without a truth built from long reads of the same protocol. Spike-ins with more isoforms per gene than the
+sequins would test the long-read bias that our SG-NEx truth cannot show. On the theory side, the large-sample equality
+of the Bayes risk and the Fisher form and a loss bound for the one-step Bayes rule remain open.
+
+\subsection{Limitations}\label{sec:limits}
+
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=3pt]
+\item \emph{Simulated truth and reads.} One replicate of one cell line sets usage, expression and depth. Reads follow
+the estimator's own class model, with no mapping errors or unannotated isoforms. Part of the gain comes from 148 genes
+with one dominant isoform, so it depends on this truth.
+\item \emph{Design data.} Independent short reads for the design lower the gain by 1 to 4 points. A design from a
+second replicate or from a 10\% pilot of the short reads lowers it more.
+\item \emph{Long-read truth.} On SG-NEx, truth and test reads share one read model, so a long-read bias would count as
+gain. Only the sequins check this, and weakly. The truth replicates disagree by about as much as the gain per shallow
+gene.
+\item \emph{SG-NEx design.} There is no capture model. The universe holds only genes with enough reads, which favours
+no panel. The read pool cannot fill most panels at the largest budget. Multi-mapping short reads count once, and
+only the first read of each Illumina pair is used. Six configurations from three lines give
+intervals with five degrees of freedom.
+\item \emph{Theory and search.} Four statements are open. The capacity-grid search with a limit on panel genes has no
+proved approximation factor, and the stopping replay assumes a known, fixed price and fixed panels.
+\end{itemize}
+Supplementary Section~\ref{supp-sec:limits} gives each limitation in full, with its numbers.
+
+\section{Methods}\label{sec:methods}
+
+Every policy uses the same joint maximum a posteriori estimate of usage from short- and long-read class counts,
+computed by EM~\citep{dempster1977em} with SQUAREM acceleration~\citep{varadhan2008squarem} and a Dirichlet prior of
+excess 0.05 per isoform. Short-read matrices use miniQuant regions at read length 150, and long-read matrices are
+truncation-aware. The error of a gene is the squared error of its usage, averaged with equal weight, within depth
+thirds, or with expression weights, and intervals are paired across replicates. SG-NEx gene models are Ensembl 91 plus
+the 69 sequin genes of the SG-NEx spike-in annotation. Supplementary Section~\ref{supp-sec:methods} gives the class
+matrices, the panel search, the simulation, the SG-NEx processing and the stopping replay. One script builds each
+figure from result tables in the repository, which also lists the source of every number in the text.
+
+\section*{Statements}
+
+\paragraph{Use of AI.} AI was used for literature search, language editing and checking for errors. AI was used to write code.
+
+\paragraph{Data availability.} SG-NEx reads, alignments, annotations and spike-in data are openly
+available in the public SG-NEx bucket (\url{https://sg-nex-data.s3.amazonaws.com})~\citep{chen2025sgnex}. GENCODE v50 comes from the GENCODE project~\citep{mudge2025gencode}. Each input
+file is listed with its URL, size and checksum in the repository.
+
+\paragraph{Code availability.} Code, derived result tables and figure scripts are available at \repourl.
+
+\paragraph{Competing interests.} The author declares no competing interests.
+
+\paragraph{Funding.} \fundingstatement
+
+\ifdefined\JBCBlayout\bibliographystyle{ws-jbcb}\else\bibliographystyle{unsrtnat}\fi
+\bibliography{refs}
+
+\end{document}
