@@ -1,14 +1,17 @@
 # Value of information for targeted long-read RNA sequencing
 
-Code, derivations, result tables and manuscript sources for the paper "Ranking genes for targeted long-read panels by value of information and by the K-value".
+Code, derivations, result tables and manuscript sources for the paper "Ranking genes for targeted long-read isoform quantification by value of information and by the K-value".
 
 Author: Md Taksir Hasan Majumder, Department of Genetics, University of North Carolina at Chapel Hill (taksir@cs.unc.edu).
 
 ## What the paper does
 
-Targeted long-read RNA sequencing spends a fixed budget on a gene panel, but no method says which genes to cover alongside short reads. The miniQuant K-value ranks genes by annotation structure and ignores abundance and depth. The paper defines a long read's value as the expected drop in posterior variance, proves bounds relating it to K, depth and abundance, and casts capture-panel choice as knapsack problems.
-
-On 35,205 GENCODE genes, K and a structure-only value ranking correlate at Spearman 0.911 but share only 6 of their top 100 genes. In simulation, value panels cut the squared usage error by 22.2% to 75.1% with equal weight per gene (10% to 49% with a second-replicate design, 2.3% to 22.2% with expression weights) against a K panel with an expression filter, which is worse than no panel. The gain sits in genes with few short reads. On SG-NEx data, against a long-read truth, the value panel beats the K panel, posterior-variance ranking does better, and expression weights reverse the order. For 200- or 500-gene panels at moderate depth, a stopping rule comes within 0.4% of the oracle's Fisher-form loss, and a fixed depth does about as well when the oracle stop is large.
+We compare gene selection policies under a cap on targets and a shared read budget for isoform quantification.
+In the main simulation, the grid search reduced equal-gene squared error by 17.3% to 70.0% relative to top K.
+It beat depth ranking with same-sample design, but depth ranking won at caps of 200 and 500 when K562 Rep4 supplied the design.
+On SG-NEx, short-read variance improved agreement with a pooled long-read reference more than the grid search did.
+Matching the number of targets narrowed the gap. When scoring the same panels by expression, both K policies
+outperformed the variance ranking and grid. The replay used existing reads and did not measure physical capture.
 
 ## Folder layout
 
@@ -67,10 +70,11 @@ python3 -m voilr.rankings run --annotation gencode.v50.annotation.gtf.gz --cache
 python3 -m voilr.rankings run --annotation Homo_sapiens.GRCh38.91.gtf --cache WORK/ens91_genes.pkl --work WORK/ens91 \
     --expr WORK/k562_salmon_sr.csv --sample GIS_K562_Illumina_Rep3-Run1
 python3 -m voilr.analyze --gencode WORK/gencode --ens91 WORK/ens91 --mq-xlsx MOESM3.xlsx \
-    --mq-k gencode_v50_kvalues_gene.tsv.gz --mq-k-ens ensembl91_kvalues_gene.tsv.gz --out results/rankings
+    --mq-k results/rankings/miniquant_code/gencode_v50_kvalues_gene.tsv.gz \
+    --mq-k-ens results/rankings/miniquant_code/ensembl91_kvalues_gene.tsv.gz --out results/rankings
 ```
 
-`k562_salmon_sr.csv` has the columns `tx_name, gene_name, estimates, runname, ntotal` of method `salmon_sr` for cell line K562, taken from the SG-NEx table `combinedExpressionDataTranscript_19June2023.rds`. The two K tables (`gencode_v50_kvalues_gene.tsv.gz`, `ensembl91_kvalues_gene.tsv.gz`) are in `results/rankings/miniquant_code/`. Details and caveats: `results/rankings/summary.md`.
+`k562_salmon_sr.csv` has the columns `tx_name, gene_name, estimates, runname, ntotal` of method `salmon_sr` for cell line K562, taken from the SG-NEx table `combinedExpressionDataTranscript_19June2023.rds`. The two K tables are in `results/rankings/miniquant_code/`. The script stops with an error when a named input file is missing, because a missing K table would change the K ranking. Reading the miniQuant spreadsheet needs `openpyxl` (in `env/requirements.txt`). Details and caveats: `results/rankings/summary.md`.
 
 ### Simulation at equal budget
 
@@ -80,7 +84,10 @@ python3 -m voilr.analyze --gencode WORK/gencode --ens91 WORK/ens91 --mq-xlsx MOE
 bash sim/run_all.sh WORKDIR
 ```
 
-The settings are in `sim/config.json` (40 replicates for the main run, 16 for each variant). Each replicate is one shard, so the run can be stopped and continued. The script writes the tables into `results/sim/`. Summary and caveats: `results/sim/summary.md`.
+The settings are in `sim/config.json` (40 replicates for the main run, 16 for each variant). Each replicate is one shard, so the run can be stopped and continued. The script writes the tables into `results/sim/`, including the tables of the fewest-short-reads and matched-size baselines (`results/sim/added/`, from `sim/added_tables.py`) and the diagnostics of the Fisher form at the true usage (`sim/diag_oracle.py`, `sim/diag_oracle_prior.py`). Summary and caveats: `results/sim/summary.md`.
+
+The two added baselines are the last two policies in the main, pilot10, design_rep4 and design_indep lists in `sim/config.json`. Run each simulation variant in a fresh output directory.
+Existing shards are skipped. A subset run cannot add arms to a previously written shard.
 
 ### SG-NEx experiment
 
@@ -90,13 +97,21 @@ for LINE in Hct116 MCF7 K562; do bash sgnex/rebuild.sh $LINE; done
 for N in 0 1 2 3 4 5; do        # the six test configurations of sgnex/experiment.json
   python3 -m sgnex.experiment prep --test $N
   python3 -m sgnex.experiment run --test $N
+  python3 -m sgnex.experiment run --test $N --only lowdepth,invvar_gridsize --tag added
+  for V in design_alt ff_est01 ff_est03 ot80; do
+    python3 -m sgnex.experiment run --test $N --variant $V
+  done
 done
 python3 -m sgnex.analyze
+for V in design_alt ff_est01 ff_est03 ot80; do python3 -m sgnex.analyze --variant $V; done
 python3 -m sgnex.summarize
+python3 -m sgnex.added_tables
 python3 -m sgnex.figures
 ```
 
-`sgnex/rebuild.sh` downloads and checks the annotation inputs, builds the gene models and class matrices, downloads each BAM file in turn, reduces it to class counts and deletes it. `sgnex/README.md` explains the inputs, in particular the sequin annotation. Set `SGNEX_OUT=DIR` to write the tables somewhere other than `results/sgnex/`. Settings: `sgnex/config.json` and `sgnex/experiment.json`. Summary and caveats: `results/sgnex/summary.md`.
+The variants are defined in `sgnex/experiment.json`: `design_alt` designs the panel from another Illumina replicate, `ff_est01` and `ff_est03` give the estimator and the design a full-length share of 0.1 or 0.3, and `ot80` sends 20% of the reads off target. `sgnex.summarize` reads the tables of all four variants. `sgnex.added_tables` writes the tables of the two added baselines and the per-cell-line view into `results/sgnex/added/`.
+
+`sgnex/rebuild.sh` downloads and checks the annotation inputs, builds the gene models and class matrices, downloads each BAM file in turn, reduces it to class counts and deletes it. `sgnex/README.md` explains the inputs, in particular the sequin annotation. Set `SGNEX_OUT=DIR` to write the tables somewhere other than `results/sgnex/`; `sgnex.analyze`, `sgnex.summarize`, `sgnex.added_tables` and `sgnex.figures` all use it. `sgnex.added_tables` also reads the main-run tables `policy_runs.tsv.gz` and `panel_fed.tsv` from the same output directory. Settings: `sgnex/config.json` and `sgnex/experiment.json`. Summary and caveats: `results/sgnex/summary.md`.
 
 ### Stopping-rule replay
 
@@ -118,6 +133,8 @@ Each figure of the paper has one script in `paper/figures/` and reads only files
 
 ### Paper and supplement
 
+From the repository root, regenerate the included LaTeX tables with `python3 paper/tools/make_supp_tables.py`. Compile the supplement first and keep its auxiliary file for cross-references.
+
 ```
 cd paper
 latexmk -pdf supplement.tex
@@ -134,7 +151,7 @@ Build the supplement first: `main.tex` takes its cross-references to the supplem
 python3 paper/tools/check_numbers.py
 ```
 
-`paper/numbers.tsv` lists every number printed in `main.tex` and `supplement.tex` with the result file and the row or column it comes from. The script recomputes the numbers from the files in `results/` (or finds them in the named summary file), writes the table again and reports the claims that do not match. `paper/refs_verified.tsv` records for each reference the PubMed or DOI record it was checked against and the date. `python3 paper/tools/verify_refs.py` repeats that check online and needs network access.
+`paper/numbers.tsv` lists selected numerical checks for `main.tex` and `supplement.tex` with the result file and the row or column it comes from. The script recomputes the numbers from the files in `results/` (or finds them in the named summary file), writes the table again and reports the claims that do not match. `paper/refs_verified.tsv` records for each reference the PubMed or DOI record it was checked against and the date. `python3 paper/tools/verify_refs.py` repeats that check online and needs network access.
 
 ## Statements and proof status
 
@@ -146,8 +163,8 @@ The code in this repository is under the MIT licence (`LICENSE`). This covers th
 
 ## How to cite
 
-Md Taksir Hasan Majumder. Ranking genes for targeted long-read panels by value of information and by the K-value.
+Md Taksir Hasan Majumder. Ranking genes for targeted long-read isoform quantification by value of information and by the K-value.
 
 ## Use of AI
 
-AI was used for literature search, language editing and checking for errors. AI was used to write code.
+The author used AI tools for literature searching, language editing, error checking and code writing.

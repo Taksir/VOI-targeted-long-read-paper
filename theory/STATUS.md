@@ -1,5 +1,7 @@
 # Theory status
 
+Update 2026-12-11: S2.8 refuted also for B = I, S2.6 not proved in either direction (the S2.4 'lower half' remark was wrong), S2.4 does not cover the estimator prior alpha = 1.05, S3.8b proof replaced, S4.5b proved. Check script: `tests/theory/exact_examples.py`.
+
 Updated 2026-12-10 (stopping rule added). PDF: `theory/main.pdf`. Own numerical checks: `theory/checks/run_checks.py`
 (34 of 34 pass, output in `results/theory_checks/`) and `theory/checks/stopping_checks.py` (stopping rule, 32 checks,
 `results/theory_checks/stopping_*.tsv`). Independent check: the numerical checks (S1 to S4) and numerical-check round 2 (S5; its findings are fixed, see item 9 below). Printable counterexamples for refuted claims: `theory/checks/counterexamples.py`.
@@ -16,9 +18,9 @@ Updated 2026-12-10 (stopping rule added). PDF: `theory/main.pdf`. Own numerical 
 | S2.3 Fisher form <= expected observed-update risk | PROVED | 02_voi.tex | |
 | S2.4 van Trees lower bound on the Bayes risk | PROVED | 02_voi.tex | needs a prior that vanishes on the boundary |
 | S2.5 Bayes risk nonincreasing; Dirichlet closed form | PROVED | 02_voi.tex | |
-| S2.6 Bayes risk ~ Fisher form as reads grow | OPEN | 02_voi.tex | BvM gives TV convergence; variance convergence (uniform integrability) not proved |
+| S2.6 Bayes risk ~ Fisher form as reads grow | NOT PROVED | 02_voi.tex | BvM gives TV convergence; variance convergence (uniform integrability) not proved |
 | S2.7 no pathwise diminishing returns | PROVED (refutes stronger claim) | 02_voi.tex | |
-| S2.8 discrete convexity under observed updates | REFUTED in general (S5 counterexample); OPEN for B = I | 02_voi.tex | fails at n = 0 even with W = I (8 of 20000 random class matrices; worst second difference about -9.00, relative -0.080, stable to 4 significant digits since cond(J0) = 132); reproduced by numerical-check round 2; no violation for B = I or the toy genes |
+| S2.8 discrete convexity under observed updates | REFUTED, also for B = I (2026-12-11 exact instance, second difference -4.669383) | 02_voi.tex | fails at n = 0 even with W = I (8 of 20000 random class matrices; worst second difference about -9.00, relative -0.080, stable to 4 significant digits since cond(J0) = 132); reproduced by numerical-check round 2; no violation for B = I or the toy genes |
 | S3.1 Loewner sandwich with p_min, p_max | PROVED | 03_kvalue_link.tex | |
 | S3.2 tangent singular value vs sigma_T(A) | PROVED | 03_kvalue_link.tex | needs sigma_T^2 S < T |
 | S3.3 worst-direction variance vs K, depth, abundance | PROVED | 03_kvalue_link.tex | conjectured formula: upper side right, lower side needs 1/c_A^2 |
@@ -27,13 +29,13 @@ Updated 2026-12-10 (stopping rule added). PDF: `theory/main.pdf`. Own numerical 
 | S3.6 pairwise agreement and disagreement conditions | PROVED | 03_kvalue_link.tex | |
 | S3.7 three divergence families (depth, truncation, rank) | PROVED | 03_kvalue_link.tex | (b) shown by exact computation on toy genes |
 | S3.8a scalar rule n1/n2 vs (K1/K2)^2 | PROVED (scalar model) | 03_kvalue_link.tex | |
-| S3.8b same rule for matrices | REFUTED | 03_kvalue_link.tex | |
+| S3.8b same rule for matrices | REFUTED | 03_kvalue_link.tex | proof replaced 2026-12-11: genes A/B with equal n_S and I_L (the alt5/alt3 pair did not meet the premise) |
 | S4.1 water-filling (KKT) | PROVED | 04_allocation.tex | |
 | S4.2 integer reads: greedy optimal for unit costs; rounding bound | PROVED | 04_allocation.tex | |
 | S4.3 panel = max over capacities of knapsacks | PROVED | 04_allocation.tex | |
 | S4.4 panel gain not monotone, not sub- or supermodular | PROVED (counterexamples) | 04_allocation.tex | |
 | S4.5a NP-hard for two-piece linear convex risks | PROVED | 04_allocation.tex | Subset Sum reference to verify at writing |
-| S4.5b complexity for the Fisher family | OPEN | 04_allocation.tex | |
+| S4.5b complexity for the Fisher family | PROVED (weakly NP-hard, scalar Fisher form; 2026-12-11) | 04_allocation.tex | Subset Sum reduction, exact check on 6,469 instances |
 | S4.6 (1-eps)/(1+delta) scheme, 1/(2(1+delta)) ratio rule, pseudo-poly DP | PROVED | 04_allocation.tex | knapsack FPTAS reference to verify at writing |
 | S4.7a threshold rule for the relaxation | PROVED | 04_allocation.tex | |
 | S4.7b threshold structure of the exact panel | REFUTED | 04_allocation.tex | |

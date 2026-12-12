@@ -18,6 +18,7 @@ Policies
   expr         k largest molecule share
   invvar       k largest current Fisher-form risk tr(J0^-1) (posterior variance of the short-read fit, Laplace form)
   voi_first    k largest exact one-read value Delta_1 (S2.1), expression aware
+  lowdepth     k genes with the fewest short reads at design time (design.extra["nS"]); added 2026-12-11
   voi_capacity capacity-grid panel on the Fisher-form gain (S4.3, S4.6); the main value-of-information policy
   oracle       the same algorithm as voi_capacity, handed a Design built from the true usage and depth
   free_allocation   reference only: water-filling over genes (S4.1), no capture constraint
@@ -116,6 +117,12 @@ def pol_voi_first(d, k):
     return _topk(d.delta1, k)
 
 
+def pol_lowdepth(d, k):
+    """k genes with the fewest short reads at design time (ties: lower index). Needs d.extra["nS"].
+    A baseline with no read model: it asks whether depth alone explains the gain of the value panels."""
+    return _topk(-np.asarray(d.extra["nS"], float), k)
+
+
 def panel_gain(d, S, B_on):
     """Fisher-form gain G(S) = sum_{g in S} [R_g(0) - R_g(B_on w_g / W(S))] (S4.3)."""
     S = np.asarray(S, int)
@@ -143,7 +150,8 @@ def _scan(order, w, cap, k):
 
 
 def _polish(d, S, k, B_on, max_iter=60):
-    """Local search on the exact gain: remove, add, or swap one gene while the gain improves."""
+    """Local search on the exact gain. Each step takes the best improving deletion first, otherwise the
+    best improving addition, and repeats while the gain improves (at most max_iter steps). There is no swap move."""
     S = list(map(int, S))
     inS = np.zeros(d.G, bool)
     inS[S] = True

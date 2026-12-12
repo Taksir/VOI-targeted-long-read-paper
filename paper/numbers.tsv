@@ -1,13 +1,14 @@
 id	section	printed	meaning	source_file	source_row_or_column	check	result
+gsign	supplement (moved from 7)	the value panel beats K, K with the filter and no panel in all six configurations	wins = 6 of 6 tests for each of the three pairs	results/sgnex/added/paired.tsv	across_tests, voi_capacity vs K, K_expr50, none, 500/5000, gain_sq_all: wins	auto	match
 r1	abstract, 5	35,205	GENCODE v50 genes with K and value	results/rankings/agreement.tsv	gencode50_multi_isoform: n_genes	auto	match
 r2	abstract, 5	0.911	Spearman K vs structure-only value	results/rankings/agreement.tsv	gencode50_multi_isoform: spearman	auto	match
-r3	abstract, 5	share only 6 of their top 100	top-100 overlap	results/rankings/agreement.tsv	top100_overlap	auto	match
+r3	abstract, 5	shared only 6 of their top 100	top-100 overlap	results/rankings/agreement.tsv	top100_overlap	auto	match
 r4	5	(0.3 expected by chance)	chance overlap top 100	results/rankings/agreement.tsv	top100_expected_random	auto	match
 r5	5	107 of their top 500	top-500 overlap	results/rankings/agreement.tsv	top500_overlap	auto	match
 r6	5	(7.1)	chance overlap top 500	results/rankings/agreement.tsv	top500_expected_random	auto	match
 r7	5	762 of their top 2000	top-2000 overlap	results/rankings/agreement.tsv	top2000_overlap	auto	match
 r8	5	(113.6)	chance overlap top 2000	results/rankings/agreement.tsv	top2000_expected_random	auto	match
-r9	5	0.958	Spearman code K vs our region K	results/rankings/agreement.tsv	gencode50_K_versions: spearman	auto	match
+r9	supplement (moved from 5)	0.958	Spearman code K vs our region K	results/rankings/agreement.tsv	gencode50_K_versions: spearman	auto	match
 r10	5	12,498	expressed K562 genes	results/rankings/agreement.tsv	ensembl91_expressed_k562_rep3: n_genes	auto	match
 r11	5	0.783	Spearman K vs structure-only value, expressed	results/rankings/agreement.tsv	K vs voi_structure: spearman	auto	match
 r12	5	0.206	Spearman K vs expression-aware value	results/rankings/agreement.tsv	K vs voi_first_read_expr: spearman	auto	match
@@ -16,23 +17,23 @@ r14	5	0.115	Spearman K vs capture index (100 reads)	results/rankings/agreement.t
 r15	5	1,819	genes diverging by >=0.25	results/rankings/regimes.tsv	threshold 0.25: n_diverging	auto	match
 r16	5	(5.2\%)	share diverging	results/rankings/regimes.tsv	share_diverging	auto	match
 r17	5	578 (32\%)	diverging and rank deficient	results/rankings/regimes.tsv	diverging_rank_deficient	auto	match
-r18	5	170 (9\%)	diverging and truncation sensitive	results/rankings/regimes.tsv	diverging_full_rank_trunc_sensitive	auto	match
+r18	supplement (moved from 5)	170 (9\%)	diverging and truncation sensitive	results/rankings/regimes.tsv	diverging_full_rank_trunc_sensitive	auto	match
 r19	5	rank deficient for 4,514 (12.8\%)	rank-deficient genes, our matrix	results/rankings/summary.md	Rank deficiency; counts.tsv g_rankdef_all	text	in source
 r19b	5	Among all 35,215 genes	GENCODE v50 genes with two or more transcripts	results/rankings/summary.md	What was computed, Annotation, main	text	in source
 r9b	supplement (moved from 5)	value is 0.942	Spearman Note-2 K vs structure-only value	results/rankings/agreement.tsv	gencode50_note2_K: spearman	auto	match
 r9c	5	share 6 of their top 100	top-100 overlap, Note-2 K	results/rankings/agreement.tsv	gencode50_note2_K: top100_overlap	auto	match
 r9d	supplement (moved from 5)	142 of their top 500	top-500 overlap, Note-2 K	results/rankings/agreement.tsv	gencode50_note2_K: top500_overlap	auto	match
-r20	5	15.1\%	rank deficient in released code	results/rankings/summary.md	counts.tsv mq_rank_deficient_regular_inf	text	in source
+r20	supplement (moved from 5)	15.1\%	rank deficient in released code	results/rankings/summary.md	counts.tsv mq_rank_deficient_regular_inf	text	in source
 r21	5	0.60 to 0.86	Spearman within isoform-count strata	results/rankings/summary.md	agreement_by_isoform_count.tsv	text	in source
 r22	supplement (moved from 5)	662 to 4342	value ranks of the five largest-K genes	results/rankings/summary.md	gencode50_structure.tsv.gz rank_K, rank_voi_structure	text	in source
 r23	5	48.9\% and 52.9\%	share moving >=0.25, expression-aware and capture index	results/rankings/summary.md	regimes.tsv	text	in source
 r24	5	Only 526 of the 12,498	expressed genes in Fisher regime	results/rankings/summary.md	counts.tsv e_in_regime	text	in source
 r25	5	1000 short reads per gene and prior precision 1	structure-only value settings	results/rankings/summary.md	What was computed	text	in source
 r26	5	at least 100 bases	minimum long-read length	results/rankings/summary.md	What was computed	text	in source
-t1	2	1.001 over 278 cases	Fisher form vs Monte Carlo error inside regime	tests/theory/RESULTS.md	Summary, P1	text	in source
-t2	2	single cases reached 15	max ratio outside regime	tests/theory/RESULTS.md	Summary, P1	text	in source
-t2b	2	mean ratio was 1.02 over 442	mean ratio outside regime	tests/theory/RESULTS.md	Summary, P1	text	in source
-t3	3.2	1189 of 200000	violations of the lower bound without c_A^{-2}	tests/theory/RESULTS.md	Summary, P3	text	in source
+t1	supplement (moved from 2)	1.001 over 278 cases	Fisher form vs Monte Carlo error inside regime	tests/theory/RESULTS.md	Summary, P1	text	in source
+t2	supplement (moved from 2)	single cases reached 15	max ratio outside regime	tests/theory/RESULTS.md	Summary, P1	text	in source
+t2b	supplement (moved from 2)	mean ratio was 1.02 over 442	mean ratio outside regime	tests/theory/RESULTS.md	Summary, P1	text	in source
+t3	supplement (moved from 3.2)	1189 violations in 200000	violations of the lower bound without c_A^{-2}	tests/theory/RESULTS.md	Summary, P3	text	in source
 t4	3.2	6.6\times10^3	ratio of upper to lower K^4 bounds	tests/theory/RESULTS.md	Summary, P4b	text	in source
 t5	supplement (moved from 3.2)	K=8.19	toy gene combo K	theory/03_kvalue_link.tex	S3.4 examples (8.1928)	text	in source
 t6	supplement (moved from 3.2)	between 1.758 and 1.759	Delta(0) of combo over depths	theory/03_kvalue_link.tex	S3.4 examples	text	in source
@@ -44,11 +45,9 @@ t11	supplement (moved from 3.4)	29\% more	price of capture, factor 10	theory/05_
 t12	supplement (moved from 3.4)	the excess is 148\%	price of capture, factor 100	theory/05_stopping.tex	S5.3 consequences (iii): 2.482	text	in source
 s1	abstract, 6	22.2\%	min reduction vs K with filter, 9 settings	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, metric equal: min rel_reduction	auto	match
 s2	abstract, 6	75.1\%	max reduction vs K with filter, 9 settings	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, metric equal: max rel_reduction	auto	match
-s1r	abstract	(10\%	min reduction vs K with filter, design from Rep4, 9 settings	results/sim/design_rep4/paired.tsv	voi_capacity vs K_expr50, sq: min rel_reduction	auto	match
-s2r	abstract	to 49\% with a second-replicate	max reduction vs K with filter, design from Rep4, 9 settings	results/sim/design_rep4/paired.tsv	voi_capacity vs K_expr50, sq: max rel_reduction	auto	match
-s1e	abstract	design, 2.3\%	min expression-weighted reduction vs K with filter	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, metric exprw: min rel_reduction	auto	match
-s2e	abstract	to 22.2\% with expression weights)	max expression-weighted reduction vs K with filter	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, metric exprw: max rel_reduction	auto	match
-s_pilot	supplement (moved from limitations)	17\% (50 genes), 43\% to 46\% (200 genes) and 56\% to 71\% (500 genes)	pilot10 design, gain vs K with filter	results/sim/summary.md	Sensitivity, pilot10 bullet	text	in source
+s_pilot50	supplement (moved from S limitations)	15\% to 16\%	design from a 10% pilot, gain vs K with filter, 50 genes (min, max over 3 budgets)	results/sim/pilot10/paired.tsv	voi_capacity vs K_expr50, measure sq, panel 50	range	match
+s_pilot200	supplement (moved from S limitations)	38\% to 40\%	design from a 10% pilot, gain vs K with filter, 200 genes (min, max over 3 budgets)	results/sim/pilot10/paired.tsv	voi_capacity vs K_expr50, measure sq, panel 200	range	match
+s_pilot500	supplement (moved from S limitations)	48\% to 62\%	design from a 10% pilot, gain vs K with filter, 500 genes (min, max over 3 budgets)	results/sim/pilot10/paired.tsv	voi_capacity vs K_expr50, measure sq, panel 500	range	match
 tab_K_expr50_50_equal_rel_reduction	Table 1	22.2	All genes, vs K_expr50, 50 genes: rel_reduction	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric equal: rel_reduction	auto	match
 tab_K_expr50_50_equal_rel_lo	supplement (moved from Table 1)	21.4	All genes, vs K_expr50, 50 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric equal: rel_lo	auto	match
 tab_K_expr50_50_equal_rel_hi	supplement (moved from Table 1)	23.0	All genes, vs K_expr50, 50 genes: rel_hi	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric equal: rel_hi	auto	match
@@ -62,7 +61,7 @@ tab_K_expr50_50_depth2_rel_reduction	supplement (moved from Table 1)	$-1.4$	Deep
 tab_K_expr50_50_depth2_rel_lo	supplement (moved from Table 1)	$-2.2$	Deepest, vs K_expr50, 50 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric depth2: rel_lo	auto	match
 tab_K_expr50_50_depth2_rel_hi	supplement (moved from Table 1)	$-0.6$	Deepest, vs K_expr50, 50 genes: rel_hi	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric depth2: rel_hi	auto	match
 tab_K_expr50_50_exprw_rel_reduction	Table 1	3.7	Expression-weighted, vs K_expr50, 50 genes: rel_reduction	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric exprw: rel_reduction	auto	match
-tab_K_expr50_50_exprw_rel_lo	supplement (moved from Table 1)	3.1	Expression-weighted, vs K_expr50, 50 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric exprw: rel_lo	auto	match
+tab_K_expr50_50_exprw_rel_lo	Table 1	3.1	Expression-weighted, vs K_expr50, 50 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric exprw: rel_lo	auto	match
 tab_K_expr50_50_exprw_rel_hi	supplement (moved from Table 1)	4.4	Expression-weighted, vs K_expr50, 50 genes: rel_hi	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=50, B=108100, metric exprw: rel_hi	auto	match
 tab_K_expr50_200_equal_rel_reduction	Table 1	53.7	All genes, vs K_expr50, 200 genes: rel_reduction	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=200, B=108100, metric equal: rel_reduction	auto	match
 tab_K_expr50_200_equal_rel_lo	supplement (moved from Table 1)	52.6	All genes, vs K_expr50, 200 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs K_expr50, k=200, B=108100, metric equal: rel_lo	auto	match
@@ -122,7 +121,7 @@ tab_none_200_depth2_rel_reduction	supplement (moved from Table 1)	$-10.6$	Deepes
 tab_none_200_depth2_rel_lo	supplement (moved from Table 1)	$-12.1$	Deepest, vs none, 200 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=200, B=108100, metric depth2: rel_lo	auto	match
 tab_none_200_depth2_rel_hi	supplement (moved from Table 1)	$-9.0$	Deepest, vs none, 200 genes: rel_hi	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=200, B=108100, metric depth2: rel_hi	auto	match
 tab_none_200_exprw_rel_reduction	Table 1	5.2	Expression-weighted, vs none, 200 genes: rel_reduction	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=200, B=108100, metric exprw: rel_reduction	auto	match
-tab_none_200_exprw_rel_lo	Table 1	4.0	Expression-weighted, vs none, 200 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=200, B=108100, metric exprw: rel_lo	auto	match
+tab_none_200_exprw_rel_lo	supplement (moved from Table 1)	4.0	Expression-weighted, vs none, 200 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=200, B=108100, metric exprw: rel_lo	auto	match
 tab_none_200_exprw_rel_hi	Table 1	6.5	Expression-weighted, vs none, 200 genes: rel_hi	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=200, B=108100, metric exprw: rel_hi	auto	match
 tab_none_500_equal_rel_reduction	supplement (moved from Table 1)	71.8	All genes, vs none, 500 genes: rel_reduction	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=500, B=108100, metric equal: rel_reduction	auto	match
 tab_none_500_equal_rel_lo	supplement (moved from Table 1)	71.0	All genes, vs none, 500 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=500, B=108100, metric equal: rel_lo	auto	match
@@ -139,8 +138,8 @@ tab_none_500_depth2_rel_hi	supplement (moved from Table 1)	$-8.5$	Deepest, vs no
 tab_none_500_exprw_rel_reduction	supplement (moved from Table 1)	17.6	Expression-weighted, vs none, 500 genes: rel_reduction	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=500, B=108100, metric exprw: rel_reduction	auto	match
 tab_none_500_exprw_rel_lo	supplement (moved from Table 1)	16.5	Expression-weighted, vs none, 500 genes: rel_lo	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=500, B=108100, metric exprw: rel_lo	auto	match
 tab_none_500_exprw_rel_hi	supplement (moved from Table 1)	18.7	Expression-weighted, vs none, 500 genes: rel_hi	results/sim/main/paired_by_metric.tsv	voi_capacity vs none, k=500, B=108100, metric exprw: rel_hi	auto	match
-s3	6	19.01\times10^{-3}	no panel error, 540,500 reads	results/sim/main/scenarios.tsv	none, 540500, sq: mean_all	auto	match
-s4	6	20.05\times10^{-3}	value panel error, 50 genes, 540,500 reads	results/sim/main/scenarios.tsv	voi_capacity, 50, 540500, sq: mean_all	auto	match
+s3	supplement (moved from 6)	19.01\times10^{-3}	no panel error, 540,500 reads	results/sim/main/scenarios.tsv	none, 540500, sq: mean_all	auto	match
+s4	supplement (moved from 6)	20.05\times10^{-3}	value panel error, 50 genes, 540,500 reads	results/sim/main/scenarios.tsv	voi_capacity, 50, 540500, sq: mean_all	auto	match
 s5	6	2,162	genes in the simulation universe	results/sim/summary.md	What was simulated	text	in source
 s6	6	1,904	stratified genes	results/sim/summary.md	What was simulated	text	in source
 s7	6	45	strata	results/sim/summary.md	What was simulated	text	in source
@@ -154,28 +153,28 @@ s14	6	95\% to 101\%	share of reduction vs K with filter in shallowest third	resu
 s15	6	4\% to 27\% worse	deepest third vs no panel	results/sim/summary.md	Three versions; paired_by_metric.tsv	text	in source
 s16	6	falls to 2\% to 22\%	expression-weighted vs K with filter	results/sim/summary.md	Three versions	text	in source
 s17	6	from 23\% worse to 18\% better	expression-weighted vs no panel	results/sim/summary.md	Three versions	text	in source
-s18	6	median of 26 short reads and 5 isoforms	value panel composition	results/sim/summary.md	Where the gain comes from; panels.tsv	text	in source
-s19	6	731 short reads and 17 isoforms	K-filter panel composition	results/sim/summary.md	Where the gain comes from; panels.tsv	text	in source
+s18	supplement (moved from 6)	median of 26 short reads and 5 isoforms	value panel composition	results/sim/summary.md	Where the gain comes from; panels.tsv	text	in source
+s19	supplement (moved from 6)	731 short reads and 17 isoforms	K-filter panel composition	results/sim/summary.md	Where the gain comes from; panels.tsv	text	in source
 s20	6	share 0.1\% of their genes	panel overlap	results/sim/summary.md	Where the gain comes from; panels.tsv	text	in source
-s21	6	0.1735	short-read-only error of value panel genes	results/sim/summary.md	panel_gene_gain.tsv	text	in source
-s22	6	0.0033	error with long reads, value panel genes	results/sim/summary.md	panel_gene_gain.tsv	text	in source
-s23	6	0.0057 to 0.0026	K-filter panel genes errors	results/sim/summary.md	panel_gene_gain.tsv	text	in source
-s24	6	15\% of the reduction	rank-deficient share of reduction	results/sim/summary.md	gain_by_stratum.tsv	text	in source
+s21	supplement (moved from 6)	0.1735	short-read-only error of value panel genes	results/sim/summary.md	panel_gene_gain.tsv	text	in source
+s22	supplement (moved from 6)	0.0033	error with long reads, value panel genes	results/sim/summary.md	panel_gene_gain.tsv	text	in source
+s23	supplement (moved from 6)	0.0057 to 0.0026	K-filter panel genes errors	results/sim/summary.md	panel_gene_gain.tsv	text	in source
+s24	supplement (moved from 6)	15\% of the reduction	rank-deficient share of reduction	results/sim/summary.md	gain_by_stratum.tsv	text	in source
 s25	6	4\%, 8\% and 33\%	value vs posterior variance at 108,100	results/sim/summary.md	Table 4; paired.tsv	text	in source
 s26	supplement (moved from 6)	mean of 1.0000 and a minimum of 0.9995	capacity grid vs brute force	results/sim/summary.md	cardinality_check.tsv	text	in source
 s27	supplement (moved from 6)	minimum of 0.860	forward greedy vs brute force	results/sim/summary.md	cardinality_check.tsv	text	in source
-s28	6	at most 4.1 points	sensitivity range	results/sim/summary.md	Sensitivity	text	in source
+s28	supplement (moved from 6)	at most 4.1 points	sensitivity range	results/sim/summary.md	Sensitivity	text	in source
 s29	supplement (moved from 6)	falls to 10\% for 50 genes, 25\% to 28\% for 200 genes and 31\% to 49\% for 500 genes	design from Rep4	results/sim/summary.md	Sensitivity, design_rep4/paired.tsv	text	in source
 s30	supplement (moved from 6)	21\% worse	design_rep4, 50 genes, 540,500 reads, vs no panel	results/sim/summary.md	Sensitivity	text	in source
 s31	supplement (moved from 6)	(113 genes)	genes inside regime	results/sim/summary.md	Model values of ranking against simulation	text	in source
 s32	supplement (moved from 6)	0.99, and the Spearman correlation is 0.97	inside regime ratio and Spearman	results/sim/summary.md	model_check_summary.tsv	text	in source
 s33	supplement (moved from 6)	(2,049 genes)	genes outside regime	results/sim/summary.md	model_check_summary.tsv	text	in source
-s34	6	(Spearman 0.80)	outside regime Spearman	results/sim/summary.md	model_check_summary.tsv	text	in source
+s34	supplement (moved from 6)	(Spearman 0.80)	outside regime Spearman	results/sim/summary.md	model_check_summary.tsv	text	in source
 s35	supplement (moved from 6)	total ratio of 1.81	outside regime total ratio	results/sim/summary.md	model_check_summary.tsv	text	in source
 s36	supplement (moved from 6)	Of 59 genes	large simulated, tiny predicted	results/sim/summary.md	model_check_summary.tsv	text	in source
 s37	supplement (moved from 6)	58 have one dominant isoform	dominant-isoform genes among them	results/sim/summary.md	model_check_summary.tsv	text	in source
 s38	supplement (moved from 6)	median top-isoform usage is 0.58	truth concentration	results/sim/summary.md	Limits	text	in source
-s39	6	148 genes	dominant-isoform genes	results/sim/summary.md	Limits	text	in source
+s39	supplement (moved from 6)	148 genes	dominant-isoform genes	results/sim/summary.md	Limits	text	in source
 s40	supplement (moved from 6)	within 0.1 points	bootstrap check	results/sim/summary.md	Key number; bootstrap_check.tsv	text	in source
 s41	supplement (moved from 6)	0.005 or 0.5 instead of 0.05	prior excess values	results/sim/summary.md	prior check	text	in source
 g1	7	6.82\times10^{-3}	value capacity gain, 500 genes, 5,000 reads	results/sgnex/headline.tsv	k=500, B=5000, voi_capacity: gain_sq_all	auto	match
@@ -188,35 +187,31 @@ g5_K_expr50	7	4.55\times10^{-3}	expression-weighted gain K_expr50	results/sgnex/
 g5_expr	7	4.59\times10^{-3}	expression-weighted gain expr	results/sgnex/headline.tsv	expr: gain_sq_wexpr	auto	match
 g5_voi_capacity	7	1.58\times10^{-3}	expression-weighted gain voi_capacity	results/sgnex/headline.tsv	voi_capacity: gain_sq_wexpr	auto	match
 g6	7	4.83\times10^{-3}	paired difference value vs K filter	results/sgnex/paired_vs.tsv	across_tests, voi_capacity vs K_expr50, 500, 5000: diff	auto	match
-g7	7	4.03	lower 95% bound	results/sgnex/paired_vs.tsv	lo	auto	match
-g8	7	5.63\times10^{-3}	upper 95% bound	results/sgnex/paired_vs.tsv	hi	auto	match
 g9	7	-2.79\times10^{-3}	capacity grid minus posterior variance	results/sgnex/paired_vs.tsv	across_tests, voi_capacity vs invvar: diff	auto	match
-g10	7	-4.72	lower bound	results/sgnex/paired_vs.tsv	lo	auto	match
-g11	7	-0.86\times10^{-3}	upper bound	results/sgnex/paired_vs.tsv	hi	auto	match
 g12	7	positive in every configuration	sign in all six tests	results/sgnex/paired_vs.tsv	test0..test5 diff > 0	auto	match
 g_gap	7	0.237 to 0.305	short-read-only vs long-read truth, six configurations	results/sgnex/summary.md	How good is the truth; truth_quality.tsv short_vs_truth	text	in source
 g_gap2	supplement (moved from limitations)	0.24 to 0.30 per gene	same, rounded	results/sgnex/summary.md	How good is the truth	text	in source
 g_gap3	supplement (moved from limitations)	(0.009 to 0.066)	truth half vs half, rounded	results/sgnex/summary.md	How good is the truth	text	in source
 g_sim	7	against 0.029 in the simulation	simulation short-read-only error	results/sgnex/summary.md	How good is the truth (quotes results/sim/summary.md)	text	in source
 g_fed1	7	only 70 to 230 genes	capacity-grid panel genes, k=500, 5,000 reads	results/sgnex/summary.md	How many genes a panel feeds; panel_fed.tsv	text	in source
-g_fed2	7	496 to 500 genes receive reads	posterior variance and first-read value	results/sgnex/summary.md	How many genes a panel feeds; panel_fed.tsv	text	in source
+g_fed2	7	496 to 500 genes receive reads	rounded configuration means for variance and first-read value	results/sgnex/summary.md	How many genes a panel feeds; panel_fed.tsv	text	in source
 g_fed3	supplement (moved from 7)	22 to 71 reads per panel gene, against about 10	reads per panel gene	results/sgnex/summary.md	How many genes a panel feeds	text	in source
-g_fed4	7	as few genes (78 to 222)	Fisher-at-truth panel genes	results/sgnex/summary.md	How many genes a panel feeds	text	in source
-g_or	7	$9.96\times10^{-3}$	Fisher-at-truth gain, 500 genes, 5,000 reads	results/sgnex/summary.md	Key numbers; headline.tsv	text	in source
+g_fed4	supplement (moved from 7)	as few genes (78 to 222)	Fisher-at-truth panel genes	results/sgnex/summary.md	How many genes a panel feeds	text	in source
+g_or	supplement (moved from 7)	$9.96\times10^{-3}$	Fisher-at-truth gain, 500 genes, 5,000 reads	results/sgnex/summary.md	Key numbers; headline.tsv	text	in source
 g_seq	methods	69 sequin genes	sequin genes in the annotation	sgnex/README.md	Gene models	text	in source
 g_seq2	supplement (moved from methods)	22,206 genes	gene models	sgnex/README.md	Gene models	text	in source
 g_univ	supplement (moved from limitations)	1\% to 34\%	panel share of SG-NEx universe	results/sgnex/summary.md	Limits 6	text	in source
 g_cap	supplement (moved from limitations)	30,000 reads, no panel already beats K with the filter	no panel vs K+filter, 500 genes	results/sgnex/summary.md	Limits 1	text	in source
 g_cap2	supplement (moved from limitations)	at 100,000 reads it beats panels of 50 and 200 genes	no panel vs small panels	results/sgnex/summary.md	Limits 1	text	in source
 g13	7	1,468 to 4,788 genes	universe sizes	results/sgnex/summary.md	Data and design; configs.tsv	text	in source
-g14	7	with 20 draws per cell	draws per cell	results/sgnex/summary.md	Data and design	text	in source
-g15	7	this is 1.9\%	reduction of whole MSE	results/sgnex/summary.md	Key numbers; headline.tsv sq_all	text	in source
+g14	7	with 20 draws per setting	draws per cell	results/sgnex/summary.md	Data and design	text	in source
+g15	7	over K with the filter is 1.9\%	reduction of whole MSE	results/sgnex/summary.md	Key numbers; headline.tsv sq_all	text	in source
 g16	7	holds 87\% of the value panel's gain, against 10\%	share in shallowest third	results/sgnex/summary.md	Where the gain comes from; strata_across_tests.tsv	text	in source
 g17	supplement (moved from 7)	per-configuration median short-read count of the panel genes is 707 for value panels, 2,963 for K and 4,909	mean over six configurations of per-configuration panel medians	results/sgnex/summary.md	Where the gain comes from; panel_profile.tsv	text	in source
 g18	7	0.0086 to 0.0659	truth half vs half	results/sgnex/summary.md	How good is the truth; truth_quality.tsv	text	in source
-g19	7	0.019, 0.027 and 0.028	truth half vs half by third	results/sgnex/summary.md	truth_quality.tsv	text	in source
-g20	7	about 0.018 per gene	value gain in shallowest third	results/sgnex/summary.md	How good is the truth (lowest-third gain 0.018)	text	in source
-g21	7	15 to 23 genes per sample	sequin genes	results/sgnex/summary.md	truth_quality.tsv	text	in source
+g19	supplement (moved from 7)	0.019, 0.027 and 0.028	truth half vs half by third	results/sgnex/summary.md	truth_quality.tsv	text	in source
+g20	supplement (moved from 7)	about 0.018 per gene	value gain in shallowest third	results/sgnex/summary.md	How good is the truth (lowest-third gain 0.018)	text	in source
+g21	supplement (moved from 7)	15 to 23 genes per sample	sequin genes	results/sgnex/summary.md	truth_quality.tsv	text	in source
 g22	7	0.034 to 0.054	pooled truth vs sequin mix	results/sgnex/summary.md	truth_quality.tsv	text	in source
 g23	7	0.066 to 0.075	short reads vs sequin mix	results/sgnex/summary.md	truth_quality.tsv	text	in source
 g24	7	fixed full-length share of 0.1 or 0.3	sensitivity variants	results/sgnex/summary.md	Sensitivity	text	in source
@@ -225,55 +220,134 @@ g26	supplement (moved from 7)	within 50 bases of the annotated $3'$ end	3' filte
 g27	supplement (moved from 7)	within 25 bases	full-length 5' tolerance	results/sgnex/summary.md	Data and design	text	in source
 g28	supplement (moved from 7)	About 45\% of primary long reads pass in HCT116	pass share	results/sgnex/summary.md	Data and design; reduced/*.stats.json	text	in source
 g29	supplement (moved from 7)	(0.14 to 0.21)	fitted full-length share	results/sgnex/summary.md	Data and design; configs.tsv	text	in source
-g30	7	at least 100 short reads and 100 truth reads	universe filter	results/sgnex/summary.md	Data and design	text	in source
+g30	7	at least 100 short reads and 100 reference reads	universe filter	results/sgnex/summary.md	Data and design	text	in source
 p1	8	46.5\%	pilot cost, 50 genes, target 5	results/stopping/regret_by_rule.tsv	k=50, target=5, batch_fisher: fisher_rel_mean	auto	match
 p2	8	15.4\%	pilot cost, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=5, batch_fisher	auto	match
 p3	8	5.1\% for 50, 200 and 500 genes	pilot cost, 500 genes	results/stopping/regret_by_rule.tsv	k=500, target=5, batch_fisher	auto	match
-p4	8	0.21\% and 0.23\%	fixed depth at targets 200 (and 600), 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=200, fixed_best_loo	auto	match
-p5	8	0.21\% and 0.23\%	fixed depth at target 600, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=600, fixed_best_loo	auto	match
-p6	8	0.18\% and 0.20\%	batch rule at target 200, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=200, batch_fisher	auto	match
-p7	8	0.18\% and 0.20\%	batch rule at target 600, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=600, batch_fisher	auto	match
-p8	8	loses 9.6\% and 1.2\%	fixed depth at target 20, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=20, fixed_best_loo	auto	match
-p9	8	loses 9.6\% and 1.2\%	fixed depth at target 60, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=60, fixed_best_loo	auto	match
-p10	8	9.0\%	exact one-read rule realised loss vs oracle, 200 genes, target 20	results/stopping/regret_by_rule.tsv	k=200, target=20, derivative_hybrid: real_rel_vs_oracle_mean	auto	match
-p11	8	5.8 to 12.2	its 95% interval	results/stopping/regret_by_rule.tsv	real_rel_vs_oracle_lo/hi	auto	match
+p4	supplement (moved from 8)	0.21\% and 0.23\%	fixed depth at targets 200 (and 600), 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=200, fixed_best_loo	auto	match
+p5	supplement (moved from 8)	0.21\% and 0.23\%	fixed depth at target 600, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=600, fixed_best_loo	auto	match
+p6	supplement (moved from 8)	0.18\% and 0.20\%	batch rule at target 200, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=200, batch_fisher	auto	match
+p7	supplement (moved from 8)	0.18\% and 0.20\%	batch rule at target 600, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=600, batch_fisher	auto	match
+p8	supplement (moved from 8)	loses 9.6\% and 1.2\%	fixed depth at target 20, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=20, fixed_best_loo	auto	match
+p9	supplement (moved from 8)	loses 9.6\% and 1.2\%	fixed depth at target 60, 200 genes	results/stopping/regret_by_rule.tsv	k=200, target=60, fixed_best_loo	auto	match
+p10	supplement (moved from 8)	9.0\%	exact one-read rule realised loss vs oracle, 200 genes, target 20	results/stopping/regret_by_rule.tsv	k=200, target=20, derivative_hybrid: real_rel_vs_oracle_mean	auto	match
+p11	supplement (moved from 8)	5.8 to 12.2	its 95% interval	results/stopping/regret_by_rule.tsv	real_rel_vs_oracle_lo/hi	auto	match
 o1	6, 8	43 non-empty cells of a 45-cell grid	universe grid cells	results/sim/summary.md	Numbers to quote, item 22; universe.tsv	text	in source
-o2	6, 8	5.5\% to 13.7\% above	VoI error above oracle_mc, nine settings	results/sim/summary.md	Oracle arms; paired.tsv	text	in source
+o2	supplement (moved from 6, 8)	5.5\% to 13.7\% above	VoI error above oracle_mc, nine settings	results/sim/summary.md	Oracle arms; paired.tsv	text	in source
 o3	supplement (moved from 6, 8)	$12.93\times10^{-3}$ for the value panel	VoI error, 108,100 reads, 200 genes	results/sim/summary.md	Oracle rows; scenarios.tsv	text	in source
 o4	supplement (moved from 6, 8)	$12.12\times10^{-3}$ for the reference	oracle_mc error, 108,100 reads, 200 genes	results/sim/summary.md	Oracle rows; scenarios.tsv	text	in source
 o5	supplement (moved from 6, 8)	($17.63\times10^{-3}$)	Fisher-at-truth error, 108,100 reads, 200 genes	results/sim/summary.md	Oracle rows; scenarios.tsv	text	in source
-o6	6, 8	7.7\% to 43.9\%	VoI vs Fisher-at-truth, nine settings	results/sim/summary.md	Oracle rows; paired.tsv	text	in source
-o7	6, 8	148 genes (6.8\%)	dominant-isoform genes	results/sim/summary.md	Why oracle does worse, item 2	text	in source
-o8	6, 8	is 0.0001	Fisher risk at true usage, dominant genes	results/sim/summary.md	Why oracle does worse, item 3; baseline_short_only.tsv	text	in source
-o9	6, 8	is 0.0940	short-read-only error, dominant genes	results/sim/summary.md	Why oracle does worse, item 3; baseline_short_only.tsv	text	in source
-o10	6, 8	59\%, 34\% and 29\%	dominant-gene share of reduction vs K with filter	results/sim/summary.md	Consequences; error_by_dominance.tsv	text	in source
+o6	supplement (moved from 6, 8)	7.7\% to 43.9\%	VoI vs Fisher-at-truth, nine settings	results/sim/summary.md	Oracle rows; paired.tsv	text	in source
+o7	supplement (moved from 6, 8)	148 genes (6.8\%)	dominant-isoform genes	results/sim/summary.md	Why oracle does worse, item 2	text	in source
+o8	supplement (moved from 6, 8)	is 0.0001	Fisher risk at true usage, dominant genes	results/sim/summary.md	Why oracle does worse, item 3; baseline_short_only.tsv	text	in source
+o9	supplement (moved from 6, 8)	is 0.0940	short-read-only error, dominant genes	results/sim/summary.md	Why oracle does worse, item 3; baseline_short_only.tsv	text	in source
+o10	supplement (moved from 6, 8)	59\%, 34\% and 29\%	dominant-gene share of reduction vs K with filter	results/sim/summary.md	Consequences; error_by_dominance.tsv	text	in source
 o11	6, 8	20.9\%, 49.4\% and 72.7\%	design_indep reduction vs K with filter	results/sim/summary.md	Consequences; design_indep/paired.tsv	text	in source
 o12	6, 8	22.2\%, 53.7\% and 73.7\%	main-run reduction vs K with filter	results/sim/summary.md	Consequences; main/paired.tsv	text	in source
-o13	6, 8	0.17\% to 0.34\% (batch rule) and 0.12\% to 0.21\% (planned stop)	200-gene Fisher regret	results/sim/summary.md	Numbers to quote, item 20; regret_by_rule.tsv	text	in source
-o14	6, 8	loses 0.94\% to 1.06\%	derivative rule, 200 genes	results/sim/summary.md	Numbers to quote, item 20	text	in source
+o13	6, 8	the batch rule loses 0.17\% to 0.34\%	200-gene Fisher regret, batch rule	results/sim/summary.md	Numbers to quote, item 20; regret_by_rule.tsv	text	in source
+o13b	6, 8	loses 0.12\% to 0.21\%	200-gene Fisher regret, stop planned from the pilot	results/sim/summary.md	Numbers to quote, item 20; regret_by_rule.tsv	text	in source
+o14	supplement (moved from 6, 8)	loses 0.94\% to 1.06\%	derivative rule, 200 genes	results/sim/summary.md	Numbers to quote, item 20	text	in source
 o15	supplement (moved from 6, 8)	1.36\% to 2.81\% for 50	derivative rule, 50 genes	results/sim/summary.md	Numbers to quote, item 20	text	in source
 o16	supplement (moved from 6, 8)	0.31\% to 0.95\% for 500	derivative rule, 500 genes	results/sim/summary.md	Numbers to quote, item 20	text	in source
-o17	6, 8	0.56, 0.75, 0.82, 0.86 and 0.87	realised/nominal oracle stop, 200 genes	results/sim/summary.md	Numbers to quote, item 23; calibration.tsv	text	in source
-o18	6, 8	the ratio is 0.20 to 0.94	realised/nominal range, all panel sizes	results/sim/summary.md	Numbers to quote, item 23; calibration.tsv	text	in source
-o19	6, 8	lower the gain by 1 to 4 points	main minus design_indep (1.3, 4.3, 1.0)	results/sim/summary.md	Consequences; derived from o11 and o12	text	in source
+o17	supplement (moved from 6, 8)	0.56, 0.75, 0.82, 0.86 and 0.87	realised/nominal oracle stop, 200 genes	results/sim/summary.md	Numbers to quote, item 23; calibration.tsv	text	in source
+o18	supplement (moved from 6, 8)	the ratio is 0.20 to 0.94	realised/nominal range, all panel sizes	results/sim/summary.md	Numbers to quote, item 23; calibration.tsv	text	in source
+o19	supplement (moved from 6, 8)	lower the gain by 1 to 4 points	main minus design_indep (1.3, 4.3, 1.0)	results/sim/summary.md	Consequences; derived from o11 and o12	text	in source
 n2a	supplement (moved from 6)	$20.20\times10^{-3}$	VoI error, design from Rep4, 108,100 reads, 200 genes	results/sim/design_rep4/scenarios.tsv	voi_capacity, 200, 108100, sq: mean_all	auto	match
 n2b	supplement (moved from 6)	$17.27\times10^{-3}$ for the Fisher form	Fisher-at-truth error, design from Rep4, 108,100 reads, 200 genes	results/sim/design_rep4/scenarios.tsv	oracle, 200, 108100, sq: mean_all	auto	match
-n2c	6	the order flips in all nine settings	settings where Fisher-at-truth beats VoI under the Rep4 design (count 9)	results/sim/design_rep4/scenarios.tsv	voi_capacity vs oracle, all k and B	auto	match
+n2c	supplement (moved from 6)	the order flips in all nine settings	settings where Fisher-at-truth beats VoI under the Rep4 design (count 9)	results/sim/design_rep4/scenarios.tsv	voi_capacity vs oracle, all k and B	auto	match
 n2d	supplement (moved from 6)	6.0\% dominant-isoform genes at 200 genes, against 19.3\%	dominant-gene share of panels, Rep4 vs main design	results/sim/summary.md	Why oracle does worse, item 6; panels.tsv	text	in source
 n2e	6	gain of 25\% to 28\% for 200 genes	design from Rep4, 200 genes, vs K with filter	results/sim/summary.md	Sensitivity; design_rep4/paired.tsv	text	in source
-n1a	8	nominal oracle stop is 20 or 60 reads per panel gene	levels 20 and 60 where fixed depth loses 9.6% and 1.2%	results/stopping/summary.md	regret_by_rule.tsv fixed_best_loo	text	in source
-n1b	discussion	(200 reads per panel gene or more)	levels 200 and 600 where fixed depth matches	results/stopping/summary.md	regret_by_rule.tsv fixed_best_loo	text	in source
+n1a	supplement (moved from 8)	nominal oracle stop is 20 or 60 reads per panel gene	levels 20 and 60 where fixed depth loses 9.6% and 1.2%	results/stopping/summary.md	regret_by_rule.tsv fixed_best_loo	text	in source
+n1b	supplement (moved from discussion)	(200 reads per panel gene or more)	levels 200 and 600 where fixed depth matches	results/stopping/summary.md	regret_by_rule.tsv fixed_best_loo	text	in source
 p13	8, 9	0.03\% to 0.36\%	500 genes	results/stopping/summary.md	Table S2-500	text	in source
 p14	8, 9	0.5\% to 2.2\%	50 genes	results/stopping/summary.md	Table S2-50	text	in source
-p15	8, 9	11\% to 24\% late	derivative rule overshoot	results/stopping/summary.md	Regret against the oracle stop	text	in source
+p15	supplement (moved from 8, 9)	11\% to 24\% late	derivative rule overshoot	results/stopping/summary.md	Regret against the oracle stop	text	in source
 p17	8, 9	all 450 cases	second-order bound held	results/stopping/summary.md	Regret bounds; bound_check.tsv	text	in source
-p18	8, 9	0.21 to 0.50	median regret over bound	results/stopping/summary.md	Regret bounds; bound_check.tsv	text	in source
-p19	8, 9	at most 0.0025	first-order bound median ratio	results/stopping/summary.md	Regret bounds; bound_check.tsv	text	in source
+p18	supplement (moved from 8, 9)	0.21 to 0.50	median regret over bound	results/stopping/summary.md	Regret bounds; bound_check.tsv	text	in source
+p19	supplement (moved from 8, 9)	at most 0.0025	first-order bound median ratio	results/stopping/summary.md	Regret bounds; bound_check.tsv	text	in source
 p20	8, 9	5, 20, 60, 200 and 600 reads per panel gene	nominal oracle stops	results/stopping/summary.md	What was replayed; stopping_lambda.json	text	in source
 p21	8, 9	10 reads per panel gene	pilot size	results/stopping/summary.md	What was replayed	text	in source
 p22	8, 9	factor of 1.25	batch growth	results/stopping/summary.md	What was replayed	text	in source
 p23	8, 9	30 replicates	replicates	results/stopping/summary.md	What was replayed	text	in source
 p24	8, 9	other 29 replicates	fixed-depth comparator	results/stopping/summary.md	Rules and comparators	text	in source
+a1	abstract, 6	17.3\% to 70.0\%	value panel vs K, equal weights, design main, nine settings (min, max)	results/sim/added/paired.tsv	variant main, voi_capacity vs K, metric equal: rel_reduction	range	match
+a2	abstract	beat it by 10.4\% to 28.6\%	value panel vs lowdepth, equal weights, design main, nine settings (min, max)	results/sim/added/paired.tsv	variant main, voi_capacity vs lowdepth, metric equal: rel_reduction	range	match
+a2b	6	beats it by 10.4\% to 28.6\% with equal weight	value panel vs lowdepth, equal weights, design main, nine settings (min, max)	results/sim/added/paired.tsv	variant main, voi_capacity vs lowdepth, metric equal: rel_reduction	range	match
+a3	6	by 2.9\% to 15.3\% with expression weights	value panel vs lowdepth, exprw weights, design main, nine settings (min, max)	results/sim/added/paired.tsv	variant main, voi_capacity vs lowdepth, metric exprw: rel_reduction	range	match
+a4	6	beats top K by 1.3\% to 16.0\%	value panel vs K, exprw weights, design main, nine settings (min, max)	results/sim/added/paired.tsv	variant main, voi_capacity vs K, metric exprw: rel_reduction	range	match
+a5	6	beats top K by 15.4\% to 66.4\%	value panel vs K, popw weights, design main, nine settings (min, max)	results/sim/added/paired.tsv	variant main, voi_capacity vs K, metric popw: rel_reduction	range	match
+a6	6	gains 3.1\% to 41.5\% with equal weight	value panel vs invvar, equal weights, design main, nine settings (min, max)	results/sim/added/paired.tsv	variant main, voi_capacity vs invvar, metric equal: rel_reduction	range	match
+a7	6	$-0.2\%$ to 1.3\% with expression weights	value panel vs invvar, exprw weights, design main, nine settings (min, max)	results/sim/added/paired.tsv	variant main, voi_capacity vs invvar, metric exprw: rel_reduction	range	match
+a8	6	beats top K by 4.2\% to 35.7\%	value panel vs K, equal weights, design design_rep4, nine settings (min, max)	results/sim/added/paired.tsv	variant design_rep4, voi_capacity vs K, metric equal: rel_reduction	range	match
+a9	6	K with the filter by 9.7\% to 48.6\%	value panel vs K_expr50, equal weights, design design_rep4, nine settings (min, max)	results/sim/added/paired.tsv	variant design_rep4, voi_capacity vs K_expr50, metric equal: rel_reduction	range	match
+a10	6	by 3.9\% to 38.1\% in all six settings	loss to fewest short reads, design from Rep4, 200 and 500 genes (min, max of the negated reduction)	results/sim/added/paired.tsv	variant design_rep4, voi_capacity vs lowdepth, k in 200, 500: -rel_reduction	range	match
+a10b	abstract, 6	when a second replicate supplied the design data	all six settings negative	results/sim/added/paired.tsv	variant design_rep4, voi_capacity vs lowdepth, k in 200, 500: rel_reduction < 0	auto	match
+a10c	abstract, 6	lost at caps of 200 and 500 genes	panel sizes where it loses	results/sim/added/paired.tsv	same rows	auto	match
+a11	supplement (moved from 6)	panel holds 378 genes on average	mean value-panel size, 500 genes, 21,620 reads	results/sim/added/panel_sizes.tsv	main, voi_capacity, 500, 21620: mean_size	auto	match
+u1	6	rates from 0.06 to 1	lowest sampling rate per grid cell	results/sim/universe.tsv	grid genes: min 1/pop_weight	auto	match
+u2	6	from 0.06 to 1 per cell	highest sampling rate	results/sim/universe.tsv	grid genes: max 1/pop_weight	auto	match
+u3	6	(75 of them also in our matrix)	rank deficient in both matrices	results/sim/universe.tsv	stratum rankdef_ours: count	auto	match
+u3b	6	also in our matrix	every gene rank deficient in ours is rank deficient in code	results/sim/universe.tsv	rd_ours implies rd_code	auto	match
+u4	6	2.1\% of expressed genes	rank deficient in code among expressed Ensembl 91 genes	results/rankings/composition.tsv	ensembl91_expressed, rank_deficient_code: share_flagged_all	auto	match
+rk1	5	all of the top 100 genes by value	rank-deficient share, top 100 by structure-only value, our matrix	results/rankings/composition.tsv	gencode50, voi_structure, 100, rank_deficient_ours: share_flagged	auto	match
+rk2	supplement (moved from 5)	97\% of the top 500 genes by value	same, top 500	results/rankings/composition.tsv	gencode50, voi_structure, 500, rank_deficient_ours	auto	match
+rk3	5	73\% of the top 100 by K	same, top 100 by K	results/rankings/composition.tsv	gencode50, K_mq_code, 100, rank_deficient_ours	auto	match
+rk4	5	On the 29,878 genes with full rank	genes with full rank in both matrices	results/rankings/composition_agreement.tsv	gencode50_full_rank_both: n_genes	auto	match
+rk5	5	the correlation is 0.919	Spearman on those genes	results/rankings/composition_agreement.tsv	spearman	auto	match
+rk6	5	share 5 genes	top-100 overlap on those genes	results/rankings/composition_agreement.tsv	top100_overlap	auto	match
+rk7	5	(0.33 expected)	chance overlap	results/rankings/composition_agreement.tsv	top100_expected_random	auto	match
+rk8	supplement (moved from 5)	the correlation is 0.895 to 0.916	Spearman under other full-length shares and depths	results/rankings/composition_agreement.tsv	gencode50_sensitivity_code_K: spearman	range	match
+rk9	supplement (moved from 5)	overlap is 3 to 8	top-100 overlap under the same settings	results/rankings/composition_agreement.tsv	gencode50_sensitivity_code_K: top100_overlap	range	match
+rk10	supplement (moved from 5)	On the 12,240 expressed K562 genes	expressed genes with full rank in both matrices	results/rankings/composition_agreement.tsv	ensembl91_full_rank_both: n_genes	auto	match
+rk11	supplement (moved from 5)	expression-aware value have Spearman correlation 0.200	Spearman on those genes	results/rankings/composition_agreement.tsv	K_mq_code vs voi_first_read_expr: spearman	auto	match
+rk12	supplement (moved from 5)	12,018 expressed genes in both annotations	genes in both annotations	results/rankings/rankdef_by_annotation.tsv	expressed_genes_in_both: n_genes	auto	match
+rk13	supplement (moved from 5)	28.3\% are rank deficient with GENCODE models	share with GENCODE models, our matrix	results/rankings/rankdef_by_annotation.tsv	gencode50_models: rank_deficient_ours	auto	match
+rk14	supplement (moved from 5)	0.6\% with Ensembl 91 models	share with Ensembl 91 models, our matrix	results/rankings/rankdef_by_annotation.tsv	ensembl91_models: rank_deficient_ours	auto	match
+c1	3.2	This holds for 11,425	genes meeting sigma_T^2 C_S < T	results/rankings/ca_condition.tsv	ensembl91_expressed: n_cond_ok	auto	match
+c2	3.2	of the 12,423 full-rank expressed	full-rank expressed genes	results/rankings/ca_condition.tsv	n_full_rank	auto	match
+c3	3.2	(92.0\%)	share	results/rankings/ca_condition.tsv	frac_cond_ok_of_full_rank	auto	match
+c4	3.2	median $c_A$ of 3.30	median c_A	results/rankings/ca_condition.tsv	median_cA	auto	match
+c5	2	(4.2\%)	share of expressed genes in the Fisher regime	results/rankings/counts.tsv	e_in_regime / e_n_E	auto	match
+c6	2	simulated genes (5.2\%)	share of simulated genes in the regime	results/sim/summary.md	113 / 2162	auto	match
+c7	supplement (moved from 3.2)	The 2,022 test cases of the main text come from 294 GENCODE v50 genes and 80 random genes	bound check cases	tests/theory/RESULTS.md	S3.5 row and sample description	text	in source
+c8	supplement (moved from 3.2)	with a median of $5\times10^{12}$	median ratio of the bounds	tests/theory/RESULTS.md	S3.5 row (median 5.02e+12)	text	in source
+gl1	supplement (moved from 7)	5.10, 4.42 and	cell-line mean difference vs K with filter, Hct116_e3	results/sgnex/added/by_line.tsv	voi_capacity vs K_expr50, 500, 5000: Hct116_e3	auto	match
+gl2	supplement (moved from 7)	4.42 and $4.63	cell-line mean difference vs K with filter, K562_e3	results/sgnex/added/by_line.tsv	voi_capacity vs K_expr50, 500, 5000: K562_e3	auto	match
+gl3	supplement (moved from 7)	and $4.63\times10^{-3}$ (HCT116, K562, MCF7)	cell-line mean difference vs K with filter, MCF7_e3	results/sgnex/added/by_line.tsv	voi_capacity vs K_expr50, 500, 5000: MCF7_e3	auto	match
+gl1b	supplement (moved from 7)	5.10, 4.42	HCT116 mean	results/sgnex/added/by_line.tsv	Hct116_e3	auto	match
+gl4	supplement (moved from 7)	leaving one line out gives 4.52 to $4.87\times10^{-3}$	leave-one-line-out range	results/sgnex/added/by_line.tsv	loo_min_e3, loo_max_e3	range	match
+gl5	7	Against top K the difference is $3.50\times10^{-3}$	difference vs top K	results/sgnex/added/paired.tsv	across_tests, voi_capacity vs K: diff_e3	auto	match
+gl7	7	fewest short reads ($8.02\times10^{-3}$)	fewest-short-reads gain	results/sgnex/added/by_setting.tsv	lowdepth, 500, 5000: gain_sq_all_e3	auto	match
+gl8	7	posterior variance gains $6.84\times10^{-3}$	posterior variance cut to the value panel's size	results/sgnex/added/by_setting.tsv	invvar_gridsize, 500, 5000: gain_sq_all_e3	auto	match
+gl9	7	(difference $-0.02\times10^{-3}$	value panel minus size-matched posterior variance	results/sgnex/added/paired.tsv	across_tests, voi_capacity vs invvar_gridsize: diff_e3	auto	match
+gl13	7	below K with the filter in every configuration	expression-weighted difference negative in all six tests	results/sgnex/paired_vs.tsv	test0..test5, gain_sq_wexpr: diff < 0	auto	match
+gl14	7	negative in all three lines	value minus posterior variance per line	results/sgnex/added/by_line.tsv	voi_capacity vs invvar: lines_positive == 0	auto	match
+st1	8	in 11 of 15 settings	settings where the batch rule's realised loss is above the fixed depth	results/stopping/regret_by_rule.tsv	batch_fisher vs fixed_best_loo: real_loss_mean	auto	match
+st2	8	equal in the other 4	settings where they are equal	results/stopping/regret_by_rule.tsv	same	auto	match
+st3	8	the batch rule is 4.9\% above it	batch rule vs fixed depth, 200 genes, nominal stop 20	results/stopping/regret_by_rule.tsv	k=200, target=20: real_loss_mean ratio - 1	auto	match
+st4	supplement (moved from supplement)	never has a lower realised loss	batch rule never below fixed depth	results/stopping/regret_by_rule.tsv	batch_fisher vs fixed_best_loo	auto	match
+st5	supplement (moved from supplement)	fixed depth in 13 of 15 settings	Fisher-form oracle stop above the fixed depth	results/stopping/regret_by_rule.tsv	fisher_oracle_stop vs fixed_best_loo	auto	match
+st6	supplement (moved from supplement)	is lower in 4 of 15 settings	derivative rule below the fixed depth	results/stopping/regret_by_rule.tsv	derivative_fisher vs fixed_best_loo	auto	match
+st7	supplement (moved from supplement)	by at most 0.82\%	largest margin	results/stopping/regret_by_rule.tsv	derivative_fisher: min ratio - 1	auto	match
+st8	supplement (moved from supplement)	pilot is lower in 2	planned stop below the fixed depth	results/stopping/regret_by_rule.tsv	plan_from_pilot vs fixed_best_loo	auto	match
+st9	supplement (moved from supplement)	by at most 0.41\%	largest margin	results/stopping/regret_by_rule.tsv	plan_from_pilot: min ratio - 1	auto	match
+st10	supplement (moved from supplement)	the oracle stop of 83\% of the replicates	share of replicates with the oracle stop below the pilot, 50 genes, nominal 20	results/stopping/calibration.tsv	k=50, target=20: frac_oracle_below_pilot	auto	match
+th1	supplement (moved from supplement)	$f_0=110.1$	f0	results/theory_checks/exact_examples.tsv	S2.8b f0	auto	match
+th2	supplement (moved from supplement)	$f_1=79.880973$	f1	results/theory_checks/exact_examples.tsv	S2.8b f1	auto	match
+th3	supplement (moved from supplement)	$f_2=44.992564$	f2	results/theory_checks/exact_examples.tsv	S2.8b f2	auto	match
+th4	supplement (moved from supplement)	$f_0-2f_1+f_2=-4.669383$	second difference	results/theory_checks/exact_examples.tsv	S2.8b second difference	auto	match
+th5	supplement (moved from supplement)	(relative $-0.042$)	relative second difference	results/theory_checks/exact_examples.tsv	second difference / f0	auto	match
+th6	supplement (moved from supplement)	$K_A=5.480	K of gene A	results/theory_checks/exact_examples.tsv	S3.8(b) gene A: K	auto	match
+th7	supplement (moved from supplement)	K_B=4.458$	K of gene B	results/theory_checks/exact_examples.tsv	S3.8(b) gene B: K	auto	match
+th8	supplement (moved from supplement)	\Delta_A(0)=2/500^2=8.0\times10^{-6}	Delta_A(0)	results/theory_checks/exact_examples.tsv	gene A: Delta(0)	auto	match
+th9	supplement (moved from supplement)	\Delta_B(0)=2/400^2=1.25\times10^{-5}	Delta_B(0)	results/theory_checks/exact_examples.tsv	gene B: Delta(0)	auto	match
+th10	supplement (moved from supplement)	$7.97\times10^{-6}$ and	Delta_1 of A	results/theory_checks/exact_examples.tsv	gene A: Delta_1	auto	match
+th11	supplement (moved from supplement)	and $1.244\times10^{-5}$	Delta_1 of B	results/theory_checks/exact_examples.tsv	gene B: Delta_1	auto	match
+th12	supplement (moved from supplement)	6,469 small instances (321,639 panels)	subset-sum check	results/theory_checks/exact_examples.tsv	S4.5b exhaustive	text	in source
+m1	supplement (moved from supplement)	md5 \texttt{2d273848c6068682fabea72fae4896a9}	GENCODE v50 checksum	data_manifest.tsv	gencode v50 row	text	in source
+m2	supplement (moved from supplement)	md5 \texttt{213aaf0d56349df01f68d7338ad92e7d}	miniQuant code archive checksum	data_manifest.tsv	miniquant archive row	text	in source
+m3	supplement (moved from supplement)	(Spearman 0.94 to 0.96)	sample correlation with mix A version 1	results/sgnex/summary.md	Sequins	text	in source
+m4	supplement (moved from supplement)	(0.13 to 0.22)	correlation with version 2	results/sgnex/summary.md	Sequins	text	in source
 x1	2	\theta_t<0.2$	Fisher regime threshold	tests/theory/RESULTS.md	Summary, P2 and P1 (max sd/theta < 0.2)	text	in source
 x2	5	at read length 150	short-read length for K	results/rankings/summary.md	What was computed	text	in source
 x3	5	by 0.25 or more	divergence threshold	results/rankings/summary.md	Agreement, annotation only	text	in source
@@ -284,4 +358,10 @@ x7	supplement (moved from 10)	(1.05)^j	capacity grid factor	results/sim/summary.
 x8	supplement (moved from 10)	10^{-9}	rank tolerance	results/rankings/summary.md	What was computed (relative tolerance 1e-9)	text	in source
 x9	supplement (moved from 3.2)	around a 1000-base middle exon	toy gene structure	theory/03_kvalue_link.tex	S3.4 examples	text	in source
 x10	supplement (moved from 3.2)	With 5\% full-length long reads and 1000 short reads	toy truncation setting	theory/03_kvalue_link.tex	S3.7(b)	text	in source
-x11	7	at 500 genes and 5,000 reads	SG-NEx headline cell	results/sgnex/summary.md	Key numbers	text	in source
+x11	supplement (moved from 7)	at 500 genes and 5,000 reads	SG-NEx headline cell	results/sgnex/summary.md	Key numbers	text	in source
+weighted_pv	SG-NEx	Variance still leads the value panel, $3.06\times10^{-3}$	Variance gain weighted by pooled reference counts	results/sgnex/added/by_setting.tsv	invvar,500,5000,gain_sq_wexpr_e3	auto	match
+fixed500	Stopping	6,250 reads for 500 genes	fixed rule, mean total reads	results/stopping/regret_by_rule.tsv	fixed_best_loo,500,5,N_mean	auto	match
+sat50	Simulation	loses by 5.6\%	loss relative to untargeted	results/sim/added/paired.tsv	main,50,540500,none,equal	auto	match
+depth_share	Simulation	45\% to 86\%	fraction of grid improvement over K obtained by depth	results/sim/added/scenarios.tsv	main, equal, all nine means	range	match
+full_gap	Discussion	0.15 to 2.79	advantage over grid in five supplied settings	results/sgnex/added/paired.tsv	invvar	range	match
+matched_gap	Discussion	0.02 to 0.16	advantage over grid in five supplied settings	results/sgnex/added/paired.tsv	invvar_gridsize	range	match

@@ -293,16 +293,16 @@ Table 4 gives the VoI capacity-grid panel (headline metric; the other versions a
 | prior_hi | 16 | 108100 | 200 | 53.0% (52.1, 53.9) | 49.9% (48.9, 50.8) | 7.5% (6.7, 8.4) | 32.49 | 16.29 | 34.65 |
 | prior_hi | 16 | 108100 | 50 | 20.9% (20.2, 21.5) | 15.2% (14.3, 16.1) | 1.0% (0.7, 1.4) | 32.49 | 27.55 | 34.82 |
 | prior_hi | 16 | 108100 | 500 | 75.6% (75.1, 76.2) | 74.0% (73.5, 74.6) | 17.4% (16.1, 18.8) | 32.49 | 8.43 | 34.65 |
-| pilot10 | 16 | 108100 | 200 | 44.9% (43.4, 46.4) | 41.2% (39.5, 42.9) | 6.2% (5.2, 7.3) | 25.90 | 15.19 | 27.62 |
-| pilot10 | 16 | 108100 | 50 | 16.7% (15.5, 17.9) | 10.5% (8.9, 12.1) | 3.1% (2.4, 3.9) | 25.90 | 23.16 | 27.81 |
-| pilot10 | 16 | 108100 | 500 | 68.2% (66.9, 69.5) | 66.1% (64.8, 67.5) | 25.5% (23.6, 27.5) | 25.90 | 8.75 | 27.61 |
+| pilot10 | 16 | 108100 | 200 | 39.7% (37.7, 41.7) | 35.7% (33.7, 37.8) | -1.6% (-4.1, 1.0) | 25.90 | 16.61 | 27.62 |
+| pilot10 | 16 | 108100 | 50 | 15.4% (13.9, 16.9) | 9.2% (7.7, 10.6) | 2.5% (0.4, 4.7) | 25.90 | 23.50 | 27.81 |
+| pilot10 | 16 | 108100 | 500 | 60.0% (58.6, 61.4) | 57.4% (56.1, 58.7) | 4.6% (0.8, 8.4) | 25.90 | 11.01 | 27.61 |
 | design_rep4 | 16 | 108100 | 200 | 26.8% (25.1, 28.6) | 22.0% (20.5, 23.6) | 3.8% (3.3, 4.4) | 25.90 | 20.20 | 27.60 |
 | design_rep4 | 16 | 108100 | 50 | 9.7% (8.8, 10.6) | 3.1% (1.7, 4.5) | 2.0% (1.4, 2.7) | 25.90 | 25.10 | 27.79 |
 | design_rep4 | 16 | 108100 | 500 | 44.2% (42.1, 46.4) | 40.6% (38.2, 43.0) | 11.7% (10.0, 13.4) | 25.90 | 15.41 | 27.61 |
 
 - Capture efficiency that varies by gene (log-normal, sigma 0.7), known or unknown to the design, the on-target share (50% and 100% against 80% in the main run) and the full-length share (5% and 70%, with the design aligned or not) change the gain against K with the filter by at most 4.1 points in any of the nine settings (`results/sim/cap_known` and the other variant folders).
 - A prior excess of 0.005 lowers the gain at panel size 50 (18% against 22%). An excess of 0.5 raises the error of every policy and the gain of the largest panel (80% at 540,500 reads and 500 genes).
-- A pilot of 10% of the short reads for the design lowers the gain against K with the filter to 17% (50 genes), 43% to 46% (200) and 56% to 71% (500). That is 6 to 9 points less at 200 genes.
+- A pilot of 10% of the short reads for the design lowers the gain against K with the filter to 15% to 16% (50 genes), 38% to 40% (200) and 48% to 62% (500). That is 14 points less at 200 genes (13.8 to 14.4). These numbers come from the rerun of 2026-12-11, in which the pilot fit starts from the default start and not from the fit to all short reads; the first run gave 17%, 43% to 46% and 56% to 71%.
 - Design from Rep4 while truth comes from Rep3 gives the smallest gains: 10% (50 genes), 25% to 28% (200), 31% to 49% (500) against K with the filter, Against no panel at 108,100 reads the gain is 3% (50 genes), 22% (200) and 41% (500). At 540,500 reads the value panel with 50 genes is 21% worse than no panel. This is the conservative estimate, because the design no longer sees the realised noise of the short reads that are evaluated.
 
 ## Numbers to quote

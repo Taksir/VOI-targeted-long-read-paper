@@ -1,9 +1,11 @@
-% Status: PROVED (S2.1, S2.2, S2.3, S2.4, S2.5, S2.7); OPEN (S2.6; S2.8 for B = I); REFUTED (S2.8 in general).
+% Status: PROVED (S2.1, S2.2, S2.3, S2.4, S2.5, S2.7); NOT PROVED (S2.6); REFUTED (S2.8, also for B = I; 2026-12-11).
 \section{Result 1: value of one more long read}\label{sec:voi}
 
 \paragraph{Status.} S2.1--S2.5 and S2.7 are PROVED. S2.6 (asymptotic equality of the Bayes risk and the
-Fisher form) is OPEN. S2.8 (discrete convexity of the expected risk under observed updates) is REFUTED in general by a
-the counterexample of Section 5 and stays OPEN for full-length reads.
+Fisher form) is OPEN. S2.8 (discrete convexity of the expected risk under observed updates) is REFUTED in general by the
+counterexample of Section 5 and, by the update below, also for full-length reads.
+
+\paragraph{Update 2026-12-11.} S2.8 is now REFUTED also for full-length reads ($B=I$, $W=I$): an exact rational instance with $T=4$, $\theta=(9,9,1,1)/20$ and $J_0=\operatorname{diag}(1/100,1/10,10)$ in an orthonormal tangent basis has second difference $-4.669383$ (\texttt{tests/theory/exact\_examples.py}, Supplement Counterexample S2-8). The ``lower half'' remark on S2.6 below was wrong: S2.4 bounds the prior-averaged risk, and by Jensen its limit is weaker than the fixed-truth limit. S2.6 is NOT PROVED in either direction. S2.4 does not apply to the estimator's prior ($\alpha_t=1.05$), whose prior information is infinite.
 
 \paragraph{What is exact and what is not.} Three quantities are in play.
 \begin{enumerate}[label=(\roman*)]
@@ -127,8 +129,7 @@ when $\mathcal B$ is the expected posterior variance at a fixed truth.
 probability $\omega$, and it is a smooth, identifiable, finite-dimensional multinomial model. The Bernstein--von
 Mises theorem (van der Vaart 1998, Thm.~10.1, doi:10.1017/CBO9780511802256) then gives convergence of the rescaled
 posterior in total variation. Convergence of the posterior \emph{variance} needs, in addition, uniform
-integrability of $N\|\xi-\hat\xi\|^2$ under the posterior. We have not proved it. The lower half follows from S2.4:
-$\liminf N\mathcal B\ge$ the stated limit when $\mathcal B$ is averaged over the prior. The upper half is open.
+integrability of $N\|\xi-\hat\xi\|^2$ under the posterior. We have not proved it. (Corrected 2026-12-11: S2.4 bounds the prior-averaged risk and does not give the lower half at a fixed truth.)
 
 \begin{statement}[S2.7, no pathwise diminishing returns; PROVED (refutes a stronger claim)]
 The claim ``for every $J\succ0$ and PSD $H,K$, $\operatorname{tr}(WJ^{-1})-\operatorname{tr}(W(J+H)^{-1})\ge\operatorname{tr}(W(J+K)^{-1})-\operatorname{tr}(W(J+K+H)^{-1})$''
@@ -143,7 +144,7 @@ The gain of $H$ is $0.121899$ at $J$ and $0.184966$ at $J+K$ (\texttt{theory/che
 allocation results need. They do not hold read by read along a realised path. So the trace criterion is not
 supermodular over arbitrary sets of reads.
 
-\begin{statement}[S2.8, discrete convexity under observed updates; REFUTED in general (S5 counterexample), OPEN for $B=I$]
+\begin{statement}[S2.8, discrete convexity under observed updates; REFUTED in general (S5 counterexample) and for $B=I$ (update above)]
 Claim: $n\mapsto\mathbb E\operatorname{tr}(W(J_0+S_n)^{-1})$ (S2.3) is discretely convex for every $J_0\succ0$.
 \end{statement}
 \paragraph{Evidence.} Exact enumeration for $T=3$, $n\le6$, 30 random instances, no violation. A later search
@@ -156,7 +157,7 @@ values move in the fifth digit ($-8.9966$ with full-precision inputs, $-8.9957$ 
 inputs are listed in \texttt{results/theory\_checks/stopping\_examples.tsv} (S2.8). The mechanism is the one of S2.7:
 a first read in a direction that the loss weights little can make a second read much more useful. No violation was
 found for full-length reads ($B=I$, $W=I$, 20000 instances) or for the five toy genes with annotation-derived class
-matrices; the restricted claim for $B=I$ stays OPEN. The allocation and stopping results use the Fisher form, which is
+matrices, but the exact instance of the update above refutes the restricted claim for $B=I$. The allocation and stopping results use the Fisher form, which is
 convex by S2.2, so they do not depend on S2.8.
 
 \paragraph{Value of information used downstream.} For gene $g$ with $n_g$ long reads so far, the static value of

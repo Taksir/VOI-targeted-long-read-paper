@@ -1,35 +1,34 @@
 key	pmid	doi	title_from_database	year	database	check_date
-li2025miniquant	40461779	10.1038/s41587-025-02633-9	Improving gene isoform quantification with miniQuant	2026	PubMed esummary	2026-12-10
-zhang2026condition	41894166	10.1093/bib/bbag134	Quantifying transcript complexity via the condition number of gene-specific random matrix	2026	PubMed esummary	2026-12-10
-du2012iqseq	22238592	10.1371/journal.pone.0029175	IQSeq: integrated isoform quantification analysis based on next-generation sequencing	2012	PubMed esummary	2026-12-10
-salzman2011statistical	24307754	10.1214/10-STS343	Statistical Modeling of RNA-Seq Data	2011	PubMed esummary	2026-12-10
-apostolides2024mpaqt	39026819	10.1101/2024.07.11.603067	Accurate isoform quantification by joint short- and long-read RNA-sequencing	2024	PubMed esummary; Crossref posted date	2026-12-10
-talukder2025joli	42146486	10.1101/2025.02.08.637184	Multi-sample, multi-platform isoform quantification using empirical Bayes	2025	PubMed esummary; Crossref posted date	2026-12-10
-weilguny2023bossruns	36593407	10.1038/s41587-022-01580-z	Dynamic, adaptive sampling during nanopore sequencing using Bayesian experimental design	2023	PubMed esummary	2026-12-10
-debruyne2025adaptive	41068925	10.1186/s13059-025-03813-1	Evaluating the potential and limitations of nanopore adaptive sampling for targeted transcriptome sequencing	2025	PubMed esummary	2026-12-10
-wang2024direct	38212309	10.1038/s41467-023-44656-3	Direct RNA sequencing coupled with adaptive sampling enriches RNAs of interest in the transcriptome	2024	PubMed esummary	2026-12-10
-naarmann2023adaptive	37673469	10.1261/rna.079727.123	Adaptive sampling for nanopore direct RNA-sequencing	2023	PubMed esummary	2026-12-10
-zhang2024profit	39443694	10.1038/s41556-024-01537-1	Real-time and programmable transcriptome sequencing with PROFIT-seq	2024	PubMed esummary	2026-12-10
-wang2023tequila	37553321	10.1038/s41467-023-40083-6	TEQUILA-seq: a versatile and low-cost method for targeted long-read RNA sequencing	2023	PubMed esummary	2026-12-10
-zhu2019nonparametric	31372651	10.1093/nar/gkz622	Nonparametric expression analysis using inferential replicate counts	2019	PubMed esummary	2026-12-10
-chen2025sgnex	40082608	10.1038/s41592-025-02623-4	A systematic benchmark of Nanopore long-read RNA sequencing for transcript-level analysis in human cell lines	2025	PubMed esummary	2026-12-10
-lapka2026adaptive	43052478	10.1007/s10142-026-02134-1	Adaptive sampling: information-guided selection for targeted long-read sequencing and epigenetic studies	2026	PubMed esummary	2026-12-10
-chervontseva2026depth	43010880	10.1093/nar/gkag653	RNA sequencing depth guidelines for the study of alternative splicing	2026	PubMed esummary	2026-12-10
-pardo2024lrgasp	38849569	10.1038/s41592-024-02298-3	Systematic assessment of long-read RNA-seq methods for transcript identification and quantification	2024	PubMed esummary	2026-12-10
-hardwick2016sequins	27502218	10.1038/nmeth.3958	Spliced synthetic genes as internal controls in RNA sequencing experiments	2016	PubMed esummary	2026-12-10
-zare2025oarfish	40662837	10.1093/bioinformatics/btaf240	Oarfish: enhanced probabilistic modeling leads to improved accuracy in long read transcriptome quantification	2025	PubMed esummary	2026-12-10
-loving2025lrkallisto	41325434	10.1371/journal.pcbi.1013692	Long-read sequencing transcriptome quantification with lr-kallisto	2025	PubMed esummary	2026-12-10
-patro2017salmon	28263959	10.1038/nmeth.4197	Salmon provides fast and bias-aware quantification of transcript expression	2017	PubMed esummary	2026-12-10
-mudge2025gencode	39565199	10.1093/nar/gkae1078	GENCODE 2025: reference gene annotation for human and mouse	2025	PubMed esummary	2026-12-10
-zerbino2018ensembl	29155950	10.1093/nar/gkx1098	Ensembl 2018	2018	PubMed esummary	2026-12-10
-vandervaart1998asymptotic		10.1017/cbo9780511802256	Asymptotic Statistics	1998	Crossref works	2026-12-10
-gill1995vantrees		10.2307/3318681	Applications of the van Trees Inequality: A Bayesian Cramér-Rao Bound	1995	Crossref works	2026-12-10
-howard1966information		10.1109/tssc.1966.300074	Information Value Theory	1966	Crossref works	2026-12-10
-frazier2008knowledge		10.1137/070693424	A Knowledge-Gradient Policy for Sequential Information Collection	2008	Crossref works	2026-12-10
-dinkelbach1967nonlinear		10.1287/mnsc.13.7.492	On Nonlinear Fractional Programming	1967	Crossref works	2026-12-10
-chow1963optimal		10.1007/bf00535296	On optimal stopping rules	1963	Crossref works	2026-12-10
-karp1972reducibility		10.1007/978-1-4684-2001-2_9	Reducibility among Combinatorial Problems	1972	Crossref works	2026-12-10
-ibarra1975fast		10.1145/321906.321909	Fast Approximation Algorithms for the Knapsack and Sum of Subset Problems	1975	Crossref works	2026-12-10
-nemhauser1978analysis		10.1007/bf01588971	An analysis of approximations for maximizing submodular set functions—I	1978	Crossref works	2026-12-10
-varadhan2008squarem		10.1111/j.1467-9469.2007.00585.x	Simple and Globally Convergent Methods for Accelerating the Convergence of Any EM Algorithm	2008	Crossref works	2026-12-10
-dempster1977em		10.1111/j.2517-6161.1977.tb01600.x	Maximum Likelihood from Incomplete Data Via the EM Algorithm	1977	Crossref works	2026-12-10
+li2025miniquant	40461779	10.1038/s41587-025-02633-9	Improving gene isoform quantification with miniQuant	2026	PubMed esummary	2026-12-11
+zhang2026condition	41894166	10.1093/bib/bbag134	Quantifying transcript complexity via the condition number of gene-specific random matrix	2026	PubMed esummary	2026-12-11
+du2012iqseq	22238592	10.1371/journal.pone.0029175	IQSeq: integrated isoform quantification analysis based on next-generation sequencing	2012	PubMed esummary	2026-12-11
+salzman2011statistical	24307754	10.1214/10-STS343	Statistical Modeling of RNA-Seq Data	2011	PubMed esummary	2026-12-11
+apostolides2024mpaqt	39026819	10.1101/2024.07.11.603067	Accurate isoform quantification by joint short- and long-read RNA-sequencing	2024	PubMed esummary; Crossref posted date	2026-12-11
+talukder2025joli	42146486	10.1101/2025.02.08.637184	Multi-sample, multi-platform isoform quantification using empirical Bayes	2025	PubMed esummary; Crossref posted date	2026-12-11
+weilguny2023bossruns	36593407	10.1038/s41587-022-01580-z	Dynamic, adaptive sampling during nanopore sequencing using Bayesian experimental design	2023	PubMed esummary	2026-12-11
+debruyne2025adaptive	41068925	10.1186/s13059-025-03813-1	Evaluating the potential and limitations of nanopore adaptive sampling for targeted transcriptome sequencing	2025	PubMed esummary	2026-12-11
+wang2024direct	38212309	10.1038/s41467-023-44656-3	Direct RNA sequencing coupled with adaptive sampling enriches RNAs of interest in the transcriptome	2024	PubMed esummary	2026-12-11
+naarmann2023adaptive	37673469	10.1261/rna.079727.123	Adaptive sampling for nanopore direct RNA-sequencing	2023	PubMed esummary	2026-12-11
+zhang2024profit	39443694	10.1038/s41556-024-01537-1	Real-time and programmable transcriptome sequencing with PROFIT-seq	2024	PubMed esummary	2026-12-11
+wang2023tequila	37553321	10.1038/s41467-023-40083-6	TEQUILA-seq: a versatile and low-cost method for targeted long-read RNA sequencing	2023	PubMed esummary	2026-12-11
+chen2025sgnex	40082608	10.1038/s41592-025-02623-4	A systematic benchmark of Nanopore long-read RNA sequencing for transcript-level analysis in human cell lines	2025	PubMed esummary	2026-12-11
+lapka2026adaptive	43052478	10.1007/s10142-026-02134-1	Adaptive sampling: information-guided selection for targeted long-read sequencing and epigenetic studies	2026	PubMed esummary	2026-12-11
+pardo2024lrgasp	38849569	10.1038/s41592-024-02298-3	Systematic assessment of long-read RNA-seq methods for transcript identification and quantification	2024	PubMed esummary	2026-12-11
+hardwick2016sequins	27502218	10.1038/nmeth.3958	Spliced synthetic genes as internal controls in RNA sequencing experiments	2016	PubMed esummary	2026-12-11
+zare2025oarfish	40662837	10.1093/bioinformatics/btaf240	Oarfish: enhanced probabilistic modeling leads to improved accuracy in long read transcriptome quantification	2025	PubMed esummary	2026-12-11
+loving2025lrkallisto	41325434	10.1371/journal.pcbi.1013692	Long-read sequencing transcriptome quantification with lr-kallisto	2025	PubMed esummary	2026-12-11
+patro2017salmon	28263959	10.1038/nmeth.4197	Salmon provides fast and bias-aware quantification of transcript expression	2017	PubMed esummary	2026-12-11
+mudge2025gencode	39565199	10.1093/nar/gkae1078	GENCODE 2025: reference gene annotation for human and mouse	2025	PubMed esummary	2026-12-11
+zerbino2018ensembl	29155950	10.1093/nar/gkx1098	Ensembl 2018	2018	PubMed esummary	2026-12-11
+vandervaart1998asymptotic		10.1017/cbo9780511802256	Asymptotic Statistics	1998	Crossref works	2026-12-11
+gill1995vantrees		10.2307/3318681	Applications of the van Trees Inequality: A Bayesian Cramér-Rao Bound	1995	Crossref works	2026-12-11
+howard1966information		10.1109/tssc.1966.300074	Information Value Theory	1966	Crossref works	2026-12-11
+frazier2008knowledge		10.1137/070693424	A Knowledge-Gradient Policy for Sequential Information Collection	2008	Crossref works	2026-12-11
+dinkelbach1967nonlinear		10.1287/mnsc.13.7.492	On Nonlinear Fractional Programming	1967	Crossref works	2026-12-11
+chow1963optimal		10.1007/bf00535296	On optimal stopping rules	1963	Crossref works	2026-12-11
+karp1972reducibility		10.1007/978-1-4684-2001-2_9	Reducibility among Combinatorial Problems	1972	Crossref works	2026-12-11
+ibarra1975fast		10.1145/321906.321909	Fast Approximation Algorithms for the Knapsack and Sum of Subset Problems	1975	Crossref works	2026-12-11
+huh2025assortment		10.1016/j.orl.2024.107238	Assortment optimization under the multinomial logit choice model with product-specific capacities	2025	Crossref works	2026-12-11
+nemhauser1978analysis		10.1007/bf01588971	An analysis of approximations for maximizing submodular set functions—I	1978	Crossref works	2026-12-11
+varadhan2008squarem		10.1111/j.1467-9469.2007.00585.x	Simple and Globally Convergent Methods for Accelerating the Convergence of Any EM Algorithm	2008	Crossref works	2026-12-11
+dempster1977em		10.1111/j.2517-6161.1977.tb01600.x	Maximum Likelihood from Incomplete Data Via the EM Algorithm	1977	Crossref works	2026-12-11

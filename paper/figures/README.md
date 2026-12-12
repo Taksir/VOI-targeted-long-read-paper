@@ -7,7 +7,10 @@ width (17 cm). Fonts 6.3 to 9 pt at print size. No titles inside figures. Policy
 style or hatch, so they read in greyscale. Greys for "No panel" and "Random genes" are deliberate reference colours.
 
 Policy names used in all figures: No panel, Random genes, Expression only, K-value, K-value top half by expression
-(K with the expression filter), Posterior variance, Value first read, Value capacity grid (the capacity-grid rule).
+(K with the expression filter), Fewest short reads (the genes with the lowest short-read depth), Posterior variance,
+Posterior variance at the size of the value panel (matched size), Value first read, Value capacity grid (the
+capacity-grid rule). Short labels in panels with little room: Top K, K, filter, Few short reads, Post. var.,
+Post. var., matched, Value, first, Value, grid.
 
 ## fig1_overview (`make_fig1_overview.py`)
 - Inputs: none. A schematic with no numbers.
@@ -31,23 +34,28 @@ Policy names used in all figures: No panel, Random genes, Expression only, K-val
 
 ## fig3_simulation (`make_fig3_simulation.py`)
 - Inputs: `results/sim/main/scenarios_by_metric.tsv` (columns `policy`, `panel_size`, `budget`, `measure`=sq, `metric`,
-  `mean`, `lo`, `hi`), `results/sim/main/paired_by_metric.tsv` (columns `policy`=voi_capacity, `versus`, `panel_size`,
-  `budget`, `metric`, `rel_reduction`, `rel_lo`, `rel_hi`).
-- a: mean squared usage error (equal weight per gene) against panel size at the middle budget (108,100 long reads),
-  95% intervals over 40 replicates; dashed line is no panel.
-- b, c: relative error reduction of the capacity-grid value panel against K with the expression filter (b) and against
-  no panel (c) at the middle budget, for all genes (equal weight, the headline), the three short-read depth thirds,
-  and the expression-weighted mean. Paired 95% intervals.
-- d: the equal-weight reduction against total long reads, by panel size, against K with the filter (solid) and no panel (dashed).
+  `mean`, `lo`, `hi`), `results/sim/added/scenarios.tsv` (the fewest-short-reads rows of panel a),
+  `results/sim/added/paired.tsv` (columns `design`, `policy`=voi_capacity, `versus`, `panel_size`, `budget`, `metric`,
+  `rel_reduction`, `rel_lo`, `rel_hi`).
+- a: mean squared usage error (equal weight per gene) against panel size at 108,100 long reads, 95% intervals over 40
+  replicates; the dashed line is no panel.
+- b, c: relative error reduction of the capacity-grid value panel against top K (b) and against the genes with the
+  fewest short reads (c) at 108,100 long reads, with equal weight per gene, with expression weights and reweighted to
+  all expressed genes, for panels of 50, 200 and 500 genes. Paired 95% intervals.
+- d: the equal-weight reduction against the genes with the fewest short reads at 108,100 long reads, by the source of
+  the design data: the same replicate (40 replicates), an independent replicate and a second replicate of the same
+  cell line (16 replicates each).
 
 ## fig4_sgnex (`make_fig4_sgnex.py`)
-- Inputs: `results/sgnex/headline.tsv` (`policy`, `k`, `B`, `tests`, `fed_tests`, `gain_sq_all`(+`_lo`,`_hi`),
-  `gain_sq_wexpr`(+`_lo`,`_hi`)), `strata_across_tests.tsv` (`policy`, `k`, `B`, `group`, `gain_sq`),
-  `truth_quality.tsv` (`comparison`=truth_half_vs_half, `stratum`, `mean_sq`), `sequin_check.tsv` (`comparison`, `mean_sq`).
+- Inputs: `results/sgnex/added/by_setting.tsv` (gain by policy, panel size and budget, with 95% t-intervals over the
+  six test configurations), `results/sgnex/added/paired.tsv` (value panel minus each other policy, paired t-intervals),
+  `results/sgnex/added/by_line.tsv` (the same differences by cell line), `truth_quality.tsv` (`comparison`=
+  truth_half_vs_half, `stratum`, `mean_sq`), `sequin_check.tsv` (`comparison`, `mean_sq`).
 - a: equal-weight gain (short-read-only error minus error with long reads, squared usage) against long reads for panels
   of 500 genes, mean over the six test configurations with 95% t-intervals. Only cells where all six configurations were
-  fed for the policy are drawn, so some policies stop at a smaller budget (`fed_tests` in `headline.tsv`).
-- b: gain by short-read depth third, panel of 500 genes and 5,000 reads (no interval in the source file).
+  fed are drawn, so a line ends where a configuration could not supply the full budget.
+- b: paired difference of the value panel minus each other policy at 500 genes and 5,000 reads, with 95% t-intervals;
+  points are the cell-line means (HCT116, K562, MCF7).
 - c: expression-weighted gain in the same cell, with 95% intervals.
 - d: the error floor of the truth. Sequin genes: error of the short-read estimate, of the pooled long-read truth and of
   the test long reads against the known sequin mix (one point per sample carrying sequins). Right: disagreement between

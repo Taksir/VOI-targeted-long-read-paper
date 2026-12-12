@@ -85,7 +85,11 @@ def run(a):
     # ---------------- GENCODE v50, annotation only ----------------
     g = prepare_structure(collect(a.gencode))
     mq = None
-    if a.mq_k and os.path.exists(a.mq_k):
+    for f in (a.mq_k, a.mq_k_ens, a.mq_xlsx):
+        if f and not os.path.exists(f):
+            # a missing code-derived K table would silently change the K ranking to the K_L150 fallback
+            raise SystemExit(f"input file not found: {f}")
+    if a.mq_k:
         mq = pd.read_csv(a.mq_k, sep="\t", na_values=["NA"])
         mq["mq_T"] = mq["SR_A_dim"].str.extract(r"\((\d+),\s*(\d+)\)")[1].astype(float)
         mq["mq_S"] = mq["SR_A_dim"].str.extract(r"\((\d+),\s*(\d+)\)")[0].astype(float)
@@ -159,7 +163,7 @@ def run(a):
     # ---------------- Ensembl 91 with expression ----------------
     rows = collect(a.ens91)
     e = prepare_structure(rows)
-    if a.mq_k_ens and os.path.exists(a.mq_k_ens):
+    if a.mq_k_ens:
         mqe = pd.read_csv(a.mq_k_ens, sep="\t", na_values=["NA"], low_memory=False)
         e = e.merge(mqe[["Gene", "SR_generalized_condition_number", "SR_regular_condition_number"]].rename(
             columns={"Gene": "gene_id", "SR_generalized_condition_number": "K_mq_code", "SR_regular_condition_number": "mq_regular"}),
@@ -235,7 +239,7 @@ def run(a):
     bins = [1, 2, 3, 5, 8, 13, 25, np.inf]
     labels = ["1<K<=2", "2<K<=3", "3<K<=5", "5<K<=8", "8<K<=13", "13<K<=25", "K>25"]
     binrows = []
-    if a.mq_xlsx and os.path.exists(a.mq_xlsx):
+    if a.mq_xlsx:
         import openpyxl
         ws = openpyxl.load_workbook(a.mq_xlsx, read_only=True)["Supplementary Table 3"]
         for r in ws.iter_rows(values_only=True):

@@ -9,6 +9,7 @@ about 15 MB; rebuilt by the commands below). `results/theory_check/summary.tsv` 
 - **Mismatches with the theory statements: none for any statement marked PROVED in `theory/STATUS.md`.** Every such statement has a numerical
   test in the table below and passes. The three REFUTED claims (S2.7, S3.8b, S4.7b) and the two refuted-by-example claims in S4.4 were
   reproduced with a counterexample. The OPEN statements S2.6, S2.8 and S4.5b show no violation, and this is not a verdict on any proof.
+- **Update (2026-12-11).** `tests/theory/exact_examples.py` (output `results/theory_checks/exact_examples.tsv`): S2.8 REFUTED also for B = I (exact rational second difference -4.669383); S3.8b refuted again with a pair that meets the premise (equal n_S and I_L); S4.5b PROVED by a Subset Sum reduction for the scalar Fisher form (6,469 instances, 321,639 panels, 0 violations).
 - **Second round (S5 and S2.8).** Every PROVED S5 statement passed. Two things went back to the theory:
   (i) S5.1(b): the text said equality holds throughout in the scalar family, but the integrated form is strict (v=a=b=1, n1=0, n2=1:
   1/Delta(1) - 1/Delta(0) = 3 against 2(n2-n1)/R(n1) = 2). (ii) S2.8 is refuted: the theory's instance reproduces. The first run found nothing

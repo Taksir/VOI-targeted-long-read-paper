@@ -1,4 +1,4 @@
-% Status: PROVED (S3.1, S3.2, S3.3, S3.4, S3.5, S3.6, S3.7, S3.8a); REFUTED (S3.8b, conjectured claims as ranking rules).
+% Status: PROVED (S3.1, S3.2, S3.3, S3.4, S3.5, S3.6, S3.7, S3.8a); REFUTED (S3.8b, conjectured claims as ranking rules). S3.8b proof replaced 2026-12-11.
 \section{Result 2: link between the K-value and the value of information}\label{sec:klink}
 
 \paragraph{Status.} The two-sided bounds S3.1--S3.5, the pairwise conditions S3.6 and the three divergence
@@ -6,6 +6,9 @@ families S3.7 are PROVED. The conjectured scalar rule (``the rankings part when 
 PROVED in the scalar model (S3.8a) and REFUTED as an exact rule for matrices (S3.8b). The conjectured claim that the
 worst-direction variance lies between $p_{\min}K^2/\sigma_{\max}^2$ and $p_{\max}K^2/\sigma_{\max}^2$ per read is
 half right: the upper side holds as written; the lower side needs a factor $c_A^{-2}$ (S3.3).
+
+\paragraph{Update 2026-12-11.} The alt5/alt3 proof of S3.8b below does not meet the premise (the two genes differ in long-read information, and with two isoforms the model is scalar). The supplement now refutes S3.8b with two two-isoform genes with equal $n_S=1000$ and equal $\widetilde I_L=2$ (full-length reads): $K_A=5.480>K_B=4.458$ but $\Delta_A(0)=8.0\times10^{-6}<\Delta_B(0)=1.25\times10^{-5}$. The cause is the scale of the information, not direction (\texttt{tests/theory/exact\_examples.py}).
+
 
 \paragraph{Setting and assumptions.} Short reads in $\phi$ coordinates, where the model is linear:
 $p=A\phi$ with $A\in\mathbb R^{C_S\times T}$ the matrix that defines $K$ (regions or classes, S1.5); $C_S$ is its number of rows. (Earlier versions wrote $S$ for this number; $S$ now names only a capture panel.) Tangent basis $U$. One-read short-read

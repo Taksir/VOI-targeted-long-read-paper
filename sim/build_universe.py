@@ -36,6 +36,9 @@ def read_expr(path, runs):
 
 
 def usage(cnt, eff):
+    """True usage of the simulated universe: molecule shares, smoothed by adding THETA_FLOOR to each isoform and
+    renormalising, so that no isoform has usage zero. This smoothing changes the truth; the floor in
+    voilr.design.prior_precision only bounds the prior curvature and leaves theta unchanged."""
     mol = cnt / eff
     th = mol / mol.sum()
     T = len(th)

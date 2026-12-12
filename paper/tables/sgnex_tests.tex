@@ -1,0 +1,26 @@
+% Built by paper/tools/make_supp_tables.py. Do not edit by hand.
+\begin{table}[!tbp]
+\centering\small
+\caption{SG-NEx gains at a cap of 500 genes and 5,000 reads, in units of $10^{-3}$. Each row averages 20 draws. PV denotes short-read variance. Matched PV uses the number of genes selected by the grid. The same configurations supply both sets of scores.}\label{tab:sgnextests}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Line & Rep. & Depth & PV & Matched PV & First read & Grid & Top K \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Equal gene weights}} \\
+HCT116 & 3 & 6.27 & 8.04 & 6.02 & 7.83 & 6.49 & 2.36 \\
+HCT116 & 4 & 6.83 & 7.98 & 6.43 & 8.01 & 7.00 & 2.31 \\
+HCT116 & 5 & 6.02 & 7.40 & 5.97 & 7.60 & 6.06 & 2.12 \\
+MCF7 & 3 & 10.56 & 11.26 & 7.79 & 10.48 & 8.32 & 4.91 \\
+MCF7 & 4 & 8.95 & 10.29 & 6.94 & 10.27 & 5.85 & 3.91 \\
+K562 & 4 & 9.50 & 12.70 & 7.91 & 12.57 & 7.21 & 4.32 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Expression weights}} \\
+HCT116 & 3 & 1.52 & 1.73 & 1.16 & 1.70 & 1.19 & 2.97 \\
+HCT116 & 4 & 1.79 & 1.60 & 1.11 & 1.63 & 1.23 & 3.24 \\
+HCT116 & 5 & 1.45 & 1.51 & 1.13 & 1.57 & 1.04 & 2.73 \\
+MCF7 & 3 & 3.38 & 3.35 & 2.15 & 3.37 & 2.09 & 4.13 \\
+MCF7 & 4 & 4.11 & 4.46 & 1.96 & 4.37 & 1.71 & 5.04 \\
+K562 & 4 & 4.65 & 5.74 & 2.47 & 5.66 & 2.23 & 4.41 \\
+\bottomrule
+\end{tabular}
+\end{table}

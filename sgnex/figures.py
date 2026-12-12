@@ -9,7 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-OUT = os.path.join(ROOT, "results", "sgnex")
+OUT = os.environ.get("SGNEX_OUT", os.path.join(ROOT, "results", "sgnex"))  # same default as sgnex.analyze
 
 COL = {"voi_capacity": "#1b6ca8", "voi_first": "#6fa8d6", "invvar": "#7a9e3a", "oracle": "#222222", "K": "#c4572a",
        "K_expr50": "#e39a2d", "expr": "#8c6bb1", "uniform": "#999999", "none": "#444444"}

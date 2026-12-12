@@ -11,7 +11,7 @@ RULE = {
     "batch_fisher":        ("Batch rule",                        "#0072B2", "P", "-"),
     "plan_from_pilot":     ("Planned from pilot",                "#009E73", "o", "-"),
     "derivative_fisher":   ("Derivative rule",                   "#56B4E9", "^", "-"),
-    "derivative_hybrid":   ("Exact one-read rule",               "#CC79A7", "v", (0, (3, 1, 1, 1))),
+    "derivative_hybrid":   ("Mixed rule",                        "#CC79A7", "v", (0, (3, 1, 1, 1))),
     "fixed_best_loo":      ("Best fixed depth",                  "#D55E00", "D", "-"),
     "pilot_only":          ("Stop at pilot",                     "#E69F00", "s", (0, (1, 1))),
     "fisher_oracle_grid":  ("Oracle on the batch grid (floor)",  "#000000", "x", (0, (4, 2))),

@@ -19,6 +19,8 @@ POLICY = {
     "K":            ("K-value",                 "#E69F00", "s", "-",           "//"),
     "K_expr50":     ("K-value, top half by expression", "#D55E00", "D", "-",  "\\\\"),
     "invvar":       ("Posterior variance",      "#56B4E9", "^", "-",           "--"),
+    "invvar_gridsize": ("Posterior variance, size of value panel", "#56B4E9", ">", (0, (2, 1)), "-|"),
+    "lowdepth":     ("Fewest short reads",      "#A6761D", "<", (0, (5, 1, 1, 1)), "x-"),
     "voi_first":    ("Value, first read",       "#009E73", "o", "-",           "||"),
     "voi_capacity": ("Value, capacity grid",    "#0072B2", "P", "-",           ""),
     "oracle":       ("Fisher form at long-read truth usage",     "#000000", "*", (0, (5, 1)),   "++"),

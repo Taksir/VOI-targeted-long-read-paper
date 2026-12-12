@@ -25,7 +25,7 @@
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 
-\title{Supplementary material for\\ ``Ranking genes for targeted long-read panels by value of information and by the K-value''}
+\title{Supplementary material for\\ ``Ranking genes for targeted long-read isoform quantification by value of information and by the K-value''}
 \author{Md Taksir Hasan Majumder\\[2pt]
 \small Department of Genetics, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA}
 \date{}
@@ -42,7 +42,8 @@ proved. Section~\ref{sec:checks} lists the numerical checks behind every number 
 short-read class matrix and $B$ ($C\times T$) the long-read class matrix. Their columns sum to one. $U$ is a
 $T\times(T-1)$ matrix with orthonormal columns that span $\{v:\mathbf 1^{\top}v=0\}$. $\widetilde I_S$ and $\widetilde
 I_L$ are the Fisher information of one short and one long read in tangent coordinates. $J$ is the current
-precision. $W\succeq0$ is the loss weight. $R(n)=\operatorname{tr}(W(J_0+n\widetilde I_L)^{-1})$ is the Fisher-form risk
+precision, and $J_0$ is the precision before any long read: the prior precision $\Lambda_0$ plus the information of
+the short reads. $W\succeq0$ is the loss weight. $R(n)=\operatorname{tr}(W(J_0+n\widetilde I_L)^{-1})$ is the Fisher-form risk
 after $n$ long reads and $\Delta(n)=-R'(n)$ is the value of the next read in the derivative form.
 
 \paragraph{Fisher regime.} We say that a gene is in the \emph{Fisher regime} when
@@ -54,7 +55,7 @@ the maximum-likelihood fit with a mean ratio of 1.001 over 278 cases inside this
 \section{Read model}\label{sec:model}
 
 All results in this section are proved. They are setup, not new results: the joint likelihood and the
-Fisher information of one read are known~\cite{du2012iqseq,li2025miniquant}, and class counts are sufficient
+Fisher information of one read are known~\cite{salzman2011statistical,du2012iqseq}, and class counts are sufficient
 statistics~\cite{salzman2011statistical}. The
 truncation-aware long-read class matrix is a modelling choice.
 
@@ -180,8 +181,8 @@ the matrix that defines $K$.
 \section{Value of the next long read}\label{sec:voi}
 
 Lemmas and propositions \ref{s:S2-1} to \ref{s:S2-5} and Proposition~\ref{s:S2-7} are proved.
-Conjecture~\ref{s:S2-6} is open. Counterexample~\ref{s:S2-8} shows that discrete convexity of the expected risk
-under observed updates fails in general. The case of full-length reads is open (Conjecture~\ref{s:S2-8b}).
+Conjecture~\ref{s:S2-6} is not proved here. Counterexample~\ref{s:S2-8} shows that discrete convexity of the expected
+risk under observed updates fails, also for full-length reads.
 
 \paragraph{Exact and approximate quantities.} Three quantities are in play.
 \begin{enumerate}[label=(\roman*)]
@@ -218,9 +219,29 @@ expectation over $c$. The bounds follow termwise because $h_c^{\top}J^{-1}WJ^{-1
 $\sum_cp_ch_c^{\top}J^{-1}WJ^{-1}h_c=\Delta(J)$ by \eqref{eq:fisher}.
 \end{proof}
 \begin{remark}
-$q_c$ is the leverage of one read. When the gene already has many reads, $q_c\to0$ and $\Delta_1\to\Delta$. The
+$q_c$ is the leverage of one read. When precision grows without bound in all directions at fixed interior usage, $q_c\to0$ and
+$\Delta_1-\Delta\to0$. The
 update of $J$ by $h_ch_c^{\top}$ is the exact observed information because $p^L$ is linear in $\theta$ (Proposition~\ref{s:S1-3}). The
 Gaussian posterior is the approximation, not the algebra.
+\end{remark}
+
+\begin{remark}[Exact posterior comparison for a single read]
+Condition on the reads already observed. Let $m$ and $V$ be the posterior mean and covariance of
+$\xi$, and write $p_c(\xi)$ for the affine probability of long-read class $c$ with gradient $g_c$.
+Its predictive probability is $p_c(m)$. For each class with positive predictive probability, Bayes' rule gives
+\[
+\mathbb E[\xi\mid c]-m
+=\frac{\mathbb E[(\xi-m)p_c(\xi)]}{p_c(m)}
+=\frac{Vg_c}{p_c(m)}.
+\]
+By total covariance the expected decrease in weighted posterior variance is
+\[
+\operatorname{tr}\!\left(W\{V-\mathbb E_c[\operatorname{Cov}(\xi\mid c)]\}\right)
+=\sum_{c:p_c(m)>0}\frac{g_c^\top VWVg_c}{p_c(m)}
+=\operatorname{tr}\big(WV\widetilde I_L(m)V\big).
+\]
+This has the derivative's form with exact moments. The fitted mode and inverse precision need not equal
+$m$ and $V$, and the rank-one update in Proposition~\ref{s:S2-1} has an additional denominator.
 \end{remark}
 
 \begin{lemma}[Monotone and convex Fisher-form risk]\label{s:S2-2}
@@ -265,6 +286,10 @@ Hence the Bayes risk $\mathcal B(n)=\mathbb E\operatorname{tr}\big(W\operatornam
 $\mathcal B(n)\ge R_{\mathrm{vT}}(n):=\operatorname{tr}\big(W(n_S\bar I_S+n\bar I_L+J_\pi)^{-1}\big)$, and $R_{\mathrm{vT}}$ is
 nonincreasing and convex in $n$ (Lemma~\ref{s:S2-2}).
 \end{proposition}
+\paragraph{Scope of the bound.} The bound is averaged over the prior. It is a statement about $\mathcal B(n)$, not about
+the risk at a fixed truth. The estimator of the main text uses a Dirichlet prior with all $\alpha_t=1.05$. For it
+$\mathbb E_\pi[\theta_t^{-2}]$ is infinite, so $J_\pi$ is infinite and the bound is void. Proposition~\ref{s:S2-4} therefore
+supports the Fisher form only for priors with $\alpha_t>2$, not for the prior that the estimator uses.
 \begin{proof}
 Let $f(x\mid\xi)$ be the likelihood and $s=\nabla_\xi\log\big(f(X\mid\xi)\pi(\xi)\big)$. Since $\pi f$ vanishes on
 $\partial\Xi$, the divergence theorem gives $\int_\Xi\partial_j\big[(\hat\xi_i-\xi_i)f\pi\big]\,d\xi=0$, so
@@ -296,17 +321,20 @@ squared error of usage is $\sum_t(\hat\theta_t-\theta_t)^2$. Convexity: $\frac{d
 A Monte Carlo check with $\alpha=(3,2,4)$ and $n\in\{0,5,20\}$ agrees to within 1\% (Section~\ref{sec:checks}).
 \end{proof}
 
-\begin{conjecture}[The Fisher form is the large-sample Bayes risk]\label{s:S2-6}
-Claim: with $n_S=\omega N$, $n=(1-\omega)N$, $\omega\in(0,1)$ fixed, an interior true parameter, $J\succ0$, and a
+\begin{conjecture}[Large-sample expected posterior variance at fixed usage]\label{s:S2-6}
+Claim: with $n_S=\omega N$, $n=(1-\omega)N$, $\omega\in(0,1)$ fixed, an identifiable joint model, an interior true parameter,
+positive definite $\omega\widetilde I_S+(1-\omega)\widetilde I_L$, and a
 prior that is continuous and positive at the truth, $N\cdot\mathcal B\to\operatorname{tr}\big(W(\omega\widetilde I_S+(1-\omega)\widetilde I_L)^{-1}\big)$
 when $\mathcal B$ is the expected posterior variance at a fixed truth.
 \end{conjecture}
 \paragraph{Known results on the large-sample risk.} The joint model is an i.i.d.\ model if each read's type is drawn with
-probability $\omega$, and it is a smooth, identifiable, finite-dimensional multinomial model. The Bernstein--von
+probability $\omega$, and under these conditions it is a regular finite-dimensional multinomial model. The Bernstein--von
 Mises theorem (\cite{vandervaart1998asymptotic}, Theorem~10.1) then gives convergence of the rescaled
 posterior in total variation. Convergence of the posterior \emph{variance} needs, in addition, uniform
-integrability of $N\|\xi-\hat\xi\|^2$ under the posterior. We have not proved it. The lower half follows from Proposition~\ref{s:S2-4}:
-$\liminf N\mathcal B\ge$ the stated limit when $\mathcal B$ is averaged over the prior. The upper half is open.
+integrability of $N\|\xi-\hat\xi\|^2$ under the posterior. Such results may be standard for regular multinomial models,
+but we do not prove them here. Proposition~\ref{s:S2-4} does not give either half. It bounds the risk averaged over the
+prior, and its limit $\operatorname{tr}(W\bar I^{-1})$, with $\bar I=\mathbb E_\pi\big(\omega\widetilde I_S+(1-\omega)\widetilde I_L\big)$, is at most the
+prior average of the limit in the conjecture, by Jensen's inequality for the convex map $X\mapsto\operatorname{tr}(WX^{-1})$.
 
 \begin{proposition}[No pathwise diminishing returns]\label{s:S2-7}
 The claim ``for every $J\succ0$ and PSD $H,K$, $\operatorname{tr}(WJ^{-1})-\operatorname{tr}(W(J+H)^{-1})\ge\operatorname{tr}(W(J+K)^{-1})-\operatorname{tr}(W(J+K+H)^{-1})$''
@@ -322,24 +350,22 @@ allocation results need. They do not hold read by read along a realised path. So
 supermodular over arbitrary sets of reads.
 
 \begin{counterexample}[Discrete convexity fails under observed updates]\label{s:S2-8}
-The claim ``$n\mapsto\mathbb E\operatorname{tr}(W(J_0+S_n)^{-1})$ (Lemma~\ref{s:S2-3}) is discretely convex for every $J_0\succ0$'' is false, even with $W=I$.
+The claim ``$n\mapsto\mathbb E\operatorname{tr}(W(J_0+S_n)^{-1})$ (Lemma~\ref{s:S2-3}) is discretely convex for every $J_0\succ0$'' is false,
+even with $W=I$ and full-length long reads ($B=I$).
 \end{counterexample}
-\paragraph{Numerical evidence.} Exact enumeration for $T=3$, $n\le6$ and 30 random instances shows no violation. A larger search
-(Section~\ref{sec:checks}) shows that the claim is false at $n=0$, even for squared error ($W=I$). The second
-difference at $n=0$ is $f_0-2f_1+f_2$ with $f_k=\mathbb E\operatorname{tr}(W(J_0+S_k)^{-1})$. For a weak $J_0$ and a random
-column-stochastic class matrix it is negative in 8 of 20000 random instances. In the worst one ($T=4$, three classes),
-$f_0,f_1,f_2\approx112.55,\ 80.49,\ 39.44$ and the second difference is $\approx-9.00$ (relative $-0.080$). $J_0$ has
-condition number 132, so only these four significant digits are stable: with the inputs rounded to 6 decimals the
-values move in the fifth digit ($-8.9966$ with full-precision inputs, $-8.9957$ with rounded ones). The full-precision
-inputs are in the repository (Section~\ref{sec:checks}). The mechanism is the one of Proposition~\ref{s:S2-7}:
-a first read in a direction that the loss weights little can make a second read much more useful. No violation was
-found for full-length reads ($B=I$, $W=I$, 20000 instances) or for the five toy genes with annotation-derived class
-matrices. The restricted claim stays open (Conjecture~\ref{s:S2-8b}). The allocation and stopping results use the Fisher form, which is
-convex by Lemma~\ref{s:S2-2}, so they do not depend on discrete convexity.
+\paragraph{Exact instance.} Take $T=4$, $B=I_4$, $\theta=(9,9,1,1)/20$ and the orthonormal tangent basis
+$U=[u_1\,u_2\,u_3]$ with $u_1=(1,-1,10,-10)^{\top}/\sqrt{202}$, $u_2=(1,1,-1,-1)^{\top}/2$ and
+$u_3=(10,-10,-1,1)^{\top}/\sqrt{202}$. In this basis let $W=I_3$ (squared error of usage) and
+$J_0=\operatorname{diag}(1/100,1/10,10)$. A full-length read of isoform $t$ has probability $\theta_t$ and score
+$h_t=U^{\top}e_t/\theta_t$. Let $f_k=\mathbb E\operatorname{tr}(W(J_0+S_k)^{-1})$. Enumeration of all read paths in exact rational
+arithmetic gives $f_0=110.1$, $f_1=79.880973$ and $f_2=44.992564$ (rounded), so the second difference
+$f_0-2f_1+f_2=-4.669383$ is negative (relative $-0.042$). The second read lowers the risk by more than the first. A
+double-precision computation gives the same value (Section~\ref{sec:checks}). The mechanism is the one of
+Proposition~\ref{s:S2-7}: one read can raise the value of the next one. A random search over
+column-stochastic class matrices also finds violations (8 of 20000 instances with a weak $J_0$). The allocation and
+stopping results use the Fisher form, which is convex by Lemma~\ref{s:S2-2}, so they do not depend on discrete
+convexity.
 
-\begin{conjecture}[Discrete convexity for full-length reads]\label{s:S2-8b}
-For full-length long reads ($B=I$) and every $J_0\succ0$, $n\mapsto\mathbb E\operatorname{tr}(W(J_0+S_n)^{-1})$ is discretely convex.
-\end{conjecture}
 
 \paragraph{Value used in later sections.} For gene $g$ with $n_g$ long reads so far, the static value of
 the next long read is $\Delta_g(n_g)=\operatorname{tr}\big(W_gJ_{g}^{-1}\widetilde I_{L,g}J_{g}^{-1}\big)$,
@@ -348,8 +374,8 @@ most the factor $1+\max_cq_c$.
 
 \section{K-value, depth and abundance in the value of a long read}\label{sec:klink}
 
-All results in this section are proved. Proposition~\ref{s:S3-8}(b) shows that a natural scalar rule fails for
-matrices. In Theorem~\ref{s:S3-3} the lower bound needs the factor $c_A^{-2}$. Without it the bound is false in
+All results in this section are proved. Proposition~\ref{s:S3-8}(b) shows that a natural scalar rule fails for real
+class matrices, because $K$ does not fix the scale of the information. In Theorem~\ref{s:S3-3} the lower bound needs the factor $c_A^{-2}$. Without it the bound is false in
 general: a numerical check (Section~\ref{sec:checks}) found 1189 violations in 200000 random class matrices.
 
 \paragraph{Setting and assumptions.} Short reads in $\phi$ coordinates, where the model is linear:
@@ -446,7 +472,7 @@ Other exon lengths or another region definition give another $K$. Short reads ca
 $\operatorname{rank}A=3$ and $K=8.1928$. With $\lambda_0=1$ and 30\% full-length long reads, $\Delta(0)$ is 1.759, 1.758, 1.758 and
 1.758 at $n_S=10^2,10^3,10^4,10^5$, against the floor $v^{\top}\widetilde I_Lv=1.7581$ (Section~\ref{sec:checks}).
 
-\begin{theorem}[Value of the first long read scales as $K^4$ over depth squared]\label{s:S3-5}
+\begin{theorem}[Bounds on the initial derivative in terms of K and depth]\label{s:S3-5}
 Full column rank, $\sigma_T^2C_S<T$, negligible prior ($J=n_S\widetilde I_S$). All matrices ($W$, $\widetilde I_L$, $J$) are in
 $\phi$-tangent coordinates. For usage error with equal effective lengths these are the $\theta$-tangent coordinates. Then
 \[
@@ -466,7 +492,8 @@ $\lambda_{\max}(W)\operatorname{tr}(X^2)$. And $\lambda_{\max}(X)^2\le\operatorn
 $X\preceq(n_S\widetilde I_S)^{-1}$ gives the upper bound, and $\lambda_{\max}(X)=1/\lambda_{\min}(J)\ge1/(\lambda_{\max}(\Lambda_0)+n_S\lambda_{\min}(\widetilde I_S))$
 gives the lower one.
 \end{proof}
-\paragraph{Scaling and slack of the bounds.} The heuristic ``$K^4$ over depth squared'' is correct as a scaling law, but only up to the slack
+\paragraph{Scaling and slack of the bounds.} Both bounds contain $K^4/n_S^2$, with gene-specific coefficients.
+For positive lower bounds the ratio is
 \[
 Q_g=\frac{U_g}{L_g}=(T-1)\,\kappa(W)\,\kappa(\widetilde I_L)\Big(\frac{p_{\max}}{p_{\min}}\Big)^2c_A^4 .
 \]
@@ -508,19 +535,25 @@ the largest $K$ has the smallest value. With 50\% full-length reads the order of
 (c) Proposition~\ref{s:S3-4}.
 \end{proof}
 
-\begin{proposition}[A scalar rule that fails for matrices]\label{s:S3-8}
+\begin{proposition}[A scalar rule that fails for real class matrices]\label{s:S3-8}
 (a) Scalar model: $R_g(n)=w_g/(a_g+b_gn)$ with $a_g=n_{S,g}c_g/K_g^2$. Then
 $\Delta_g(0)=w_gb_gK_g^4/(n_{S,g}^2c_g^2)$. If $w,b,c$ are equal across genes, the $K$ ranking and the value ranking
-agree on a pair if and only if $(K_1-K_2)(K_1^2/n_{S,1}-K_2^2/n_{S,2})>0$. With $K_1>K_2$ they disagree if and only if
+agree strictly on a pair if and only if $(K_1-K_2)(K_1^2/n_{S,1}-K_2^2/n_{S,2})>0$. With $K_1>K_2$ their strict orders reverse if and only if
 $n_{S,1}/n_{S,2}>(K_1/K_2)^2$.
-(b) In the matrix model the rule ``equal depth and equal long-read information per read implies agreement'' is
-false.
+(b) For class matrices built from gene structures, the rule ``equal depth and equal long-read information per read
+implies agreement'' is false, already for two-isoform genes with full-length long reads.
 \end{proposition}
 \begin{proof}
-(a) Direct: $\Delta_g(0)=w_gb_g/a_g^2$. The sign condition compares $K^2/n_S$. (b) Proposition~\ref{s:S3-7}(b) has equal $n_S$ and
-$K_{\text{alt5}}/K_{\text{alt3}}=2.42$, so the scalar rule predicts that alt5 ranks first, but its value is lower. The
-cause is direction: in the scalar model the weak short-read direction is always the direction long reads inform.
-In the matrix model it need not be.
+(a) Direct: $\Delta_g(0)=w_gb_g/a_g^2$. The sign condition compares $K^2/n_S$. (b) Take $L=150$, $\theta=(1/2,1/2)$,
+$n_S=1000$, no prior, $W=I$ and full-length long reads ($B=I$), so $\widetilde I_L=2$ for both genes. Gene A has the
+exon $[0,749)$ and then one of the alternative last exons $[1200,1400)$ or $[1500,1700)$. Gene B has the exons
+$[0,474)$ and $[600,1075)$ and then the same alternative last exons. Effective lengths are 800 for both isoforms of A
+and 1000 for both isoforms of B, so $\phi=\theta$. Then $K_A=5.480>K_B=4.458$, but $\widetilde I_{S,A}=0.5>\widetilde I_{S,B}=0.4$, so
+$\Delta_A(0)=2/500^2=8.0\times10^{-6}$ is smaller than $\Delta_B(0)=2/400^2=1.25\times10^{-5}$. The one-read values
+$\Delta_1$ are $7.97\times10^{-6}$ and $1.244\times10^{-5}$ (Section~\ref{sec:checks}). The scalar rule puts A first, and the
+value puts B first. The cause is scale: $K$ is a ratio of singular values of $A$, while $\widetilde I_S$ depends on their
+size and on the class probabilities (Lemma~\ref{s:S3-1}). In (a) this scale is the constant $c_g$, assumed equal. 3$'$-anchored
+truncated reads that reach the last exon also identify the isoform here, so the truncation law does not change the order.
 \end{proof}
 
 \paragraph{Regimes where the rankings differ.} The theory predicts a real gap between the rankings in three regimes:
@@ -535,8 +568,10 @@ Free allocation is solved exactly (Theorem~\ref{s:S4-1}, Proposition~\ref{s:S4-2
 exact reformulation (Theorem~\ref{s:S4-3}), counterexamples to monotonicity and submodularity
 (Proposition~\ref{s:S4-4}), NP-hardness for a simple convex family (Proposition~\ref{s:S4-5}), an approximation
 scheme (Theorem~\ref{s:S4-6}) and the failure of plain forward greedy (Proposition~\ref{s:S4-8}). The exact panel
-is not always a threshold set (Proposition~\ref{s:S4-7}(b)). The complexity for the Fisher-form family is open
-(Open problem~\ref{s:S4-5b}).
+is not always a threshold set (Proposition~\ref{s:S4-7}(b)). Panel selection is weakly NP-hard also for the scalar
+Fisher form (Proposition~\ref{s:S4-5b}). Theorem~\ref{s:S4-3} has the structure of assortment optimisation under the
+multinomial logit model with product-specific capacities, which is also linked to a series of knapsack problems and
+is NP-hard~\cite{huh2025assortment}.
 
 \paragraph{Assumptions.} Genes $g=1,\dots,G$ are independent (no shared reads, (M1)--(M5) per gene). Each gene has a
 risk $R_g(n)$ as a function of its long-read count. Unless stated otherwise $R_g$ is the Fisher form of Lemma~\ref{s:S2-2}, so it
@@ -584,26 +619,26 @@ $R_g(\lfloor n\rfloor)-R_g(n)\le\Delta_g(\lfloor n\rfloor)(n-\lfloor n\rfloor)$.
 
 \paragraph{Model.} A panel $S\subseteq\{1,\dots,G\}$ is chosen. On-target long reads, $\mathcal B$ in total, split among
 panel genes in proportion to weights $w_g=e_g\rho_g>0$ (capture efficiency times expression share):
-$n_g(S)=\mathcal B\,w_g/W(S)$ with $W(S)=\sum_{h\in S}w_h$. Genes outside the panel get no long reads. The on-target
-fraction is taken as fixed (so off-target reads only rescale $\mathcal B$). With $\mu=\mathcal B/W(S)$ the reads per unit
+$n_g(S)=\mathcal B\,w_g/w(S)$ with $w(S)=\sum_{h\in S}w_h$. Genes outside the panel get no long reads. The on-target
+fraction is taken as fixed (so off-target reads only rescale $\mathcal B$). With $\mu=\mathcal B/w(S)$ the reads per unit
 weight, gene $g$ gains
 \[
 h_g(\mu)=R_g(0)-R_g(\mu w_g),
 \]
-and the panel gain is $\mathcal G(S)=\sum_{g\in S}h_g(\mathcal B/W(S))$. Because $R_g$ is convex and nonincreasing,
+and the panel gain is $\mathcal G(S)=\sum_{g\in S}h_g(\mathcal B/w(S))$. Because $R_g$ is convex and nonincreasing,
 $h_g$ is concave, nondecreasing and $h_g(0)=0$.
 
 \begin{theorem}[Panel selection is a family of knapsack problems]\label{s:S4-3}
-For a capacity $C>0$ let $\mathrm{KP}(C)=\max\{\sum_{g\in S}h_g(\mathcal B/C):W(S)\le C\}$. Then
+For a capacity $C>0$ let $\mathrm{KP}(C)=\max\{\sum_{g\in S}h_g(\mathcal B/C):w(S)\le C\}$. Then
 \[
 \max_S\mathcal G(S)=\max_{C>0}\mathrm{KP}(C),
 \]
 and every $S$ feasible for capacity $C$ has $\mathcal G(S)\ge\sum_{g\in S}h_g(\mathcal B/C)$.
 \end{theorem}
 \begin{proof}
-If $W(S)\le C$ then $\mathcal B/W(S)\ge\mathcal B/C$, and $h_g$ is nondecreasing, so $\mathcal G(S)\ge\sum_{g\in S}h_g(\mathcal B/C)$. Taking
-the best such $S$ gives $\max\mathcal G\ge\mathrm{KP}(C)$ for all $C$. For an optimal $S^*$, take $C=W(S^*)$: $S^*$ is
-feasible and its knapsack value is $\mathcal G(S^*)$, so $\mathrm{KP}(W(S^*))\ge\max\mathcal G$. A brute-force check on 100
+If $w(S)\le C$ then $\mathcal B/w(S)\ge\mathcal B/C$, and $h_g$ is nondecreasing, so $\mathcal G(S)\ge\sum_{g\in S}h_g(\mathcal B/C)$. Taking
+the best such $S$ gives $\max\mathcal G\ge\mathrm{KP}(C)$ for all $C$. For an optimal $S^*$, take $C=w(S^*)$: $S^*$ is
+feasible and its knapsack value is $\mathcal G(S^*)$, so $\mathrm{KP}(w(S^*))\ge\max\mathcal G$. A brute-force check on 100
 random instances agrees (Section~\ref{sec:checks}).
 \end{proof}
 
@@ -631,56 +666,89 @@ does not apply.
 For per-gene risks that are convex, nonincreasing and piecewise linear with two pieces, deciding whether
 some panel has $\mathcal G(S)\ge\gamma$ is NP-hard (weakly).
 \end{proposition}
-\begin{openproblem}\label{s:S4-5b}
-Is panel selection NP-hard for the Fisher-form family $R_g(n)=\operatorname{tr}(W_g(J_{0,g}+n\widetilde I_{L,g})^{-1})$?
-\end{openproblem}
-\begin{proof}[Proof of Proposition~\ref{s:S4-5}]
+\begin{proof}
 Reduction from Subset Sum: positive integers $s_1,\dots,s_k$ and a target $\tau$ with $1\le\tau<\sum_is_i$. Genes
 $i=1..k$: $w_i=s_i$, $R_i(n)=\max(s_i-n,0)$, so $h_i(\mu)=s_i\min(\mu,1)$. Gene 0: $w_0=1$, $R_0(n)=2\max(1-n,0)$, so
 $h_0(\mu)=2\min(\mu,1)$. Budget $\mathcal B=\tau+1$, threshold $\gamma=\tau+2$.
-If $0\in S$ and $W=W(S)\le\tau+1$: $\mu\ge1$ and $\mathcal G=2+W-1\le\tau+2$, with equality iff $\sum_{i\in S\setminus0}s_i=\tau$.
-If $0\in S$ and $W\ge\tau+2$: $\mu=(\tau+1)/W<1$ and $\mathcal G=\mu(2+W-1)=(\tau+1)(W+1)/W<\tau+2$, because
-$(\tau+1)(W+1)<(\tau+2)W\iff\tau+1<W$.
-If $0\notin S$: $\mathcal G=\min(\mathcal B,W)\le\tau+1<\gamma$.
+If $0\in S$ and $x=w(S)\le\tau+1$: $\mu\ge1$ and $\mathcal G=2+x-1\le\tau+2$, with equality iff $\sum_{i\in S\setminus0}s_i=\tau$.
+If $0\in S$ and $x\ge\tau+2$: $\mu=(\tau+1)/x<1$ and $\mathcal G=\mu(2+x-1)=(\tau+1)(x+1)/x<\tau+2$, because
+$(\tau+1)(x+1)<(\tau+2)x\iff\tau+1<x$.
+If $0\notin S$: $\mathcal G=\min(\mathcal B,x)\le\tau+1<\gamma$.
 So $\max\mathcal G\ge\gamma$ iff the Subset Sum instance has a solution. Subset Sum is NP-complete~\cite{karp1972reducibility}.
 \end{proof}
 
+\begin{proposition}[Complexity for the Fisher form]\label{s:S4-5b}
+Deciding whether some panel has $\mathcal G(S)\ge\gamma$ is NP-hard (weakly) also when every risk is a scalar Fisher form
+$R_g(n)=v_g/(a_g+b_gn)$. We allow arbitrary positive rational coefficients, continuous shares and a nonbinding gene cap.
+The scalar dimension corresponds to two isoforms. This reduction does not establish hardness under additional constraints
+imposed by specific annotation and read models.
+\end{proposition}
+\begin{proof}
+Reduction from Subset Sum with $s_1,\dots,s_k$ and $1\le\tau<\sum_is_i$. Put $T=\tau+1$. Genes $i=1..k$: $w_i=s_i$,
+$R_i(n)=s_i/(1+n/s_i)$, so $h_i(\mu)=s_i\mu/(1+\mu)$. Gene 0: $w_0=1$, $R_0(n)=v/(1+2n)$ with $v=(T+2)^2/(T+1)^2$, so
+$h_0(\mu)=2v\mu/(1+2\mu)$. Budget $\mathcal B=1$, threshold $\gamma=1+2/(T+1)^2$. Let $x=w(S)$, so $\mu=1/x$ and
+$h_i=s_i/(x+1)$. If $0\in S$, then $\sum_{i\in S\setminus0}s_i=x-1$ and
+$\mathcal G=\frac{x-1}{x+1}+\frac{2v}{x+2}$, and
+\[
+\gamma-\mathcal G=\frac{2(x-T)^2}{(T+1)^2(x+1)(x+2)}\;\ge\;0,
+\]
+with equality iff $x=T$, that is iff $\sum_{i\in S\setminus0}s_i=\tau$. If $0\notin S$, then $\mathcal G=x/(x+1)<1<\gamma$. So
+$\max\mathcal G\ge\gamma$ iff the Subset Sum instance has a solution. All numbers are rationals of polynomial size. A check
+with exact fractions on 6,469 small instances (321,639 panels) found no mismatch (Section~\ref{sec:checks}). The
+hardness is weak: Theorem~\ref{s:S4-6}(d) solves integer weights in pseudo-polynomial time.
+\end{proof}
+
 \begin{theorem}[Approximation scheme]\label{s:S4-6}
-Let $w_{\min}=\min_gw_g$, $\delta>0$ and $C_j=w_{\min}(1+\delta)^j$ for $j=0,\dots,\lceil\log_{1+\delta}(W_{\text{all}}/w_{\min})\rceil$.
-(a) If for each $j$ a set $S_j$ with $W(S_j)\le C_j$ and value at least $\beta\,\mathrm{KP}(C_j)$ is found, then the best
+Let $w_{\min}=\min_gw_g$, $\delta>0$ and $C_j=w_{\min}(1+\delta)^j$ for $j=0,\dots,\lceil\log_{1+\delta}(w_{\text{all}}/w_{\min})\rceil$.
+(a) If for each $j$ a set $S_j$ with $w(S_j)\le C_j$ and value at least $\beta\,\mathrm{KP}(C_j)$ is found, then the best
 $S_j$ has $\mathcal G(S_j)\ge\frac{\beta}{1+\delta}\max_S\mathcal G(S)$.
-(b) With a knapsack FPTAS ($\beta=1-\varepsilon$) this is a polynomial-time $\frac{1-\varepsilon}{1+\delta}$-approximation.
-(c) With the ratio rule (sort by $h_g(\mathcal B/C_j)/w_g$, take the longest prefix that fits, compare with the best
+(b) For polynomial-time computable rational profits of polynomial bit length, with a knapsack FPTAS ($\beta=1-\varepsilon$) this is a polynomial-time $\frac{1-\varepsilon}{1+\delta}$-approximation.
+(c) Discard all items heavier than the current capacity. With the ratio rule (sort by $h_g(\mathcal B/C_j)/w_g$, take the longest prefix that fits, compare with the best
 single gene that fits, $\beta=1/2$) it is a $\frac{1}{2(1+\delta)}$-approximation.
-(d) If the $w_g$ are integers, dynamic programming over $(g,W)$ for each of the at most $W_{\text{all}}$ values of
-$W(S)$ solves the problem exactly in $O(G\,W_{\text{all}}^2)$ time (pseudo-polynomial).
+(d) If the $w_g$ are integers, dynamic programming over $(g,C)$ for each of the at most $w_{\text{all}}$ values of
+$w(S)$ solves the problem exactly in $O(G\,w_{\text{all}}^2)$ time (pseudo-polynomial).
 \end{theorem}
 \begin{proof}
-(a) Let $S^*$ be optimal and $j$ the smallest index with $C_j\ge W(S^*)$. It exists because the last grid point is
-at least $W_{\text{all}}$. Since $W(S^*)\ge w_{\min}=C_0$, either $j=0$ and $C_0=W(S^*)$, or $C_{j-1}<W(S^*)$. In both
-cases $W(S^*)\le C_j\le(1+\delta)W(S^*)$. By concavity and $h_g(0)=0$, $h_g(t\mu)\ge t\,h_g(\mu)$ for
+(a) Let $S^*$ be optimal and $j$ the smallest index with $C_j\ge w(S^*)$. It exists because the last grid point is
+at least $w_{\text{all}}$. Since $w(S^*)\ge w_{\min}=C_0$, either $j=0$ and $C_0=w(S^*)$, or $C_{j-1}<w(S^*)$. In both
+cases $w(S^*)\le C_j\le(1+\delta)w(S^*)$. By concavity and $h_g(0)=0$, $h_g(t\mu)\ge t\,h_g(\mu)$ for
 $t\in[0,1]$. Hence
-$\mathrm{KP}(C_j)\ge\sum_{g\in S^*}h_g\big(\tfrac{\mathcal B}{C_j}\big)\ge\sum_{g\in S^*}h_g\big(\tfrac{\mathcal B}{(1+\delta)W(S^*)}\big)\ge\frac{\mathcal G(S^*)}{1+\delta}$.
-By Theorem~\ref{s:S4-3}, $\mathcal G(S_j)\ge\beta\,\mathrm{KP}(C_j)$. (b) The grid has $O(\delta^{-1}\log(W_{\text{all}}/w_{\min}))$ points,
+$\mathrm{KP}(C_j)\ge\sum_{g\in S^*}h_g\big(\tfrac{\mathcal B}{C_j}\big)\ge\sum_{g\in S^*}h_g\big(\tfrac{\mathcal B}{(1+\delta)w(S^*)}\big)\ge\frac{\mathcal G(S^*)}{1+\delta}$.
+By Theorem~\ref{s:S4-3}, $\mathcal G(S_j)\ge\beta\,\mathrm{KP}(C_j)$. (b) The grid has $O(\delta^{-1}\log(w_{\text{all}}/w_{\min}))$ points,
 polynomial in the input size. Knapsack has an FPTAS~\cite{ibarra1975fast}.
 (c) The prefix-or-best-single rule is the classical $1/2$-approximation for 0/1 knapsack: the fractional optimum is
-the prefix plus a fraction of the next item, and that item alone fits. (d) For fixed $W$, maximise
-$\sum_{g\in S}h_g(\mathcal B/W)$ subject to $W(S)=W$ by the standard knapsack DP. A check against brute force with
+the prefix plus a fraction of the next item, and that item alone fits. (d) For fixed $C$, maximise
+$\sum_{g\in S}h_g(\mathcal B/C)$ subject to $w(S)=C$ by the standard knapsack DP. A check against brute force with
 $\delta=0.05$ (Section~\ref{sec:checks}) gives worst ratios 0.9965 for (a) with exact knapsacks and 1.0000 for (c) on 60
 random 7-gene instances.
 \end{proof}
+
+\begin{remark}[A cap on the number of genes]
+Impose $|S|\le k$ with $1\le k\le G$ in both the panel and knapsack problems.
+The equality in Theorem~\ref{s:S4-3} and the grid argument in Theorem~\ref{s:S4-6}(a) still hold, since the comparison
+panel $S^*$ respects the cap at its own weight and at the next grid capacity. For rational profits at a fixed capacity,
+discard overweight items and let $p_{\max}$ be the largest feasible singleton profit. An empty feasible list or
+$p_{\max}=0$ gives zero optimum. Otherwise, for $0<\varepsilon<1$, round each profit down in units of
+$d=\varepsilon p_{\max}/k$. Process items once, storing the minimum weight for each count up to $k$ and each
+rounded profit sum up to $k\lfloor k/\varepsilon\rfloor$. At each item, take the lighter of skipping it and
+adding it to a state with one fewer item and the corresponding smaller profit. Start with weight zero at count
+and profit zero and infinity elsewhere. The best affordable state loses at most $kd$ in original profit
+relative to the optimum, at most $\varepsilon$ times that optimum since the best singleton fits.
+This yields the grid factor $(1-\varepsilon)/(1+\delta)$ under the computational assumptions of part (b).
+The empirical search uses ordered scans in place of this dynamic program and has no such guarantee.
+\end{remark}
 
 \begin{proposition}[Threshold structure]\label{s:S4-7}
 (a) For a fixed capacity $C$, the linear relaxation of $\mathrm{KP}(C)$ is solved by a threshold rule: include genes in
 decreasing order of the index $h_g(\mathcal B/C)/w_g$ until capacity is used, with at most one fractional gene.
 (b) The exact optimal panel is not always a threshold set of the index $h_g(\mu^*)/w_g$ at its own price
-$\mu^*=\mathcal B/W(S^*)$.
+$\mu^*=\mathcal B/w(S^*)$.
 \end{proposition}
 \begin{proof}
 (a) Fractional knapsack (exchange argument). (b) Take five genes in the scalar family with $w=(19.007,11.474,2.091,11.558,3.171)$,
 $v=(1.684,1.64,1.129,1.24,1.991)$, $a=(0.712,2.036,2.826,2.266,2.216)$, $b=(0.918,0.052,0.137,0.645,0.334)$ and
 $\mathcal B=29.048$. Brute force over all 31 panels gives the optimum $S^*=\{0,1,3,4\}$ with gain $2.934124$. At
-$\mu^*=\mathcal B/W(S^*)$ the indices $h_g(\mu^*)/w_g$ are $(0.11701,0.01112,0.01168,0.03214,0.06657)$. Gene 2 is left out
+$\mu^*=\mathcal B/w(S^*)$ the indices $h_g(\mu^*)/w_g$ are $(0.11701,0.01112,0.01168,0.03214,0.06657)$. Gene 2 is left out
 although its index $0.01168$ is higher than that of gene 1 ($0.01112$), which is in. The panel cannot take gene 2
 without changing the others, as in any knapsack. The printed numbers reproduce this (Section~\ref{sec:checks}).
 \end{proof}
@@ -692,7 +760,7 @@ $\mathcal B$. Gene 0: $w_0=m^2$, $v_0=2.1$, $a_0=1$, $b_0=1/\mathcal B$. Genes $
 \end{proposition}
 \begin{proof}
 Alone, gene 0 gains $2.1(1-1/2)=1.05$ and gene $i$ gains $1-1/(1+10m)<1$, so greedy picks gene 0 first and never
-removes it. In any panel that contains gene 0, $W\ge m^2$, so gene $i$ gets at most $\mathcal B/m^2$ reads and gains at
+removes it. In any panel that contains gene 0, $w(S)\ge m^2$, so gene $i$ gets at most $\mathcal B/m^2$ reads and gains at
 most $v_ib_in_i/a_i^2\le10/m$ (since $1/a-1/(a+x)\le x/a^2$). Gene 0 gains at most $v_0/a_0=2.1$. So greedy ends with
 at most $2.1+m\cdot10/m=12.1$. The panel $\{1,\dots,m\}$ gives each gene $\mathcal B/m$ reads and gains $m(1-1/11)=10m/11$.
 The ratio is at most $12.1\cdot11/(10m)\to0$. Numbers for $m=4,8,16,32$: greedy 3.600, 5.199, 6.944, 8.476 against
@@ -766,7 +834,7 @@ minimum of $RR''/(2R'^2)$ is $1$ to 12 digits (Section~\ref{sec:checks}).
 Let genes $g=1,\dots,G$ have Fisher-form risks $R_g$ as in Lemma~\ref{s:S5-1} with $R_g>0$ (genes with $W_g=0$ have $R_g\equiv0$ and
 are left out), and fixed shares $s_g\ge0$. Let $R_S(N)=\sum_gR_g(Ns_g)$ and $\Delta_S=-R_S'=\sum_gs_g\Delta_g(Ns_g)$. Then
 $R_SR_S''\ge2R_S'^2$, so $1/R_S$ is concave, and Lemma~\ref{s:S5-1}(a) and Lemma~\ref{s:S5-1}(b) hold with $R_S,\Delta_S$ in place of $R,\Delta$.
-This covers a fixed capture panel ($s_g=w_g/W(S)$, Theorem~\ref{s:S5-3}(a)) and any fixed ray of a free allocation.
+This covers a fixed capture panel ($s_g=w_g/w(S)$, Theorem~\ref{s:S5-3}(a)) and any fixed ray of a free allocation.
 \end{corollary}
 \begin{proof}
 $R_S''=\sum_gs_g^2R_g''(Ns_g)\ge2\sum_g(s_gR_g')^2/R_g$ by Lemma~\ref{s:S5-1} for each gene. By Cauchy--Schwarz,
@@ -810,54 +878,54 @@ conditions. Numerical checks (Section~\ref{sec:checks}) cover 300 random instanc
 \subsection{Run-level and gene-level stopping under capture}
 
 \paragraph{Capture model.} As in Section~\ref{sec:alloc}: for a panel $S$ with weights $w_g=e_g\rho_g$ and
-$W(S)=\sum_{h\in S}w_h$, a run with $N$ on-target reads gives gene $g\in S$ the share $n_g=Nw_g/W(S)$. Reads cannot be
+$w(S)=\sum_{h\in S}w_h$, a run with $N$ on-target reads gives gene $g\in S$ the share $n_g=Nw_g/w(S)$. Reads cannot be
 steered gene by gene within a run. A \emph{redesign} replaces the panel between batches. We assume a redesign has no
 cost unless stated.
 
 \begin{theorem}[Run-level and gene-level stopping under capture]\label{s:S5-3}
 Let $R_g$ be Fisher-form risks, strictly convex, and $n_g^*$ the free oracle of Theorem~\ref{s:S5-2}(d) with common cost $c$.
-(a) For a fixed panel $S$, the run objective $F_S(N)=\sum_{g\in S}R_g(Nw_g/W(S))+\lambda cN$ is convex in $N$, and the
+(a) For a fixed panel $S$, the run objective $F_S(N)=\sum_{g\in S}R_g(Nw_g/w(S))+\lambda cN$ is convex in $N$, and the
 run-level oracle stops at $N^*$ with
 \[
-\sum_{g\in S}\frac{w_g}{W(S)}\,\Delta_g\!\Big(\frac{N^*w_g}{W(S)}\Big)=\lambda c
+\sum_{g\in S}\frac{w_g}{w(S)}\,\Delta_g\!\Big(\frac{N^*w_g}{w(S)}\Big)=\lambda c
 \]
 (or $N^*=0$ if the left side is at most $\lambda c$ at $N=0$). So the run stops when the \emph{share-weighted mean} of
 the genes' marginal values reaches the threshold.
 (b) $F_S(N^*)\ge\sum_{g\in S}F_g(n_g^*)$. The run-level stop and the gene-level stops agree, that is
-$N^*w_g/W(S)=n_g^*$ for all $g\in S$, if and only if $n_g^*/w_g$ is the same for all $g\in S$. In particular, a panel
+$N^*w_g/w(S)=n_g^*$ for all $g\in S$, if and only if $n_g^*/w_g$ is the same for all $g\in S$. In particular, a panel
 gene with $\Delta_g(0)\le\lambda c$ breaks agreement unless every panel gene has $n_g^*=0$ (then $N^*=0$ and the two
 agree). If they do not agree, at $N^*$ some panel genes have
 $\Delta_g>\lambda c$ (under-sequenced) and others have $\Delta_g<\lambda c$ (over-sequenced).
 (c) Price of capture, scalar family with $a_g=0$, $R_g(n)=v_g/(b_gn)$, $u_g=v_g/b_g$ (so $u_g=\operatorname{tr}(W_g\widetilde I_{L,g}^{-1})$, the
 limit of $n^2\Delta_g$ in Lemma~\ref{s:S2-2}(d)):
 \[
-\frac{\min_NF_S(N)}{\sum_g\min_nF_g(n)}=\frac{\sqrt{W(S)\sum_{g\in S}u_g/w_g}}{\sum_{g\in S}\sqrt{u_g}}\;\ge\;1,
+\frac{\min_NF_S(N)}{\sum_g\min_nF_g(n)}=\frac{\sqrt{w(S)\sum_{g\in S}u_g/w_g}}{\sum_{g\in S}\sqrt{u_g}}\;\ge\;1,
 \]
 with equality if and only if $w_g\propto\sqrt{u_g}$.
 (d) Nested panels. Sort the genes with $n_g^*>0$ by $\tau_g=n_g^*/w_g$ and let $v_1<\dots<v_J$ be the distinct values.
-Run panel $S_j=\{g:n_g^*>0,\ \tau_g\ge v_j\}$ for $m_j=(v_j-v_{j-1})W(S_j)$ on-target reads ($v_0=0$). Then every gene
+Run panel $S_j=\{g:n_g^*>0,\ \tau_g\ge v_j\}$ for $m_j=(v_j-v_{j-1})w(S_j)$ on-target reads ($v_0=0$). Then every gene
 ends with exactly $n_g^*$ reads, the total is $\sum_gn_g^*$, and the free oracle is attained. Gene $g$ leaves the panel
 exactly when $\Delta_g(n_g)$ reaches $\lambda c$, so ``stop gene $g$'' becomes ``drop gene $g$ from the next panel''.
 (e) Myopic redesign. With current counts $n_g$ and a next batch of $m$ on-target reads, the batch value of a panel
-$S'$ is $V(S')=\sum_{g\in S'}h_g(m/W(S'))$ with $h_g(\mu)=R_g(n_g)-R_g(n_g+\mu w_g)$, which is concave, nondecreasing
+$S'$ is $V(S')=\sum_{g\in S'}h_g(m/w(S'))$ with $h_g(\mu)=R_g(n_g)-R_g(n_g+\mu w_g)$, which is concave, nondecreasing
 and $0$ at $0$. Hence $\max_{S'}V(S')=\max_{C>0}\mathrm{KP}(C)$ as in Theorem~\ref{s:S4-3}, and the approximation scheme Theorem~\ref{s:S4-6} applies.
 The batch rule is: run the best $S'$ if $\max V\ge\lambda cm$ (plus the redesign cost, if any), otherwise stop.
 \end{theorem}
 \begin{proof}
-(a) Each term $N\mapsto R_g(Nw_g/W)$ is convex (differentiate twice). (b) $F_S(N)=\sum_gF_g(Nw_g/W)\ge\sum_gF_g(n_g^*)$ for
-every $N$, since $F_g(n)=R_g(n)+\lambda cn$ and $\sum_gNw_g/W=N$. If $n_g^*/w_g=\tau$ for all $g\in S$, then
-$N=\tau W(S)$ gives $n_g=n_g^*$ and attains the lower bound, so it is optimal. Conversely, if
-$F_S(N^*)=\sum_gF_g(n_g^*)$ then each $Nw_g/W$ minimises $F_g$, and $n_g^*$ is the unique minimiser. A gene with
-$\Delta_g(0)\le\lambda c$ has $n_g^*=0$ but receives $N^*w_g/W>0$ reads if $N^*>0$. If some panel gene has $n_g^*>0$, the
+(a) Each term $N\mapsto R_g(Nw_g/w(S))$ is convex (differentiate twice). (b) $F_S(N)=\sum_gF_g(Nw_g/w(S))\ge\sum_gF_g(n_g^*)$ for
+every $N$, since $F_g(n)=R_g(n)+\lambda cn$ and $\sum_gNw_g/w(S)=N$. If $n_g^*/w_g=\tau$ for all $g\in S$, then
+$N=\tau w(S)$ gives $n_g=n_g^*$ and attains the lower bound, so it is optimal. Conversely, if
+$F_S(N^*)=\sum_gF_g(n_g^*)$ then each $Nw_g/w(S)$ minimises $F_g$, and $n_g^*$ is the unique minimiser. A gene with
+$\Delta_g(0)\le\lambda c$ has $n_g^*=0$ but receives $N^*w_g/w(S)>0$ reads if $N^*>0$. If some panel gene has $n_g^*>0$, the
 common ratio would be positive, which a gene with $n_g^*=0$ cannot share, so agreement fails. If all panel genes have
 $n_g^*=0$, the common ratio is $0$, $N^*=0$ by (a), and the two stops agree. The last claim: the share-weighted
 mean of $\Delta_g-\lambda c$ is $0$ by (a), so unless all terms are $0$ some are positive and some negative.
-(c) $F_S(N)=W\sum_gu_g/(w_gN)+\lambda cN$ has minimum $2\sqrt{\lambda cW\sum_gu_g/w_g}$. Each $F_g$ has minimum
+(c) $F_S(N)=w(S)\sum_gu_g/(w_gN)+\lambda cN$ has minimum $2\sqrt{\lambda c\,w(S)\sum_gu_g/w_g}$. Each $F_g$ has minimum
 $2\sqrt{\lambda cu_g}$. The inequality is Cauchy--Schwarz,
 $(\sum_g\sqrt{u_g})^2=(\sum_g\sqrt{w_g}\sqrt{u_g/w_g})^2\le\sum_gw_g\sum_gu_g/w_g$, with equality iff
-$\sqrt{u_g/w_g}\propto\sqrt{w_g}$. (d) During stage $j$ gene $g\in S_j$ receives $m_jw_g/W(S_j)=(v_j-v_{j-1})w_g$ reads.
+$\sqrt{u_g/w_g}\propto\sqrt{w_g}$. (d) During stage $j$ gene $g\in S_j$ receives $m_jw_g/w(S_j)=(v_j-v_{j-1})w_g$ reads.
 Summing over the stages in which $g$ is in the panel gives $w_gv_{j(g)}=w_g\tau_g=n_g^*$. The total is
-$\sum_j(v_j-v_{j-1})W(S_j)=\sum_gw_g\tau_g$. Gene $g$ is dropped when $n_g=n_g^*$, that is when
+$\sum_j(v_j-v_{j-1})w(S_j)=\sum_gw_g\tau_g$. Gene $g$ is dropped when $n_g=n_g^*$, that is when
 $\Delta_g(n_g)=\lambda c$. (e) $h_g$ inherits concavity and monotonicity from $R_g$ (Lemma~\ref{s:S2-2}). The proof of Theorem~\ref{s:S4-3} uses only
 these properties. Numerical checks (Section~\ref{sec:checks}) cover 100 instances for (a), (b) and (d), 200 for (c), and 80
 brute-force instances for (e).
@@ -897,10 +965,11 @@ $\hat n=km$. Here, and in (e), $n^*$ is the oracle \emph{on the decision grid} $
 $\hat\theta_{k-1}$ if $\hat n>n^*$. The same holds for any increasing grid of decision points $n_0<n_1<\dots$ (for
 example batches that grow geometrically), with the rule ``stop at $n_k$ if $\hat R(n_k)-\hat R(n_{k+1})<\lambda c(n_{k+1}-n_k)$''
 and $n^*$ the oracle on that grid. The proof uses only the convexity of $\hat F$ along the grid.
-(d) If $\hat J_0$ and $\hat I_L$ are within factors $[1/(1+\varepsilon),1/(1-\varepsilon)]$ of $J_0$ and $\widetilde I_L$ in
-Loewner order (for example, all class ratios $|\hat p_c/p_c-1|\le\varepsilon$ in a linear model, by (a)), then
+(d) For $0\le\varepsilon<1$, if $\hat J_0$ and $\hat I_L$ are within factors $[1/(1+\varepsilon),1/(1-\varepsilon)]$ of $J_0$ and $\widetilde I_L$ in
+Loewner order (for example, all class ratios $|\hat p_c/p_c-1|\le\varepsilon$ in a linear model with fixed prior precision, by (a)), then
 $a\ge1-\varepsilon$, $b\le1+\varepsilon$, and the relative regret is at most $2\varepsilon/(1-\varepsilon)$.
-(e) Depth. Assume each read type is linear in the coordinates in which the loss is measured: this holds for long reads always
+(e) Depth. Use fixed prior precision, a fixed decision grid and the combined $\varepsilon<1$ below.
+Assume each read type is linear in the coordinates in which the loss is measured: this holds for long reads always
 ($p^L=B\theta$). It holds for short reads when all effective lengths $\tilde l_t$ are equal, so that $\phi=\theta$ and the Jacobian of
 Lemma~\ref{s:S1-4} is the identity. With empirical class frequencies from $N$ reads of one type, and $\varepsilon=\sqrt{3\log(2C/\delta)/(Np_{\min})}\le1$
 ($C$ classes, $p_{\min}$ the smallest class probability), $|\hat p_c/p_c-1|\le\varepsilon$ for all $c$ with probability at
@@ -962,11 +1031,11 @@ quantity whose maximum defines the Fisher regime (Section~\ref{sec:model}). So $
 quantile $z$ (twice that for length-biased short-read classes, since $\phi_t/\theta_t$ also involves
 $\tilde l^{\top}\theta$). At the boundary $\max_t\mathrm{sd}_t/\theta_t=0.2$ the first-order bound is already of order
 one, so it gives no useful guarantee there. It decays as $\varepsilon=O\big(\sqrt{\log(CD/\delta)/(\text{depth}\cdot p_{\min})}\big)$.
-Theorem~\ref{s:S5-5} shows that the true dependence is second order.
+The second-order result below concerns a precomputed stop with controlled marginal error.
 \end{remark}
 
 \begin{theorem}[Second-order regret at a precomputed stopping point]\label{s:S5-5}
-Continuous $n$. Let $\hat\Delta$ be any plug-in value and $\hat n>0$ a point with $\hat\Delta(\hat n)=\lambda c$ (the
+Continuous $n$ with $\Delta(\hat n)>0$ at the proposed stop. Let $\hat\Delta$ be any plug-in value and $\hat n>0$ a point with $\hat\Delta(\hat n)=\lambda c$ (the
 stopping point computed from a fixed estimate), and $n^*$ the oracle point of Theorem~\ref{s:S5-2}. Let $e=|\lambda c-\Delta(\hat n)|$.
 Then
 \[
@@ -991,9 +1060,10 @@ $\hat\Delta/\Delta=(\hat b/b)\big((a+bn)/(\hat a+\hat bn)\big)^2$ and $(\hat a+\
 Numerical checks (Section~\ref{sec:checks}) cover random instances and list the ratio of regret to bound.
 \end{proof}
 \begin{remark}[Depth dependence]
-If $\theta\mapsto\log\Delta_\theta(n)$ has gradient bounded by $\kappa$ near the truth, then $\eta\lesssim\kappa\|\hat\theta-\theta\|$,
-and the expected relative regret is of order $\kappa^2\operatorname{tr}(\operatorname{Cov}\hat\theta)/2$, which is $O(1/\text{depth})$.
-Compare the first-order bound $O(1/\sqrt{\text{depth}})$ of Theorem~\ref{s:S5-4}. We do not have an explicit $\kappa$ for general
+If $\log\Delta_\theta(n)$ has gradient bounded by $\kappa$ along the segment from the truth to the estimate,
+uniformly over candidate stops, then $\eta\le\exp(\kappa\|\hat\theta-\theta\|)-1$.
+This gives a local quadratic bound in the estimation error. An expected rate also requires control of estimation
+bias, variance and the contribution of estimates outside this neighbourhood. We do not have an explicit $\kappa$ for general
 matrix genes: $\Delta$ is not monotone in $J$ in Loewner order (it is $\operatorname{tr}(WJ^{-1}\widetilde I_LJ^{-1})$), so a
 Loewner sandwich alone does not bound $\eta$. The scalar bound above and the simulation of Section~\ref{sec:checks}
 are the evidence for genes.
@@ -1001,10 +1071,9 @@ are the evidence for genes.
 
 \subsection{Low-depth regime}\label{sec:stop-regime}
 
-A numerical check (Section~\ref{sec:checks}) found that the derivative form $\Delta$ is accurate only when $\max_t\mathrm{sd}_t/\theta_t<0.2$. Outside that
-regime the plug-in guarantees of Theorem~\ref{s:S5-4} are void and the Fisher form itself misstates the risk. Two replacements are
-available: the exact one-read value $\Delta_1$ of Proposition~\ref{s:S2-1} (Gaussian working model), and the Bayes value (expected decrease
-of the posterior risk).
+The threshold $\max_t\mathrm{sd}_t/\theta_t<0.2$ is a diagnostic. Its failure neither establishes a large
+error nor invalidates a verified information bound. The derivative, the Gaussian one-read value $\Delta_1$
+and the expected reduction in posterior risk are distinct.
 
 \begin{proposition}[The exact one-read value stops earlier, by a second-order amount]\label{s:S5-6}
 Fix $\theta$ (or a fixed $\hat\theta$). Let $\Delta_1(n)=\Delta_1(J_n)$ be the one-read value of Proposition~\ref{s:S2-1} at
@@ -1039,9 +1108,10 @@ stopping rules with horizon $H$.
 rises from $\rho(10,1)/12$ to $\rho(10,2)/13$ after a read of isoform 2, so for $\lambda c$ between the two values the
 rule stops at $(10,1)$ but would continue after one more read. Gaussian working model: $\Delta_1(J)$ can rise after
 an observed read (an instance with $W=I$ is in Section~\ref{sec:checks}). So (b) does not apply.
-(d) The claim ``the one-step rule is Bayes-optimal'' is false: exact dynamic programming in case (a) gives a strictly
-smaller Bayes cost than the one-step rule for some $(\alpha,\lambda c)$ (Section~\ref{sec:checks}). The
-loss is small in every case computed, and both sequential rules beat the best fixed number of reads.
+(d) The claim ``the one-step rule is Bayes-optimal'' is false. Exact dynamic programming in case (a) with $m=1$,
+$\alpha=(10,1)$, $\lambda c=10^{-4}$ and horizon 300 gives the optimal Bayes cost 0.00633469 against 0.00633634 for the
+one-step rule and 0.006685 for the best fixed number of reads (Section~\ref{sec:checks}). The loss is small in every
+case computed, and both sequential rules beat the best fixed number of reads.
 \end{proposition}
 \begin{openproblem}\label{s:S5-7e}
 Bound the loss of the one-step Bayes rule against the Bayes-optimal rule.
@@ -1099,7 +1169,8 @@ before it does not raise $G$. A check against brute force over all accept sets a
 \begin{remark}
 BOSS-RUNS maximises the same kind of rate. In its model every accepted read has the same expected extra time, so it
 ranks positions by benefit alone. With transcripts of different lengths, the ranking must be by value per unit of
-extra time, $v_g/t_g$. Adaptive sampling enriches RNA targets only weakly~\cite{debruyne2025adaptive}, so this part is secondary to the run and batch rules above.
+extra time, $v_g/t_g$. Studies have used nanopore adaptive sampling to enrich RNA targets~\cite{wang2024direct,zhang2024profit}.
+The enrichment is weak~\cite{debruyne2025adaptive}, so this part is secondary to the run and batch rules above.
 \end{remark}
 
 \subsection{Results that rest on the open conjecture and the counterexample}
@@ -1110,11 +1181,19 @@ Proposition~\ref{s:S5-7} uses the exact Bayes risk. The conjecture blocks one re
 oracle is the Bayes oracle at high depth. Counterexample~\ref{s:S2-8} is not used either, because the oracle of
 Theorem~\ref{s:S5-2} uses the Fisher form, which is convex by Lemma~\ref{s:S2-2}. The counterexample means that,
 under observed updates with a weak $J_0$, the expected risk of a fixed number of reads need not be discretely
-convex. A first-difference rule for that quantity is therefore not automatically optimal.
+convex, also for full-length reads. A first-difference rule for that quantity is therefore not automatically optimal.
 
 \section{Methods in detail}\label{sec:methods}
 
 This section gives the methods of the main text in full.
+
+\paragraph{Annotations and inputs.} The rankings use the comprehensive GENCODE v50 annotation
+(\texttt{gencode.v50.annotation.gtf.gz}, md5 \texttt{2d273848c6068682fabea72fae4896a9}). K comes from the function
+\texttt{cal\_K\_value} of the miniQuant source code in the supplementary software of Li et al.~\citep{li2025miniquant}
+(code archive md5 \texttt{213aaf0d56349df01f68d7338ad92e7d}). The SG-NEx inputs are 20 BAM files: nanopore direct
+cDNA and Illumina transcriptome alignments of HCT116, MCF7 and K562. The test configurations are HCT116 replicates 3,
+4 and 5, MCF7 replicates 3 and 4, and K562 replicate 4. The file \texttt{data\_manifest.tsv} of the repository gives the
+URL, size and checksum of every input.
 
 \paragraph{Class matrices.} Short-read matrices use miniQuant regions at read length 150. Long-read matrices are
 truncation-aware. Each read is $3'$-anchored, a share of reads is full length, and the others start uniformly along
@@ -1125,32 +1204,74 @@ and $10^{-6}$ of the largest.
 \paragraph{Estimator.} Every policy uses the same joint maximum a posteriori estimate of usage from short- and
 long-read class counts. EM~\citep{dempster1977em} with SQUAREM acceleration~\citep{varadhan2008squarem} computes it,
 with a Dirichlet prior of excess 0.05 per isoform. The design of value panels uses the Fisher form at the current
-estimate, with the curvature of the same prior as $\Lambda_0$.
+estimate, with the curvature of the same prior as $\Lambda_0$. The prior curvature and the ratio
+$\mathrm{sd}_t/\theta_t$ of the Fisher regime use the usage with a floor of 0.001 per isoform. For the
+expression-aware value of the rankings, the usage comes from short-read counts divided by effective length, with
+0.001 added to each isoform before the usage is normalised.
+
+\paragraph{Gene groups in the rankings.} A diverging gene is \emph{truncation sensitive} when it has full rank and its
+percentile rank by value moves by 0.10 or more between 5\% and 70\% full-length long reads. The labels rank deficient,
+truncation sensitive and other are working labels and do not prove a cause.
 
 \paragraph{Capacity-grid panel.} For each capacity $C_j=w_{\min}(1.05)^j$, the search fills the panel in the order of
 $h_g/w_g$ and, separately, in the order of $h_g$, with $h_g$ at $\mathcal B/C_j$ and at most $k$ genes. It adds the best
-single gene, computes the exact gain $\mathcal G(S)$ of every candidate and keeps the best. A local search then removes
-and adds genes.
+single gene, computes the exact gain $\mathcal G(S)$ of every candidate and keeps the best. A local search then works on
+the exact gain. Each step tries the best improving deletion first. Only if no deletion improves the gain
+does it try the best feasible addition. It stops when neither improves the gain or after 60 steps. It has no swap move. Every policy holds at most $k$ genes. The value panel,
+and posterior variance cut to its size, can hold fewer.
 
-\paragraph{Simulation.} Short-read depth is Poisson around the real count of the gene, and classes are multinomial.
+\paragraph{Simulation universe.} The population is the set of expressed multi-isoform Ensembl 91 genes with a defined
+K. A grid splits it into 45 cells by isoform count at read length 150 (2, 3 to 4, 5 to 8, 9 to 16, and 17 or more),
+by tercile of K and by tercile of short-read count. Each cell gives at most 50 genes, drawn at random with a fixed seed.
+Each gene whose short-read matrix is rank deficient in the released code joins the universe as well. The weight of a grid gene is the size of
+its cell divided by the number of genes drawn from it, and the weight of a rank-deficient gene is 1. The reweighted
+mean of the main text uses these weights.
+
+\paragraph{Simulation.} We use K562 Illumina Rep3 for the plug-in truth and Rep4 for the transfer design. The usage of each isoform is its share of molecules in the SG-NEx short-read Salmon
+estimates~\cite{patro2017salmon} of the K562 replicate (estimates divided by effective length). We then add 0.001
+to each isoform's share and renormalise. We draw a Poisson count with the observed gene count as its mean, raise counts below three to three and
+sample classes from a multinomial. The depth rule uses the counts available at design time, breaking ties by
+gene index. The grid estimates expression from counts divided by the effective length averaged over fitted usage.
+In the 10\% pilot analysis we thin class counts, fit from the default starting point and rescale depth.
+An empty pilot gives flat usage and zero estimated expression. The design floors depth at one.
 Long reads are 30\% full length. The error of a gene is the squared error of its usage. We average it with equal
 weight, within depth thirds, and with the gene's short-read count as weight. Intervals are paired across replicates. A
-bootstrap gives the same intervals within 0.1 points.
+bootstrap gives the same intervals within 0.1 points. In the capture variants, the capture efficiency of a gene is
+log-normal with mean 1 and a standard deviation of 0.7 on the log scale. The design either knows it or does not.
 
 \paragraph{SG-NEx processing.} We used the SG-NEx transcriptome alignments (Ensembl 91 with spike-ins) and their
 primary records. Gene models are Ensembl 91 plus the 69 sequin genes of the SG-NEx spike-in annotation (22,206 genes
-with two or more isoforms). Other spike-ins are left out of the annotation. Short reads were reduced to 150-base windows of the first read of each pair. A long read was kept if
+with two or more isoforms). Other spike-ins are left out of the annotation. Short reads were reduced to 150-base windows of the first read of each pair. The sequin K-values use our own region matrix. A long read was kept if
 its end lies within 50 bases of the annotated $3'$ end, and counted as full length if it starts within 25 bases of the
-annotated $5'$ end. About 45\% of primary long reads pass in HCT116. The full-length share is fitted per configuration
-(0.14 to 0.21). Sequin concentrations come from the SG-NEx release. The data show that all samples with sequins carry
-mix A, version 1.
+annotated $5'$ end. About 45\% of primary long reads pass in HCT116. The full-length share is fitted from the pooled reference for each configuration
+(0.14 to 0.21). Sequin concentrations come from the SG-NEx release. We inferred the sequin mix from the data. All
+samples with sequins correlate with mix A, version 1 (Spearman 0.94 to 0.96), and not with version 2 (0.13 to 0.22).
+
+\paragraph{SG-NEx reference and pairing.} The reference is a long-read-only fit to the pooled other replicates.
+The test pool supplies draws without replacement in its observed gene proportions. When the pool is too small we
+use every available target read. Untargeted draws also use only eligible genes. The alternative Illumina design
+keeps the original eligibility set. Where its counts are missing or zero it retains the main short-read usage
+fit with depth one and negligible expression. For replicate disagreement we compare the first two sorted
+reference replicate keys. For K562 these are replicates 1 and 2. Replicate 3 still contributes to the pooled
+estimate. The figure label ``Truth halves'' refers to that pair, not two equal partitions.
+
+For fitted usage vectors $a,b$ and reference $\theta+e$, the paired difference in squared error equals
+$\|a-\theta\|^2-\|b-\theta\|^2-2(a-b)^\top e$. Only the quadratic noise term cancels.
+The cross term vanishes in expectation under conditional mean-zero error given both estimates and the selection
+variables. Shared protocol effects and selection on the reference make that assumption uncertain.
 
 \paragraph{Stopping replay.} Each read picks a panel gene with probability proportional to its true weight, then a
 class from the truncation-aware distribution of that gene. The reads of a gene are a prefix of one stream, so batches
 are nested. After each batch the estimator is refitted on all reads so far, and the plug-in risk is the Fisher form at
-that estimate. The Fisher loss is $\sum_gR_g(Ns_g)$ at the true usage plus $\lambda cN$.
+that estimate. For $s_g=w_g/w(S)$ the Fisher loss is $\sum_gR_g(Ns_g)$ at the true usage plus $\lambda cN$.
+The simulation chooses each panel once per replicate using the 108,100-read design, then replays on-target reads
+alone. Prices set the target derivative on a separate true-input calibration panel. We compare with the continuous
+Fisher oracle for relative regret, and with the grid oracle for the sequential first-order bound.
+For the precomputed bound we evaluate the planned depth before enforcing the pilot minimum.
 
-\paragraph{Software.} The analysis code is a Python package with tests.
+\paragraph{Software.} The analysis code is a Python package with tests. The tables and figures were last built with
+Python 3.13.18, numpy 2.5.3, scipy 1.18.1, pandas 3.0.5, matplotlib 3.11.2, sympy 1.14.0, pysam 0.24.1, pyreadr
+0.5.9, openpyxl 3.1.5, pytest 9.1.1 and tqdm 4.70.1.
 
 \section{Additional simulation results}\label{sec:simextra}
 
@@ -1174,13 +1295,37 @@ No panel             & 50  & 15.8 (14.7, 16.9) & 21.5 (20.2, 22.7) & $-13.3$ ($-
 \end{tabular}}
 \end{table}
 
+\input{tables/sim_all}
+\input{tables/sim_design}
+
+\paragraph{Genes in the panels.} At 108,100 reads and 200 genes, genes in the value panel have a median of 26 short
+reads and 5 isoforms. Genes in the panel of K with the filter have a median of 731 short reads and 17 isoforms. The two panels share
+0.1\% of their genes, 0.175 genes on average. In value
+panel genes, the squared error falls from 0.1735 with short reads alone to 0.0033. In genes of the K panel with the
+filter it falls from 0.0057 to 0.0026, because short reads already resolve them. The 258 genes deficient under the released K code account for 15\% of the reduction
+against filtered K. Only 75 are also deficient under the simulation matrix. At 500 genes and 21,620 reads, the value panel holds 378
+genes on average.
+
+\paragraph{All settings.} Table~\ref{tab:simall} gives the reduction against six comparators in all nine settings,
+with three gene weights. Table~\ref{tab:simdesign} gives it by the source of the design data. At 540,500 reads the reads saturate a
+panel of 50 genes, and no panel gives an error of $19.01\times10^{-3}$ against $20.05\times10^{-3}$ for the value panel.
+
+\paragraph{How much of the gain does depth recover?} Let $\bar E_p$ denote mean equal-gene error over
+the 40 replicates for policy $p$. We report the descriptive ratio
+$(\bar E_K-\bar E_{\rm depth})/(\bar E_K-\bar E_{\rm value})$. With the three budgets in increasing
+order the percentages are 52, 47 and 45 for a cap of 50, 72, 70 and 66 for 200, and 78, 83 and 86 for 500.
+These ratios compare differences of means. The paired percentage reductions in Table~\ref{tab:simall} instead
+average relative reductions within replicates.
+
 \paragraph{Sensitivity.} This section gives details for the simulation of the main text. Gene-specific capture efficiency (known or unknown to the design), on-target shares of 50\%
-and 100\%, and full-length shares of 5\% and 70\% change the gain against K with the filter by at most 4.1 points. With
-a prior excess of 0.005 or 0.5 instead of 0.05, the value panel stays first among the eight policies in the shallowest
-third at 108,100 reads. The source of the design data has the largest effect. We designed the panel from a second K562
+and 100\%, and full-length shares of 5\% and 70\% change the gain against K with the filter by at most 4.1 points. A
+check of the prior ran eight policies, without the fewest-short-reads panel and without
+posterior variance cut to the size of the value panel. With a prior excess of 0.005 or 0.5 instead of 0.05, the value
+panel stays first among these eight policies in the shallowest third at 108,100 reads. The source of the design data
+has the largest effect. We designed the panel from a second K562
 replicate and kept the truth from the first. The gain against K with the filter then falls to 10\% for 50 genes, 25\%
 to 28\% for 200 genes and 31\% to 49\% for 500 genes. At 540,500 reads, the value panel with 50 genes is then 21\% worse
-than no panel. This is the most conservative estimate. The design no longer sees the noise of the evaluated short reads,
+than no panel. The design no longer sees the noise of the evaluated short reads,
 and it sees the usage of another replicate.
 
 \paragraph{Fisher-form gain against simulated gain.} For each gene we compared the predicted drop of the Fisher-form risk
@@ -1210,13 +1355,19 @@ short reads only.}
 
 \subsection{Accuracy of the Fisher form}
 
-In the numerical check of Section~\ref{sec:checks}, the Fisher form predicted the Monte Carlo error of the fit inside
-the Fisher regime with a mean ratio of 1.001 over 278 cases. Outside it, the mean ratio was 1.02 over 442 cases, but
+We set the threshold of the Fisher regime before a check on 30 genes, three usage profiles, four depths and two
+long-read shares. In this numerical check (Section~\ref{sec:checks}), the Fisher form predicted the Monte Carlo error
+of the fit inside the Fisher regime with a mean ratio of 1.001 over 278 cases. Outside it, the mean ratio was 1.02 over 442 cases, but
 single cases reached 15.
 
 \subsection{Examples for the K-value results}
 
-The slack $U_g/L_g$ grows with the number of isoforms, with uneven class probabilities, and when long reads resolve some
+Both bounds of Theorem~\ref{s:S3-3} hold in the tangent coordinates of $\phi$. With unequal effective lengths, the
+variance in usage coordinates changes by at most the squared norm of the Jacobian between $\theta$ and $\phi$, or of
+its inverse. The 2,022 test cases of the main text come from 294 GENCODE v50 genes and 80 random genes. In them, the
+ratio of the two bounds was at least $6.6\times10^3$, with a median of $5\times10^{12}$. By
+Corollary~\ref{s:S3-6}, two genes at equal depth and with equal $U_g$ rank alike once their K values differ by the
+fourth root of the slack, so the measured slack makes this factor at least about 9. The slack $U_g/L_g$ grows with the number of isoforms, with uneven class probabilities, and when long reads resolve some
 directions much better than others.
 
 \paragraph{Rank-deficient family.} In a toy gene
@@ -1238,7 +1389,12 @@ of 100 the excess is 148\%. Section~\ref{sec:stop} gives the derivation.
 
 \subsection{Rankings of all GENCODE genes}
 
-Figure~\ref{fig:rankings} compares the K ranking with the value rankings of the main text.
+Ten multi-isoform genes have no K in the main ranking: seven have fewer than two isoforms at read length 150, and the
+released miniQuant code gives no K for three.
+
+Figure~\ref{fig:rankings} compares the K ranking with the value rankings of the main text. We also computed the
+structure-only value with other full-length shares (5\% and 70\%) and short-read depths (100 and 10,000). Against K,
+the correlation is 0.895 to 0.916 and the top-100 overlap is 3 to 8.
 
 \begin{figure}[!tbp]
 \centering
@@ -1251,14 +1407,32 @@ more, by group. The other group includes the depth effect. Value ranks are model
 \label{fig:rankings}
 \end{figure}
 
+\input{tables/composition}
+
+\paragraph{Rank deficiency at the top of the rankings.} Table~\ref{tab:composition} gives the share of rank-deficient
+genes among the top genes of each ranking. The released miniQuant code uses fewer regions than our matrix, and 15.1\%
+of the 35,215 genes are rank deficient there. In our matrix, 97\% of the top 500 genes by value are rank deficient. Of
+the 1,819 genes whose ranks diverge, 578 are rank deficient, and a further 170 (9\%) have a value rank that moves with
+the full-length share. Of 12,018 expressed genes in both annotations, 28.3\% are rank deficient with GENCODE models
+and 0.6\% with Ensembl 91 models. On the 12,240 expressed K562 genes with full rank in both matrices, K and the
+expression-aware value have Spearman correlation 0.200. Rank deficiency depends on the annotation. The comprehensive GENCODE models
+hold more isoforms per gene than the Ensembl 91 models, and short reads cannot separate many of them.
+
 \subsection{Rankings with our own K-value}
 
-The five genes with the largest K have value ranks from 662 to 4342. Our own K uses the region definition in the miniQuant supplement. With it, the correlation with the structure-only value is 0.942, and the lists share 6 of their top 100 and 142 of their
+The five genes with the largest K have value ranks from 662 to 4342. Our own K uses the region definition in the miniQuant supplement and agrees with the released code at Spearman
+0.958. With it, the correlation with the structure-only value is 0.942, and the lists share 6 of their top 100 and 142 of their
 top 500 genes. The conclusion does not change.
 
 \subsection{Simulation designs that use the true usage}
 
-The reference design scores genes by risk curves that it simulates for the estimator at the true usage. At 108,100 reads and 200 genes the errors are $12.93\times10^{-3}$ for the value panel and
+Two further designs take their inputs from the simulation truth: the true usage after adding 0.001 per isoform and renormalising, the true mean
+short-read depth, the true expression shares and the true capture efficiency. Both run the capacity-grid search of the
+value panel with the same panel-size limit. The first uses the Fisher form at the true usage. The second, the
+reference design, replaces the Fisher form by risk curves that it simulates for the estimator at the true usage (30
+draws of short reads, then 10, 100 and 1000 long reads, with a two-term curve fitted to the error). A new study cannot
+run either design, and neither is guaranteed to reach the lowest possible error. The error of the value panel is 5.5\%
+to 13.7\% above that of the reference design in all nine settings. At 108,100 reads and 200 genes the errors are $12.93\times10^{-3}$ for the value panel and
 $12.12\times10^{-3}$ for the reference. With the main design, the design that uses the Fisher form at the true usage does worse
 ($17.63\times10^{-3}$), and the value panel beats it by 7.7\% to 43.9\%. A post hoc analysis traces this to a group of 148 genes (6.8\%)
 whose top isoform has a usage of 0.99 or more. For these genes the Fisher risk at the true usage is 0.0001, but the
@@ -1273,18 +1447,55 @@ panels hold 6.0\% dominant-isoform genes at 200 genes, against 19.3\% with the m
 \paragraph{Search quality.} On instances of 12 real genes, the capacity grid with local search reached a mean of 1.0000 and
 a minimum of 0.9995 of the brute-force optimum. Plain forward greedy reached a minimum of 0.860.
 
-\subsection{SG-NEx panels}
+\subsection{SG-NEx panels}\label{sec:sgnexextra}
 
-Over the six configurations, the mean of
+\input{tables/sgnex_grid}
+\input{tables/sgnex_line}
+\input{tables/sgnex_tests}
+
+Table~\ref{tab:sgnexgrid} gives the gain of every policy in every setting, and Table~\ref{tab:sgnexline} gives the
+paired differences in the reported setting by cell line. Table~\ref{tab:sgnextests} gives each configuration.
+At equal gene weights, the value panel beats K, K with the filter and no panel in all six configurations. Against K with the filter, the cell-line means are 5.10, 4.42 and
+$4.63\times10^{-3}$ (HCT116, K562, MCF7), and leaving one line out gives 4.52 to $4.87\times10^{-3}$. Over the six configurations, the mean of
 the per-configuration median short-read count of the panel genes is 707 for value panels, 2,963 for K and 4,909 for K
-with the filter. The capacity grid spends 22 to 71 reads per panel gene, against about 10. Concentration pays in the simulation,
-where the read model is exact. The value panel's gain in the shallowest third, about 0.018 per gene, is about the size of the disagreement between two halves of the truth replicates. It is about twice the disagreement for
-HCT116 and smaller than it for one MCF7 replicate.
+with the filter. The capacity grid spends 22 to 71 reads per panel gene, against about 10. The reference design holds as few genes
+(78 to 222) and still gains $9.96\times10^{-3}$ at 500 genes and 5,000 reads, but it uses both pooled reference usage and the observed test-pool proportions.
+The two inputs change together, so this comparison cannot attribute the gain to either one. The value panel's gain in the shallowest third, about 0.018 per gene, is about the size of the disagreement between two reference replicates. It is about twice the disagreement for
+HCT116 and smaller than it for one MCF7 replicate. By depth third, two truth replicates disagree on average by 0.019,
+0.027 and 0.028 in mean squared usage per gene. A bias shared by the truth and the test long reads, for example from
+the $3'$ filter or the class definition, would count as gain.
 
-\subsection{Stopping replay}
+\paragraph{Sequins.} Sequins~\cite{hardwick2016sequins} cover 15 to 23 genes per sample, nearly all with two
+isoforms. Against the known mix, the pooled long-read truth is off by 0.034 to 0.054 and the short-read estimate by
+0.066 to 0.075. The reference is closer on average. Disagreement with known usage can reflect both noise and bias. In the
+reported cell, the value panel, the first-read value, posterior variance and the reference design gave no sequin a
+read, so the sequins do not test these panels.
 
-Figure~\ref{fig:stop} shows the regret of each rule. For 200 genes the derivative rule stops 11\% to 24\% late and loses 0.94\% to 1.06\%. It loses 1.36\% to 2.81\% for 50 genes and 0.31\% to 0.95\% for 500 genes. At large prices the batch
-rule sits on the floor that the geometric grid sets.
+\subsection{Stopping replay}\label{sec:stopextra}
+
+\input{tables/stop_loss}
+
+\paragraph{Calibration.} The realised mean oracle stop is lower than the nominal one, because each replicate's panel
+differs from the calibration panel. For 200 genes it is 0.56, 0.75, 0.82, 0.86 and 0.87 times the nominal value. Over all panel sizes the ratio is 0.20 to 0.94. For 50 genes at the nominal stop
+of 20, the oracle stop of 83\% of the replicates lies below the pilot of 500 reads. Every rule pays for the pilot
+there, which adds to the 50-gene regret together with estimation error.
+
+\paragraph{Fisher-form loss.} Figure~\ref{fig:stop} shows the regret of each rule, and Table~\ref{tab:stoploss} gives
+the means. The median ratio of regret to the second-order bound of Theorem~\ref{s:S5-5} is 0.21 to 0.50. The
+first-order bound held too, but its median ratio was at most 0.0025, so it gives no useful number. For 200 genes the derivative rule stops 11\% to 24\% late and loses 0.94\% to 1.06\%. It loses 1.36\% to 2.81\% for 50 genes and 0.31\% to 0.95\% for 500 genes. At large prices the batch
+rule sits on the floor that the geometric grid sets. For 200 genes the fixed depth matches the adaptive rules on this
+loss when the oracle stop is large (200 reads per panel gene or more). It loses 0.21\% and 0.23\%, against 0.18\% and
+0.20\% for the batch rule. At 20 and 60 it loses 9.6\% and 1.2\%. These comparisons for 200 genes when the nominal oracle stop is 20 or 60 reads per panel gene
+use a fixed rule tuned on realised loss. They do not compare rules tuned for the same Fisher objective.
+
+\paragraph{Realised loss.} The mixed rule uses the Gaussian one-read value $\Delta_1$ in place of the derivative for genes
+outside the Fisher regime. Proposition~\ref{s:S5-6} treats a single gene with fixed inputs. It gives no ordering for this adaptive mixture. But for 200 genes
+at the nominal stop of 20, its realised loss is 9.0\% (95\% interval 5.8 to 12.2) above the realised loss at the oracle
+stop. This comparison concerns the realised error plus cost. The Fisher-form oracle stop itself has a higher realised
+loss than the fixed depth in 13 of 15 settings. The fixed depth is chosen on the realised loss of the other 29
+replicates, so it uses their true usage. In the setting means, the batch rule never has a lower realised loss than the fixed depth. The
+derivative rule with the Fisher form is lower in 4 of 15 settings, by at most 0.82\%, and the stop planned from the
+pilot is lower in 2, by at most 0.41\%.
 
 \begin{figure}[!tbp]
 \centering
@@ -1292,7 +1503,8 @@ rule sits on the floor that the geometric grid sets.
 \caption{Stopping rules against the oracle stop, 30 replicates. (a--c)~Relative regret on the Fisher-form loss for
 panels of 50, 200 and 500 genes at five price levels, labelled by the nominal oracle stop in reads per panel gene (the realised stop is lower, see the main text).
 Mean with 95\% intervals, on log scales. The dashed line is the oracle restricted to the batch grid, which is the
-floor for batch rules. ``Stop at pilot'' takes only the pilot batch. (d)~Median ratio of the stopping point to the oracle stop, 200 genes.}
+floor for batch rules. ``Stop at pilot'' takes only the pilot batch. The mixed rule uses the Gaussian one-read value for
+genes outside the Fisher regime and the derivative for the others. (d)~Median ratio of the stopping point to the oracle stop, 200 genes.}
 \label{fig:stop}
 \end{figure}
 
@@ -1308,38 +1520,42 @@ genes, so it depends on this truth.
 uses. It does not simulate mapping errors, indels or unannotated isoforms. A read-level check confirmed the class
 matrices, not an aligner.
 \item \emph{Design from the evaluated short reads.} The main simulation designs the panel from the short reads that it
-evaluates, which helps the value panel a little (independent short reads lower the gain by 1 to 4 points). The design
-from a second replicate also changes the usage that the design sees, and it gives the most conservative estimate.
+evaluates, which helps the value panel a little (at 108,100 reads, independent short reads lower the gain by 1 to 4 points against filtered K). The design
+from a second replicate also changes the usage that the design sees, and retains the gene set chosen with Rep3 data.
+With a second replicate as the design data, the genes with the fewest short reads beat the value panel at 200 and 500
+genes.
+\item \emph{Estimator and prior.} All policies share one estimator, the joint maximum a posteriori fit of the class
+model. We did not benchmark it against dedicated quantifiers such as Salmon~\cite{patro2017salmon} for short reads or
+oarfish~\cite{zare2025oarfish} and lr-kallisto~\cite{loving2025lrkallisto} for long reads. A panel may help these tools
+by a different amount. We did not vary the prior precision $\Lambda_0$ of the structure-only value.
 \item \emph{Idealised capture.} The simulation puts 80\% of reads on target, with capture efficiency 1 in the main run
 and a log-normal variant. The SG-NEx check has no capture model. It draws panel reads from the real read pool, so the
 budget cannot exceed the reads that the test replicate holds for the panel genes.
 \item \emph{Real-data read model.} The SG-NEx check uses only long reads that end within 50 bases of an annotated $3'$
 end, and only the first read of each Illumina pair. Multi-mapping short reads count once, at the primary alignment,
 and reads that map to several genes are not detected.
-\item \emph{Generous universe.} Only multi-isoform genes with enough reads are in the SG-NEx universe, so the no-panel
-arm draws all its reads from them. This favours no panel. Panels hold 1\% to 34\% of the universe. At 500 genes and
+\item \emph{Generous universe.} Only multi-isoform genes with at least 100 short reads and 100 truth reads are in the
+SG-NEx universe, so the no-panel arm draws all its reads from them. The filter removes part of the shallowest simulated range. This restriction can favour no panel. Panels hold 1\% to 34\% of the universe. At 500 genes and
 30,000 reads, no panel already beats K with the filter, and at 100,000 reads it beats panels of 50 and 200 genes, most of which the read pool cannot fill.
-\item \emph{Pilot design.} When the panel is designed from a pilot of 10\% of the short reads, the simulated gain
-against K with the filter falls to 17\% (50 genes), 43\% to 46\% (200 genes) and 56\% to 71\% (500 genes).
+\item \emph{Pilot design.} We also designed the panel from a pilot of 10\% of the short reads. The simulated gain
+against K with the filter then falls to 15\% to 16\% (50 genes), 38\% to 40\% (200 genes) and 48\% to 62\% (500 genes).
 \item \emph{Long-read truth.} The SG-NEx truth comes from long reads. Short-read and long-read estimates differ by 0.24
-to 0.30 per gene, far more than two halves of the truth (0.009 to 0.066). Truth and test reads share one read model,
-so a long-read bias would count as gain, and only the sequins check it, weakly. The truth replicates disagree by about as much as the real-data gain per shallow gene, and the sequins show a bias
-floor. Six configurations from three lines give intervals with five degrees of freedom.
+to 0.30 per gene, far more than the discrepancy between two reference replicates (0.009 to 0.066). Truth and test reads share one read model,
+so a long-read bias would count as gain, and only the sequins check it, weakly. For shallow genes the replicate disagreement is comparable to the gains.
+Nominal intervals use five degrees of freedom and ignore dependence. We use the three line means and leave-one-line-out
+sensitivities to show how the result changes with the contribution of each line.
 \item \emph{Heuristic panel search.} With a limit on the number of panel genes, our capacity-grid search has no proved
 approximation factor. It is near optimal on 12-gene instances, which say nothing about 2,000 genes.
 \item \emph{Stopping replay.} The replay covers on-target reads only, a known and fixed price, and fixed panels. The
 realised loss and the Fisher loss disagree at low oracle stops.
-\item \emph{Open theory.} Four statements are open: the large-sample equality of the Bayes risk and the Fisher form,
-discrete convexity for full-length reads, the complexity for the Fisher-form family, and a loss bound for the one-step
-Bayes rule.
+\item \emph{Open theory.} Two statements are not proved: the large-sample equality of the Bayes risk and the Fisher
+form (Conjecture~\ref{s:S2-6}), and a loss bound for the one-step Bayes rule (Open problem~\ref{s:S5-7e}).
 \end{itemize}
 
 \section{Numerical checks}\label{sec:checks}
 
 Every number quoted in a proof or example of this supplement comes from a deterministic, seeded script in the
-public repository (see the code availability statement of the main text). Table~\ref{tab:checks} lists them. A second
-set of tests, written independently of the proofs, repeats every proved result on random instances and on real gene
-structures. It found no mismatch with a proved result.
+project files (see the code availability statement of the main text). Table~\ref{tab:checks} lists them. Additional tests use random instances and real gene structures. These tests illustrate specific cases.
 
 \begin{table}[ht]
 \centering
@@ -1351,7 +1567,8 @@ Results & Script and output \\
 \midrule
 Sections~\ref{sec:model} to \ref{sec:alloc} & \texttt{theory/checks/run\_checks.py}; \texttt{results/theory\_checks/checks.tsv}, \texttt{examples.tsv} \\
 Printed counterexamples (Propositions~\ref{s:S2-7}, \ref{s:S4-4} and \ref{s:S4-7}) & \texttt{theory/checks/counterexamples.py}; \texttt{results/theory\_checks/counterexamples.tsv} \\
-Section~\ref{sec:stop} and Counterexample~\ref{s:S2-8} & \texttt{theory/checks/stopping\_checks.py}; \texttt{results/theory\_checks/stopping\_checks.tsv}, \texttt{stopping\_examples.tsv}, \texttt{stopping\_sim.tsv} \\
+Section~\ref{sec:stop} & \texttt{theory/checks/stopping\_checks.py}; \texttt{results/theory\_checks/stopping\_checks.tsv}, \texttt{stopping\_examples.tsv}, \texttt{stopping\_sim.tsv} \\
+Counterexample~\ref{s:S2-8}, Propositions~\ref{s:S3-8}(b) and \ref{s:S4-5b} & \texttt{tests/theory/exact\_examples.py}; \texttt{results/theory\_checks/exact\_examples.tsv} \\
 Independent tests of all sections & \texttt{tests/theory/} (\texttt{make\_results.py} builds the summary table) \\
 \bottomrule
 \end{tabular}

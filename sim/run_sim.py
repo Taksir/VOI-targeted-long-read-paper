@@ -217,8 +217,12 @@ def run_rep(r):
                 rng = np.random.default_rng([seeds["short_reads"], r, i, 7])
                 yp = rng.binomial(ys[i].astype(int), pf).astype(float)
                 if yp.sum() < 1:
-                    yp[np.argmax(ys[i])] = 1.0
-                th_d.append(estimate(g, yp, None, a, th0s[i]))
+                    # empty pilot: flat usage and depth 0 (the design floors depth at 1); nothing from the other reads
+                    th_d.append(np.full(g["T"], 1.0 / g["T"]))
+                    n_d.append(0.0)
+                    continue
+                # the pilot fit starts from the default start, not from the fit to all reads (2026-12-11)
+                th_d.append(estimate(g, yp, None, a, None))
                 n_d.append(yp.sum() / pf)
             n_d = np.array(n_d)
         else:
@@ -241,26 +245,35 @@ def run_rep(r):
         n_d = np.array([max(g["u"][f"nS_{key}"], 1.0) for g in UNI])
         mol_d = np.array([g["u"][f"mol_{key}"] for g in UNI]) + 1e-12
     rho_d = mol_d / mol_d.sum()
-    d_obs = design_arrays(th_d, n_d, rho_d, cap_d, K, a)
-    if "oracle" in pol or "oracle_free" in pol:
+    d_obs = design_arrays(th_d, n_d, rho_d, cap_d, K, a, extras={"nS": np.asarray(n_d, float)})
+    # --only: run a subset of the policies; seeds keep the index of each policy in the full list
+    act = set(cfg.get("_only") or pol)
+    if "oracle" in act or "oracle_free" in act:
         if "oracle" not in _ORACLE:
             th_t = [g["theta"] for g in UNI]
             n_t = np.array([g["nS"] for g in UNI])
             _ORACLE["oracle"] = design_arrays(th_t, n_t, rho_true, cap_true, K, a)
         d_or = _ORACLE["oracle"]
     d_mc = None
-    if "oracle_mc" in pol:
+    if "oracle_mc" in act:
         if "oracle_mc" not in _ORACLE:
             cs, ms = pickle.load(open(os.path.join(cfg["_out"], "oracle_mc.pkl"), "rb"))
             C, M = P.pack_curves(cs, ms)
             _ORACLE["oracle_mc"] = P.Design(K=K, rho=rho_true, cap=cap_true, R0=C.sum(1), c=C, m=M,
                                             delta1=(C * M).sum(1))
         d_omc = _ORACLE["oracle_mc"]
-    if "voi_capacity_mc" in pol:
+    if "voi_capacity_mc" in act:
         d_mc = mc_design(d_obs, th_d, n_d, seeds["policy"] * 1000 + r, a, cfg["voi_capacity_mc"])
 
     # 3. panels and allocations
     qs = cfg["K_expr_quantiles"]
+    _grid = {}
+
+    def grid_panel(k, B):
+        if (k, B) not in _grid:
+            _grid[(k, B)] = P.voi_capacity(d_obs, k, eta * B, cfg["voi_capacity"]["delta"], cfg["voi_capacity"]["polish"])
+        return _grid[(k, B)]
+
     panel_fn = {
         "uniform": lambda k, B, rng: P.pol_uniform(d_obs, k, rng),
         "K": lambda k, B, rng: P.pol_K(d_obs, k),
@@ -270,16 +283,18 @@ def run_rep(r):
         "expr": lambda k, B, rng: P.pol_expr(d_obs, k),
         "invvar": lambda k, B, rng: P.pol_invvar(d_obs, k),
         "voi_first": lambda k, B, rng: P.pol_voi_first(d_obs, k),
-        "voi_capacity": lambda k, B, rng: P.voi_capacity(d_obs, k, eta * B, cfg["voi_capacity"]["delta"],
-                                                         cfg["voi_capacity"]["polish"]),
+        "voi_capacity": lambda k, B, rng: grid_panel(k, B),
+        "lowdepth": lambda k, B, rng: P.pol_lowdepth(d_obs, k),
+        # matched size: the k' genes of largest variance, k' = number of genes in the capacity-grid panel
+        "invvar_gridsize": lambda k, B, rng: P.pol_invvar(d_obs, len(grid_panel(k, B))),
     }
     if d_mc is not None:
         panel_fn["voi_capacity_mc"] = lambda k, B, rng: P.voi_capacity(d_mc, k, eta * B, cfg["voi_capacity"]["delta"],
                                                                        cfg["voi_capacity"]["polish"])
-    if "oracle_mc" in pol:
+    if "oracle_mc" in act:
         panel_fn["oracle_mc"] = lambda k, B, rng: P.voi_capacity(d_omc, k, eta * B, cfg["voi_capacity"]["delta"],
                                                                  cfg["voi_capacity"]["polish"])
-    if "oracle" in pol:
+    if "oracle" in act:
         panel_fn["oracle"] = lambda k, B, rng: P.voi_capacity(d_or, k, eta * B, cfg["voi_capacity"]["delta"],
                                                               cfg["voi_capacity"]["polish"])
 
@@ -303,19 +318,19 @@ def run_rep(r):
         bg = rng_bg.multinomial(int(round((1 - eta) * B)), rho_true)
         sq_bg, wre_bg = run_genes(allG, bg, None)
         out["info"][f"bg_reads_B{B}"] = int(bg.sum())
-        if "none" in pol:
+        if "none" in act:
             rng_n = np.random.default_rng([seeds["allocation"], r, bi, 1])
             n_none = rng_n.multinomial(B, rho_true)
             s, w = run_genes(allG, n_none, None)
             out["err_sq"][("none", 0, B)], out["err_wre"][("none", 0, B)] = s.astype(np.float32), w.astype(np.float32)
-        if "oracle_free" in pol:
+        if "oracle_free" in act:
             nf = P.round_allocation(P.free_allocation(d_or, B), B)
             s, w = run_genes(allG, nf, None)
             out["err_sq"][("oracle_free", 0, B)], out["err_wre"][("oracle_free", 0, B)] = (s.astype(np.float32),
                                                                                             w.astype(np.float32))
         for ki, k in enumerate(ks):
             for pi, name in enumerate(pol):
-                if name not in panel_fn:
+                if name not in panel_fn or name not in act:
                     continue
                 rng_p = np.random.default_rng([seeds["policy"], r, ki, 3])
                 S = np.asarray(panel_fn[name](k, B, rng_p), int)
@@ -361,8 +376,14 @@ def main():
     ap.add_argument("--config", default=None)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--reps", type=int, default=None)
+    ap.add_argument("--only", default=None, help="comma-separated subset of the policies (seeds unchanged)")
     a = ap.parse_args()
     cfg = load_config(a.variant, a.config)
+    if a.only:
+        cfg["_only"] = a.only.split(",")
+        unknown = set(cfg["_only"]) - set(cfg["policies"])
+        if unknown:
+            raise SystemExit(f"--only names policies that the variant does not list: {sorted(unknown)}")
     n = a.reps or cfg["replicates"]
     os.makedirs(a.out, exist_ok=True)
     json.dump(cfg, open(os.path.join(a.out, "config_used.json"), "w"), indent=1)
@@ -370,7 +391,7 @@ def main():
     jobs = [(r, os.path.join(a.out, f"rep_{r:04d}.pkl")) for r in range(n)]
     with Pool(a.workers, initializer=_init, initargs=(a.universe, cfg)) as p:
         omc = os.path.join(a.out, "oracle_mc.pkl")
-        if "oracle_mc" in cfg["policies"] and not os.path.exists(omc):
+        if "oracle_mc" in (cfg.get("_only") or cfg["policies"]) and not os.path.exists(omc):
             res = p.map(_oracle_mc_gene, range(len(META_N(a.universe))), chunksize=16)
             pickle.dump(([c for c, m in res], [m for c, m in res]), open(omc + ".tmp", "wb"))
             os.replace(omc + ".tmp", omc)

@@ -41,7 +41,7 @@ checks are in `theory/checks/run_checks.py`; independent tests are in in `tests/
 | S2.5b | Full-length long reads only (B = I), no short reads, W = I, Dirichlet(alpha) prior: `B(n) = B(0) alpha0/(alpha0 + n)`, `B(0) = sum_t alpha_t (alpha0 - alpha_t) / (alpha0^2 (alpha0 + 1))` | as stated | Monte Carlo; exact |
 | S2.6 | OPEN. `N * B -> tr(W (omega I_S + (1-omega) I_L)^-1)` as N grows, `n_S = omega N`, `n = (1-omega) N` | interior truth, J PD | Monte Carlo trend only |
 | S2.7 | FALSE claim (refuted): `tr(W J^-1) - tr(W (J+H)^-1) >= tr(W (J+K)^-1) - tr(W (J+K+H)^-1)` for all PSD rank-one H, K. Printed instance: W = I, J = [[0.95, 1.444], [1.444, 2.316]], k = (1.002, 0.347), h = (-0.604, -0.939); gain of H 0.121899 at J, 0.184966 at J + K | — | `theory/checks/counterexamples.py` |
-| S2.8 | REFUTED in general (S5 counterexample): `n -> E tr(W (J0 + S_n)^-1)` is not always discretely convex, even with W = I. OPEN for B = I | J0 PD | `theory/checks/stopping_checks.py`; counterexample in `results/theory_checks/stopping_examples.tsv` |
+| S2.8 | REFUTED in general (S5 counterexample): `n -> E tr(W (J0 + S_n)^-1)` is not always discretely convex, even with W = I. Also REFUTED for B = I (exact instance, 2026-12-11) | J0 PD | `theory/checks/stopping_checks.py`; counterexample in `results/theory_checks/stopping_examples.tsv` |
 
 ## S3. Result 2: K-value and value of information
 

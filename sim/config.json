@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "note": "Pre-registered simulation settings. Fixed before any policy comparison was run. Changes after the first main run need a new version and a note in results/sim/summary.md.",
  "short_read_length": 150,
  "truth": {
@@ -72,7 +72,9 @@
   "voi_capacity_mc",
   "oracle",
   "oracle_mc",
-  "oracle_free"
+  "oracle_free",
+  "lowdepth",
+  "invvar_gridsize"
  ],
  "K_expr_quantiles": {
   "main": 0.5,
@@ -306,7 +308,9 @@
     "voi_first",
     "voi_capacity",
     "oracle",
-    "oracle_free"
+    "oracle_free",
+    "lowdepth",
+    "invvar_gridsize"
    ],
    "design": {
     "source": "observed",
@@ -325,7 +329,9 @@
     "voi_first",
     "voi_capacity",
     "oracle",
-    "oracle_free"
+    "oracle_free",
+    "lowdepth",
+    "invvar_gridsize"
    ],
    "design": {
     "source": "rep4",
@@ -344,7 +350,9 @@
     "voi_first",
     "voi_capacity",
     "oracle",
-    "oracle_free"
+    "oracle_free",
+    "lowdepth",
+    "invvar_gridsize"
    ],
    "design": {
     "source": "independent",
@@ -373,5 +381,6 @@
    "voi_capacity",
    "K_expr50"
   ]
- }
+ },
+ "note_v2": "2026-12-11: two policies appended at the end of the lists of the main run and of the variants design_rep4, design_indep and pilot10 (lowdepth = fewest short reads at design time; invvar_gridsize = largest variance with as many genes as the capacity-grid panel holds). Appending keeps the seeds of every earlier policy. The pilot10 design no longer starts its fit from the fit to all reads, and an empty pilot gives flat usage and depth 0. Runs of the added policies use run_sim.py --only."
 }

@@ -15,6 +15,9 @@ import numpy as np
 from .info import first_read_value, fisher_long, fisher_short_theta, kvalue, tangent_basis
 from .matrices import short_region_matrix
 
+# Numerical floor on the usage in the prior curvature a / theta_t^2 (and in the sd/theta ratio of the Fisher regime).
+# It only keeps the curvature finite when an estimated usage is zero; it does not change theta itself. It is not the
+# smoothing of the true usage in sim/build_universe.py, which adds THETA_FLOOR to each isoform and renormalises.
 THETA_FLOOR = 1e-3
 
 

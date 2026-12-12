@@ -287,7 +287,10 @@ def panels_for(ti, variant="main"):
     vc = R["vc"]
     path = os.path.join(WORK, "exp", f"panels_{ti}_{variant}.pkl")
     if os.path.exists(path):
-        return pickle.load(open(path, "rb"))
+        cached = pickle.load(open(path, "rb"))
+        if all((p, k, B) in cached for p in vc["policies"] if p not in ("none", "uniform")
+               for k in vc["panel_sizes"] for B in vc["budgets"]):
+            return cached
     genes = R["genes"]
     eta = vc["on_target_fraction"]
     K = np.array([g["K"] for g in genes])
@@ -325,6 +328,9 @@ def panels_for(ti, variant="main"):
             vcc = CFG["voi_capacity"]
             out[("voi_capacity", k, B)] = P.voi_capacity(d_obs, k, eta * B, vcc["delta"], vcc["polish"])
             out[("oracle", k, B)] = P.voi_capacity(d_or, k, eta * B, vcc["delta"], vcc["polish"])
+            # added on 2026-12-11: fewest short reads, and variance at the grid's panel size
+            out[("lowdepth", k, B)] = P._topk(-nS, k)
+            out[("invvar_gridsize", k, B)] = P.pol_invvar(d_obs, len(out[("voi_capacity", k, B)]))
             print(f"  panels k={k} B={B} {time.time() - t0:.1f}s", flush=True)
     out["design"] = dict(R0=d_obs.R0, delta1=d_obs.delta1, rho=rho_d, K=K)
     pickle.dump(out, open(path + ".tmp", "wb"))
@@ -350,6 +356,8 @@ def run_rep(args):
     for bi, B in enumerate(vc["budgets"]):
         for ki, k in enumerate(vc["panel_sizes"]):
             for pi, name in enumerate(pol):
+                if R.get("only") and name not in R["only"]:
+                    continue
                 if name == "none":
                     if ki > 0:
                         continue
@@ -371,20 +379,23 @@ def run_rep(args):
     return path
 
 
-def _init_rep(ti, variant):
+def _init_rep(ti, variant, only=None):
     init_run(ti, variant)
+    R["only"] = only
     R["panels"] = pickle.load(open(os.path.join(WORK, "exp", f"panels_{ti}_{variant}.pkl"), "rb"))
     R["base"] = baseline(R["genes"])
 
 
-def run(ti, workers, reps=None, variant="main"):
+def run(ti, workers, reps=None, variant="main", only=None, tag=None):
+    """only: run a subset of the policies (read seeds keep the index of each policy in the full list); the shards
+    then go to reps_{ti}[_{variant}]_{tag} so that they never mix with full runs."""
     init_run(ti, variant)
     panels_for(ti, variant)
     n = reps or R["vc"]["replicates"]
-    d = os.path.join(WORK, "exp", f"reps_{ti}" + ("" if variant == "main" else f"_{variant}"))
+    d = os.path.join(WORK, "exp", f"reps_{ti}" + ("" if variant == "main" else f"_{variant}") + (f"_{tag}" if tag else ""))
     os.makedirs(d, exist_ok=True)
     jobs = [(ti, r, os.path.join(d, f"rep_{r:03d}.pkl")) for r in range(n)]
-    with Pool(workers, initializer=_init_rep, initargs=(ti, variant)) as p:
+    with Pool(workers, initializer=_init_rep, initargs=(ti, variant, only)) as p:
         for k, path in enumerate(p.imap_unordered(run_rep, jobs)):
             print(k + 1, "/", n, path, flush=True)
 
@@ -396,8 +407,13 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--reps", type=int, default=None)
     ap.add_argument("--variant", default="main")
+    ap.add_argument("--only", default=None, help="comma-separated subset of the policies")
+    ap.add_argument("--tag", default=None, help="suffix of the shard directory (required with --only)")
     a = ap.parse_args()
     if a.cmd == "prep":
         prep(a.test)
     else:
-        run(a.test, a.workers, a.reps, a.variant)
+        only = a.only.split(",") if a.only else None
+        if only and not a.tag:
+            raise SystemExit("--only needs --tag")
+        run(a.test, a.workers, a.reps, a.variant, only, a.tag)

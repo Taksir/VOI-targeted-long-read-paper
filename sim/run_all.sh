@@ -18,3 +18,14 @@ python3 sim/analyze_model_check.py --in results/sim/model_check.tsv --out result
 for v in main $(python3 -c "import json;print(' '.join(json.load(open('sim/config.json'))['variants']))"); do
   python3 sim/analyze.py --run "$W/$v" --variant "$v" --out "results/sim/$v"
 done
+# tables for the two baselines added on 2026-12-11 (fewest short reads, variance ranking at the grid size)
+python3 sim/added_tables.py --runs "$W" --variants main,design_rep4,design_indep,pilot10 --out results/sim/added
+# diagnostics of the Fisher form at the true usage (the `oracle` arm), run separately from the main analysis
+python3 sim/diag_oracle.py --universe "$W/universe.pkl" --main "$W/main" --indep "$W/design_indep" --out results/sim/diag_oracle
+python3 sim/diag_oracle_prior.py --universe "$W/universe.pkl" --out results/sim/diag_oracle_prior.tsv
+python3 sim/make_summary_tables.py --out results/sim/summary_tables.md
+mkdir -p results/sim/figures
+python3 sim/fig_model_check.py --in results/sim/model_check.tsv --out results/sim/figures/model_check.png
+python3 sim/fig_policies.py --scenarios results/sim/main/scenarios.tsv --out results/sim/figures/policies_main.png
+python3 sim/fig_sensitivity.py --root results/sim --out results/sim/figures/sensitivity.png
+python3 sim/fig_sources.py --in results/sim/main/gain_by_stratum.tsv --out results/sim/figures/gain_sources_main.png

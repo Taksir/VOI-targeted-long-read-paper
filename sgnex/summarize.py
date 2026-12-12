@@ -8,7 +8,7 @@ import pandas as pd
 from scipy import stats
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-OUT = os.path.join(ROOT, "results", "sgnex")
+OUT = os.environ.get("SGNEX_OUT", os.path.join(ROOT, "results", "sgnex"))  # same default as sgnex.analyze
 POL = ["none", "uniform", "K", "K_expr50", "expr", "invvar", "voi_first", "voi_capacity", "oracle"]
 
 

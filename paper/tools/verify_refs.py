@@ -27,10 +27,8 @@ REFS = [
     ("naarmann2023adaptive", "pmid", "37673469"),
     ("zhang2024profit", "pmid", "39443694"),
     ("wang2023tequila", "pmid", "37553321"),
-    ("zhu2019nonparametric", "pmid", "31372651"),
     ("chen2025sgnex", "pmid", "40082608"),
     ("lapka2026adaptive", "pmid", "43052478"),
-    ("chervontseva2026depth", "pmid", "43010880"),
     ("pardo2024lrgasp", "pmid", "38849569"),
     ("hardwick2016sequins", "pmid", "27502218"),
     ("zare2025oarfish", "pmid", "40662837"),
@@ -46,6 +44,7 @@ REFS = [
     ("chow1963optimal", "doi", "10.1007/BF00535296"),
     ("karp1972reducibility", "doi", "10.1007/978-1-4684-2001-2_9"),
     ("ibarra1975fast", "doi", "10.1145/321906.321909"),
+    ("huh2025assortment", "doi", "10.1016/j.orl.2024.107238"),  # NP-hardness, 1/2 rule and FPTAS via a series of knapsacks
     ("nemhauser1978analysis", "doi", "10.1007/BF01588971"),
     ("varadhan2008squarem", "doi", "10.1111/j.1467-9469.2007.00585.x"),
     ("dempster1977em", "doi", "10.1111/j.2517-6161.1977.tb01600.x"),
@@ -80,6 +79,21 @@ def tex_escape(s):
 
 # Proper names that the journal style would lowercase. Each is a whole word in a title.
 PROPER = ["Bayes", "Bayesian", "Cramér-Rao", "van Trees", "Nanopore"]
+
+# Last pages that the database record leaves out. Crossref gives only the first page (59) for this article; the
+# range 59--79 is from the publisher record (Project Euclid, Bernoulli 1(1-2), euclid.bj/1186078362), checked
+# 2026-12-11.
+LAST_PAGE = {"gill1995vantrees": "79"}
+
+
+def expand_pages(p):
+    """Medline abbreviates page ranges (792-8). Write them out (792--798)."""
+    m = re.fullmatch(r"(\d+)--(\d+)", p)
+    if m and len(m.group(2)) < len(m.group(1)):
+        a, b = m.group(1), m.group(2)
+        return f"{a}--{a[:len(a) - len(b)]}{b}"
+    return p
+
 
 # Notes printed after a reference. A preprint with several versions names the version cited.
 NOTES = {
@@ -191,6 +205,10 @@ def main():
             src = "Crossref works"
         if key in NOTES:
             f["note"] = NOTES[key]
+        if f.get("pages"):
+            f["pages"] = expand_pages(f["pages"])
+        if key in LAST_PAGE and f.get("pages") and "--" not in f["pages"]:
+            f["pages"] = f["pages"] + "--" + LAST_PAGE[key]
         body = ",\n".join(f"  {k} = {{{v}}}" for k, v in f.items() if v)
         bib.append(f"@{entry}{{{key},\n{body}\n}}\n")
         rows.append([key, pmid, doi, title, f.get("year", ""), src, today])

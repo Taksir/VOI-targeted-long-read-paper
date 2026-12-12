@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "dry_run_note": "Budgets were widened from [10000, 30000, 100000] to [2000, 5000, 10000, 30000, 100000] after a 2-replicate dry run on Hct116 rep3 showed that panels of low-expression genes hold fewer test reads than the large budgets. Settings changed only here, before any main run; no policy-specific setting was touched.",
  "note": "SG-NEx settings, fixed before any policy comparison on SG-NEx data. A change after the first main run needs a new version and a note in results/sgnex/summary.md.",
  "reduce_dir": "/tmp/work/reduced",
@@ -16,7 +16,9 @@
   "invvar",
   "voi_first",
   "voi_capacity",
-  "oracle"
+  "oracle",
+  "lowdepth",
+  "invvar_gridsize"
  ],
  "K_expr_quantile": 0.5,
  "voi_capacity": {
@@ -179,5 +181,6 @@
    "on_target_fraction": 0.8
   }
  },
- "sequin_note": "Mix A version 1 for every sample used: within-sample Spearman of sequin read counts against the SG-NEx concentration table is 0.94 to 0.96 for v1 and 0.13 to 0.22 for v2 (reduced tx tables)."
+ "sequin_note": "Mix A version 1 for every sample used: within-sample Spearman of sequin read counts against the SG-NEx concentration table is 0.94 to 0.96 for v1 and 0.13 to 0.22 for v2 (reduced tx tables).",
+ "note_v2": "2026-12-11: policies lowdepth (fewest short reads in the design replicate) and invvar_gridsize (largest variance, as many genes as the capacity-grid panel) appended to the main list. Appending keeps the read seeds of the earlier policies. They were run alone with --only lowdepth,invvar_gridsize --tag added."
 }

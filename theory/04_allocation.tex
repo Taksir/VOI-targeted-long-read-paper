@@ -1,4 +1,4 @@
-% Status: PROVED (S4.1, S4.2, S4.3, S4.4, S4.5a, S4.6, S4.7a, S4.8); REFUTED (S4.7b threshold structure, submodularity, monotonicity); OPEN (S4.5b).
+% Status: PROVED (S4.1, S4.2, S4.3, S4.4, S4.5a, S4.6, S4.7a, S4.8); REFUTED (S4.7b threshold structure, submodularity, monotonicity); PROVED (S4.5b, weakly NP-hard for the scalar Fisher form; 2026-12-11).
 \section{Result 3: allocation of long reads across genes}\label{sec:alloc}
 
 \paragraph{Status.} Free allocation (S4.1, S4.2) is PROVED. For capture panels, the exact reformulation (S4.3),
@@ -6,6 +6,8 @@ the counterexamples to monotonicity and submodularity (S4.4), NP-hardness for ge
 approximation scheme (S4.6), the threshold structure of the relaxation (S4.7a) and the failure of plain greedy
 (S4.8) are PROVED. A threshold structure for the exact optimum is REFUTED (S4.7b). The complexity for the
 Fisher-form family itself is OPEN (S4.5b).
+
+\paragraph{Update 2026-12-11.} S4.5b is PROVED: a reduction from Subset Sum with scalar Fisher-form risks $R_i(n)=s_i/(1+n/s_i)$, $w_i=s_i$, and a gene 0 with $w_0=1$, $R_0(n)=v/(1+2n)$, $v=(T+2)^2/(T+1)^2$, $T=\tau+1$, budget 1 and threshold $1+2/(T+1)^2$. Proof in Supplement Proposition S4-5b; exhaustive exact check in \texttt{tests/theory/exact\_examples.py}.
 
 \paragraph{Assumptions.} Genes $g=1,\dots,G$ are independent (no shared reads, (M1)--(M5) per gene). Each gene has a
 risk $R_g(n)$ as a function of its long-read count. Unless stated otherwise $R_g$ is the Fisher form of S2.2, so it
